@@ -15,7 +15,7 @@ import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
 import { playRemainingHostileActivations } from '../ai/turn.ai.service';
 import { chooseRepair } from '../ai/repair.ai.service';
-import { applyHullAttrition } from '../combat/hull-attrition.service';
+import { applyHullWear } from '../combat/hull-wear.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { resolveWatch } from '../detection/watch-sensor.service';
 import type { Unit } from '../units/unit.model';
@@ -137,7 +137,7 @@ export function resolveCycleEnd(mission: MissionState, config: GameConfig): Prog
   const played = playRemainingHostileActivations(mission, config);
   const moved = moveCarrier(played, config);
   const sensed = resolveWatch(moved.state, config);
-  const worn = applyHullAttrition(sensed.state, config);
+  const worn = applyHullWear(sensed.state, config);
   return { state: worn.state, events: [...moved.events, ...sensed.events, ...worn.events] };
 }
 

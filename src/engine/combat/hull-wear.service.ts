@@ -37,7 +37,7 @@ function hullEvent(
  * réellement perdus ne dépassent jamais ceux qui restent. Exemple avec une perte de 10 : une
  * unité à 25 PV passe à 15 ; une unité à 6 PV est détruite et l'événement annonce 6 PV perdus.
  */
-export function applyHullAttrition(mission: MissionState, config: GameConfig): Progress {
+export function applyHullWear(mission: MissionState, config: GameConfig): Progress {
   let state = mission;
   const events: GameEvent[] = [];
   for (const unit of mission.units.filter((u) => isDisabled(u, 'hull'))) {

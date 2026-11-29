@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultConfig, type GameConfig } from '../../config/game.config';
 import type { MissionState } from '../../core/game.types';
-import { applyHullAttrition } from '../hull-attrition.service';
+import { applyHullWear } from '../hull-wear.service';
 import { observedWrecks } from '../wreck-observation.service';
 import { makeUnit, missionOf, openSea } from './combat-fixture.model';
 
@@ -31,7 +31,7 @@ const hullOut = { disabledComponents: ['hull' as const] };
 
 describe('perte de PV de la coque hors service', () => {
   it('retire la perte configurée aux unités à coque hors service, des deux camps', () => {
-    const { state } = applyHullAttrition(
+    const { state } = applyHullWear(
       mission({ ...hullOut, hp: 60 }, { ...hullOut, hp: 50 }),
       defaultConfig,
     );
@@ -42,7 +42,7 @@ describe('perte de PV de la coque hors service', () => {
 
   it('ne touche ni une unité intacte ni une unité dont un autre composant est hors service', () => {
     const other = { disabledComponents: ['sensors' as const, 'propeller-shaft' as const] };
-    const { state, events } = applyHullAttrition(
+    const { state, events } = applyHullWear(
       mission({ hp: 60 }, { ...other, hp: 50 }),
       defaultConfig,
     );
@@ -56,12 +56,12 @@ describe('perte de PV de la coque hors service', () => {
       ...defaultConfig,
       combat: { ...defaultConfig.combat, hullDisabledHpLoss: 25 },
     };
-    const { state } = applyHullAttrition(mission({ ...hullOut, hp: 60 }), heavy);
+    const { state } = applyHullWear(mission({ ...hullOut, hp: 60 }), heavy);
     expect(hpOf(state, 'a')).toBe(35);
   });
 
   it('annonce la perte d’une unité alliée au journal, jamais celle d’un navire hostile', () => {
-    const { events } = applyHullAttrition(
+    const { events } = applyHullWear(
       mission({ ...hullOut, hp: 60 }, { ...hullOut, hp: 50 }),
       defaultConfig,
     );
@@ -83,7 +83,7 @@ describe('perte de PV de la coque hors service', () => {
       ...hullOut,
       hp: 40,
     };
-    const { state, events } = applyHullAttrition(
+    const { state, events } = applyHullWear(
       mission({ ...hullOut, hp: 60 }, {}, [second]),
       defaultConfig,
     );
@@ -94,7 +94,7 @@ describe('perte de PV de la coque hors service', () => {
 
 describe('destruction par la coque', () => {
   it('détruit l’unité à zéro PV : retirée, perte consignée, perte réelle annoncée', () => {
-    const { state, events } = applyHullAttrition(mission({ ...hullOut, hp: 6 }), defaultConfig);
+    const { state, events } = applyHullWear(mission({ ...hullOut, hp: 6 }), defaultConfig);
     expect(state.units.map((u) => u.id)).toEqual(['h']);
     expect(state.losses).toEqual([
       expect.objectContaining({ unitId: 'a', side: 'friend', destroyedBy: 'friend' }),
@@ -103,7 +103,7 @@ describe('destruction par la coque', () => {
   });
 
   it('détruit aussi à exactement la perte configurée', () => {
-    const { state } = applyHullAttrition(
+    const { state } = applyHullWear(
       mission({ ...hullOut, hp: defaultConfig.combat.hullDisabledHpLoss }),
       defaultConfig,
     );
@@ -111,14 +111,14 @@ describe('destruction par la coque', () => {
   });
 
   it('un navire hostile détruit ainsi reste invisible du joueur : ni événement ni épave', () => {
-    const { state, events } = applyHullAttrition(mission({}, { ...hullOut, hp: 5 }), defaultConfig);
+    const { state, events } = applyHullWear(mission({}, { ...hullOut, hp: 5 }), defaultConfig);
     expect(state.units.some((u) => u.id === 'h')).toBe(false);
     expect(events).toEqual([]);
     expect(observedWrecks(state, 'friend')).toEqual([]);
   });
 
   it('un navire allié détruit laisse une épave visible du joueur', () => {
-    const { state } = applyHullAttrition(mission({ ...hullOut, hp: 5 }), defaultConfig);
+    const { state } = applyHullWear(mission({ ...hullOut, hp: 5 }), defaultConfig);
     expect(observedWrecks(state, 'friend')).toEqual([
       { position: { col: 2, row: 4 }, side: 'friend' },
     ]);
