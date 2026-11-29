@@ -120,7 +120,7 @@ describe('tir de missile sur un contact identifié', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmer le tir' }));
 
     expect(screen.getByText('Missile lancé')).toBeInTheDocument();
-    expect(screen.getByText(/Frégate DA : tir de missile sur le contact C-1/)).toBeInTheDocument();
+    expect(screen.getByText(/tir de missile sur le contact C-1/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Frégate DA, En cours/ })).toBeInTheDocument();
     // Le stock s'affiche dans la fiche de l'unité et dans le panneau des forces.
     expect(screen.getAllByLabelText(`Missiles ${stock - 1}`).length).toBeGreaterThan(0);

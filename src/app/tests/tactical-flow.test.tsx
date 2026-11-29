@@ -190,7 +190,7 @@ describe('commandes et déplacement', () => {
     expect(screen.getByText(/trajet de 1 hexagone/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
 
-    expect(screen.getByText('Frégate DA : déplacement de (6, 6) vers (7, 6)')).toBeInTheDocument();
+    expect(screen.getByText('déplacement de (6, 6) vers (7, 6)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Frégate DA, En cours/ })).toBeInTheDocument();
     // Déjà déplacée : le déplacement est désactivé avec son motif (un par activation).
     expect(screen.getByRole('button', { name: 'Déplacement' })).toBeDisabled();
@@ -231,14 +231,14 @@ describe('balayage', () => {
       hostileAt: HOSTILE_IN_RANGE,
       identifies: true,
       toast: 'Contact identifié',
-      journal: /Frégate DA : balayage, contact identifié C-1, (frégate|sous-marin) en \(9, 6\)/,
+      journal: /balayage, contact identifié C-1, (frégate|sous-marin) en \(9, 6\)/,
     },
     {
       name: 'sans navire à portée : « Aucun nouveau contact », et l’action est tout de même consommée',
       hostileAt: HOSTILE_FAR,
       identifies: false,
       toast: 'Aucun nouveau contact',
-      journal: /Frégate DA : balayage, aucun nouveau contact/,
+      journal: /balayage, aucun nouveau contact/,
     },
   ])('$name', async ({ hostileAt, identifies, toast, journal }) => {
     const user = await startAndSelectFrigate(

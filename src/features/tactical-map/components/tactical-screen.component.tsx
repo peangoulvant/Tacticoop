@@ -33,8 +33,11 @@ function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
 }
 
-/** Largeur de la colonne de droite et hauteur des forces alliées : fixes, non redimensionnables. */
-const SIDE_WIDTH = 'clamp(340px, 28vw, 460px)';
+/**
+ * Largeur de la colonne de droite (fiche d'unité et journal) et hauteur des forces alliées : fixes,
+ * non redimensionnables. La colonne est large pour que le tableau du journal reste lisible.
+ */
+const SIDE_WIDTH = 'clamp(420px, 34vw, 640px)';
 const FLEET_HEIGHT = 230;
 const MIN_PANEL_HEIGHT = 140;
 

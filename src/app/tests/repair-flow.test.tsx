@@ -80,9 +80,7 @@ describe('réparation d’un composant', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
 
     expect(screen.getByText('Structure du navire : de nouveau en service')).toBeInTheDocument();
-    expect(
-      screen.getByText('Frégate DA : structure du navire de nouveau en service'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('structure du navire de nouveau en service')).toBeInTheDocument();
     expect(screen.queryByText(/réparation, choisissez le composant/)).not.toBeInTheDocument();
     // La fiche et la carte montrent la coque en service, les capteurs encore hors service.
     expect(screen.getAllByLabelText('Structure du navire en service').length).toBeGreaterThan(0);
@@ -96,9 +94,7 @@ describe('réparation d’un composant', () => {
     await user.click(screen.getByRole('button', { name: 'Réparer' }));
     expect(screen.getByLabelText('Composant')).toHaveValue('weapon-system');
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
-    expect(
-      screen.getByText('Frégate DA : système d’armements de nouveau en service'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('système d’armements de nouveau en service')).toBeInTheDocument();
   });
 
   it('annule sans rien consommer', async () => {

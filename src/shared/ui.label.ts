@@ -420,6 +420,16 @@ export const logCategoryLabel: Record<LogCategory, string> = {
   mission: 'Mission',
 };
 
+/**
+ * Mention lue par les lecteurs d'écran pour l'effet d'une ligne, afin que la couleur (vert ou rouge)
+ * ne soit pas le seul signal ; vide pour une ligne neutre (AB-56).
+ */
+export const logToneLabel: Record<LogTone, string> = {
+  favorable: 'Favorable',
+  unfavorable: 'Défavorable',
+  neutral: '',
+};
+
 /** Unité nommée « Veille » pour un contact détecté par l'observation passive (AB-21). */
 const watchUnit = 'Veille';
 
