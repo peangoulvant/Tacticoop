@@ -175,3 +175,51 @@ describe('veille en fin de cycle (G-08, chronologie)', () => {
     expect(result.state.rngState).toBe(mission.rngState);
   });
 });
+
+describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () => {
+  /** Escorte dont le porte-avions, en (4,4), a ces composants hors service. */
+  function crippled(...down: Unit['disabledComponents']): MissionState {
+    const mission = escort({ col: 4, row: 4 });
+    return {
+      ...mission,
+      units: mission.units.map((u) =>
+        u.id === 'carrier' ? { ...u, disabledComponents: down } : u,
+      ),
+    };
+  }
+  const carrierOf = (mission: MissionState) => mission.units.find((u) => u.id === 'carrier')!;
+
+  it('immobilise le porte-avions en fin de cycle, sans le défaire', () => {
+    const { state, events } = resolveCycleEnd(crippled('propeller-shaft'), defaultConfig);
+    expect(carrierOf(state).position).toEqual({ col: 4, row: 4 });
+    expect(events.map((e) => e.type)).not.toContain('CARRIER_MOVED');
+    expect(state.outcome).toBeNull();
+  });
+
+  it('le répare d’office à l’ouverture du cycle suivant, puis il navigue en fin de ce cycle', () => {
+    const next = closeCycle(crippled('propeller-shaft'), defaultConfig).state;
+    expect(next.cycle).toBe(4);
+    expect(carrierOf(next).position).toEqual({ col: 4, row: 4 });
+    expect(carrierOf(next).disabledComponents).toEqual([]);
+    const after = closeCycle(next, defaultConfig).state;
+    expect(carrierOf(after).position).not.toEqual({ col: 4, row: 4 });
+  });
+
+  it('ne répare ni les autres composants du porte-avions ni ceux des autres unités', () => {
+    const mission = crippled('propeller-shaft', 'hull');
+    const withDamagedEscort: MissionState = {
+      ...mission,
+      units: mission.units.map((u) =>
+        u.id === 'a' ? { ...u, disabledComponents: ['propeller-shaft' as const] } : u,
+      ),
+    };
+    const next = closeCycle(withDamagedEscort, defaultConfig).state;
+    expect(carrierOf(next).disabledComponents).toEqual(['hull']);
+    expect(next.units.find((u) => u.id === 'a')!.disabledComponents).toEqual(['propeller-shaft']);
+  });
+
+  it('ne change rien pour un porte-avions intact', () => {
+    const next = closeCycle(crippled(), defaultConfig).state;
+    expect(carrierOf(next).disabledComponents).toEqual([]);
+  });
+});

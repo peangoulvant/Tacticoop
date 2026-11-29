@@ -42,6 +42,7 @@ const BLOCKER_CODES: Record<MoveBlocker, GameErrorCode> = {
   ALREADY_ACTIVATED: 'UNIT_ALREADY_ACTIVATED',
   OTHER_ACTIVATION_IN_PROGRESS: 'ACTIVATION_IN_PROGRESS',
   ALREADY_MOVED: 'ALREADY_MOVED',
+  PROPELLER_SHAFT_DISABLED: 'PROPELLER_SHAFT_DISABLED',
 };
 
 /** Refus correspondant à un motif d'impossibilité d'ordre. */
@@ -49,12 +50,16 @@ export function blockerRejection(blocker: MoveBlocker): CommandResult {
   return reject(BLOCKER_CODES[blocker], BLOCKER_MESSAGES[blocker]);
 }
 
+/** Le motif est propre aux actions spéciales (et non un motif d'ordre déjà traité par `BLOCKER_CODES`). */
+function isSpecialActionOnly(
+  blocker: SpecialActionBlocker,
+): blocker is keyof typeof SPECIAL_ACTION_BLOCKER_MESSAGES {
+  return blocker in SPECIAL_ACTION_BLOCKER_MESSAGES;
+}
+
 /** Refus correspondant à un motif d'impossibilité d'action spéciale (ordre ou propre à l'action). */
 function specialActionRejection(blocker: SpecialActionBlocker): CommandResult {
-  return blocker === 'SPECIAL_ACTION_USED' ||
-    blocker === 'ON_COOLDOWN' ||
-    blocker === 'NO_SENSORS' ||
-    blocker === 'NO_AMMO'
+  return isSpecialActionOnly(blocker)
     ? reject(blocker, SPECIAL_ACTION_BLOCKER_MESSAGES[blocker])
     : blockerRejection(blocker);
 }

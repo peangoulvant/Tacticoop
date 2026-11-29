@@ -4,7 +4,7 @@ import { restoreRng, type Rng } from '../core/rng.service';
 import { terrainAt } from '../map/game-map.service';
 import { hexDistance } from '../map/hex.service';
 import { usedActionDuringCycle } from '../units/special-action.service';
-import type { Side, Unit } from '../units/unit.model';
+import { isDisabled, type Side, type Unit } from '../units/unit.model';
 import { contactId, type Contact } from './contact.types';
 import { readContacts, opposingSide, writeContacts } from './side-contacts.service';
 import { generateWatchZone } from './watch-zone.service';
@@ -13,9 +13,17 @@ import { effectiveRange } from './sensor-range.service';
 /** Contact suspect tel que le moteur le conserve, avec sa cible interne. */
 type StoredSuspect = Extract<Contact, { kind: 'suspect' }>;
 
-/** L'unité peut détecter : elle est du camp donné, en état et dotée de capteurs (pas le porte-avions). */
+/**
+ * L'unité peut détecter : elle est du camp donné, en état et dotée de capteurs en service (pas le
+ * porte-avions, AB-54). Des capteurs hors service n'empêchent pas d'être détecté.
+ */
 function canDetect(unit: Unit, side: Side, config: GameConfig): boolean {
-  return unit.side === side && unit.hp > 0 && config.ships[unit.shipClass].detection !== null;
+  return (
+    unit.side === side &&
+    unit.hp > 0 &&
+    config.ships[unit.shipClass].detection !== null &&
+    !isDisabled(unit, 'sensors')
+  );
 }
 
 /** Portée de veille d'un détecteur, capteurs dégradés compris. */

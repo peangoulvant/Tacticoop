@@ -52,11 +52,20 @@ export function endActivationsInProgress(units: readonly Unit[]): Unit[] {
   );
 }
 
-/** Début d'un cycle : les unités activables redeviennent disponibles, leur déplacement et leur action spéciale sont renouvelés. */
+/**
+ * Début d'un cycle : les unités activables redeviennent disponibles, leur déplacement et leur
+ * action spéciale sont renouvelés. Le porte-avions, non activable, voit son arbre de transmission
+ * réparé d'office, sans action du joueur ni récupération de PV (D-06) ; il navigue donc de nouveau
+ * en fin de ce cycle. Une nouvelle panne suit la même règle.
+ */
 function reopen(unit: Unit): Unit {
-  return unit.activation === 'not_activable'
-    ? unit
-    : { ...unit, activation: 'available', hasMoved: false, specialActionUsed: false };
+  if (unit.activation === 'not_activable') {
+    return {
+      ...unit,
+      disabledComponents: unit.disabledComponents.filter((c) => c !== 'propeller-shaft'),
+    };
+  }
+  return { ...unit, activation: 'available', hasMoved: false, specialActionUsed: false };
 }
 
 /**

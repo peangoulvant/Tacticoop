@@ -12,6 +12,8 @@ export const moveBlockerMessages = {
   ALREADY_ACTIVATED: 'Cette unité a déjà été activée pendant ce cycle.',
   OTHER_ACTIVATION_IN_PROGRESS: 'Une autre unité est en cours d’activation : terminez-la d’abord.',
   ALREADY_MOVED: 'Cette unité s’est déjà déplacée pendant son activation.',
+  PROPELLER_SHAFT_DISABLED:
+    'L’arbre de transmission de cette unité est hors service : elle ne peut plus se déplacer.',
 };
 
 /** Pourquoi une unité ne peut pas utiliser son action spéciale (AB-30), en plus des motifs d'ordre. */
@@ -21,6 +23,8 @@ export const specialActionBlockerMessages = {
   ON_COOLDOWN: 'Cette action spéciale est en récupération.',
   NO_SENSORS: 'Cette unité ne porte pas de capteurs.',
   NO_AMMO: 'Cette unité n’a plus de munitions de cette arme.',
+  SENSORS_DISABLED: 'Les capteurs de détections de cette unité sont hors service.',
+  WEAPON_SYSTEM_DISABLED: 'Le système d’armements de cette unité est hors service.',
 };
 
 /** Pourquoi un tir est refusé (AB-45, AB-46), sans consommer l'action ni le stock. */

@@ -128,6 +128,43 @@ describe('état des composants (SF-03.6, AB-54)', () => {
   });
 });
 
+describe('commandes désactivées par une panne (AB-54)', () => {
+  /** Mission où la frégate DA a ces composants hors service. */
+  function crippled(...down: engine.ComponentKind[]): engine.MissionState {
+    const base = mission(HOSTILE_FAR, 1);
+    return {
+      ...base,
+      units: base.units.map((u) =>
+        u.id === 'friend-frigate_da-1' ? { ...u, disabledComponents: down } : u,
+      ),
+    };
+  }
+
+  it('arbre de transmission : le déplacement est désactivé avec son motif', async () => {
+    await startAndSelectFrigate(crippled('propeller-shaft'));
+    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeDisabled();
+    expect(screen.getByText(/arbre de transmission de cette unité est hors service/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Balayage' })).toBeEnabled();
+  });
+
+  it('capteurs : le balayage est désactivé avec son motif, le déplacement reste possible', async () => {
+    await startAndSelectFrigate(crippled('sensors'));
+    expect(screen.getByRole('button', { name: 'Balayage' })).toBeDisabled();
+    expect(
+      screen.getByText(/capteurs de détections de cette unité sont hors service/),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeEnabled();
+  });
+
+  it('système d’armements : les deux tirs sont désactivés avec leur motif', async () => {
+    await startAndSelectFrigate(crippled('weapon-system'));
+    expect(screen.getByRole('button', { name: 'Tirer un missile' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Tirer une torpille' })).toBeDisabled();
+    expect(screen.getByText(/Tirer un missile : Le système d’armements/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Balayage' })).toBeEnabled();
+  });
+});
+
 describe('commandes et déplacement', () => {
   it('annule un déplacement sans rien consommer, puis le confirme et engage l’activation', async () => {
     const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));

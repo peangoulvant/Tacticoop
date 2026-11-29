@@ -218,3 +218,26 @@ describe('tir pendant la réaction ennemie', () => {
     expect(after.units.find((u) => u.id === 'h')!.specialActionUsed).toBe(true);
   });
 });
+
+describe('tir de l’IA et pannes (AB-54)', () => {
+  const contact = identified('C-1', { col: 2, row: 4 }, 'f');
+  const withDown = (...down: ('weapon-system' | 'sensors')[]): MissionState => {
+    const base = mission([contact]);
+    return {
+      ...base,
+      units: base.units.map((u) => (u.id === 'h' ? { ...u, disabledComponents: down } : u)),
+    };
+  };
+
+  it('tire quand son système d’armements fonctionne', () => {
+    expect(shotOf(withDown())).toMatchObject({ weapon: 'missile' });
+  });
+
+  it('ne tire plus quand son système d’armements est hors service', () => {
+    expect(shotOf(withDown('weapon-system'))).toBeNull();
+  });
+
+  it('tire encore avec des capteurs hors service : le contact vient du camp', () => {
+    expect(shotOf(withDown('sensors'))).toMatchObject({ weapon: 'missile' });
+  });
+});
