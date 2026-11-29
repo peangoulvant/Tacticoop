@@ -50,7 +50,8 @@ function mission(): MissionState {
       make('a', 'friend', 'fremm', { col: 3, row: 4 }),
       make('b', 'friend', 'frigate_da', { col: 3, row: 7 }),
       make('carrier', 'friend', 'carrier', { col: 0, row: 4 }),
-      make('hostile-submarine-1', 'hostile', 'submarine', { col: 6, row: 4 }),
+      // Désarmé : ces tests portent sur le balayage et son délai, pas sur les tirs de l'IA.
+      { ...make('hostile-submarine-1', 'hostile', 'submarine', { col: 6, row: 4 }), torpedoes: 0 },
     ],
   };
 }

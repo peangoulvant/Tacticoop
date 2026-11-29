@@ -83,6 +83,18 @@ describe('cibles que le tireur peut viser (AB-46)', () => {
     expect(shotCandidates(m, shooter(), 'torpedo', defaultConfig)).toHaveLength(1);
   });
 
+  it('propose la torpille contre les deux catégories de navires, le missile seulement contre ceux de surface', () => {
+    const m = mission([
+      identified('C-1', { col: 4, row: 4 }, 'h', 'frigate'),
+      identified('C-2', { col: 4, row: 3 }, 'h', 'submarine'),
+      identified('C-3', { col: 3, row: 4 }, 'h', 'carrier'),
+    ]);
+    const ids = (weapon: 'missile' | 'torpedo') =>
+      shotCandidates(m, shooter(), weapon, defaultConfig).map((c) => c.contactId);
+    expect(ids('torpedo')).toEqual(['C-1', 'C-2', 'C-3']);
+    expect(ids('missile')).toEqual(['C-1', 'C-3']);
+  });
+
   it('pour une zone, ne garde que les hexagones à portée', () => {
     const zone = [
       { col: 4, row: 4 },

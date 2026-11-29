@@ -208,6 +208,8 @@ describe("tirs de l'IA en partie (AB-50)", () => {
         state = result.state;
         launches = state.nextLaunchNumber - 1;
         inFlight.push(...state.projectiles);
+        // La mission peut se terminer avant `cycles` : l'IA, qui tire aussi des torpilles, en vient à bout.
+        ended = state.outcome !== null;
       }
     }
     return { state, launches, events, inFlight };
