@@ -231,14 +231,14 @@ describe('balayage', () => {
       hostileAt: HOSTILE_IN_RANGE,
       identifies: true,
       toast: 'Contact identifié',
-      journal: /Balayage \(Frégate DA\) : contact identifié C-1, (frégate|sous-marin) en \(9, 6\)/,
+      journal: /Frégate DA : balayage, contact identifié C-1, (frégate|sous-marin) en \(9, 6\)/,
     },
     {
       name: 'sans navire à portée : « Aucun nouveau contact », et l’action est tout de même consommée',
       hostileAt: HOSTILE_FAR,
       identifies: false,
       toast: 'Aucun nouveau contact',
-      journal: /Balayage \(Frégate DA\) : aucun nouveau contact/,
+      journal: /Frégate DA : balayage, aucun nouveau contact/,
     },
   ])('$name', async ({ hostileAt, identifies, toast, journal }) => {
     const user = await startAndSelectFrigate(
@@ -276,7 +276,7 @@ describe('fin de cycle', () => {
     // La fermeture du dialogue est animée : tant qu'elle dure, le reste de la page est masqué.
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('Cycle 2 / ∞')).toBeInTheDocument();
-    expect(screen.getByText('Cycle 2 ouvert')).toBeInTheDocument();
+    expect(screen.getByText('Ouverture du cycle 2')).toBeInTheDocument();
     // Nouveau cycle : l'unité est de nouveau disponible, mais le balayage récupère un cycle.
     expect(screen.getByRole('button', { name: 'Déplacement' })).toBeEnabled();
     // Pendant la récupération : bouton désactivé, compte à rebours (1 cycle) et cycle de retour en info-bulle.

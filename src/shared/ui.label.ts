@@ -1,4 +1,5 @@
 import * as engine from '../engine';
+import type { LogCategory, LogEntry, LogTone } from './logbook.types';
 
 /*****************************
  *
@@ -127,13 +128,13 @@ function coordinatesLabel(hexes: readonly engine.Hex[]): string {
 }
 
 /**
- * Texte du journal pour un contact de veille (AB-21) : « contact suspect » et « zone
- * approximative », toutes les cases citées, sans jamais désigner la cible.
+ * Action du journal pour un contact de veille (AB-21), l'unité étant « Veille » : « contact suspect »
+ * et « zone approximative », toutes les cases citées, sans jamais désigner la cible.
  */
-export function contactEventLabel(
+export function contactActionLabel(
   event: Extract<engine.GameEvent, { type: 'CONTACT_DETECTED' }>,
 ): string {
-  return `Veille : contact suspect ${event.contactId}, zone approximative ${coordinatesLabel(event.zone)}`;
+  return `contact suspect ${event.contactId}, zone approximative ${coordinatesLabel(event.zone)}`;
 }
 
 /** Type de navire révélé par un balayage : frégate ou sous-marin, jamais la classe (AB-25). */
@@ -171,18 +172,17 @@ function identificationsLabel(identified: readonly engine.Identification[]): str
 }
 
 /**
- * Texte du journal pour un balayage (AB-28) : toujours une entrée, réussie ou non. Les
- * mots sont les mêmes pour une première identification et une actualisation ; ni cible réelle ni
- * zone retirée.
+ * Action du journal pour un balayage (AB-28), l'unité émettrice étant dans sa propre colonne :
+ * toujours une entrée, réussie ou non. Les mots sont les mêmes pour une première identification et
+ * une actualisation ; ni cible réelle ni zone retirée.
  */
-export function sweepEventLabel(
+export function sweepActionLabel(
   event: Extract<engine.GameEvent, { type: 'SWEEP_PERFORMED' }>,
 ): string {
-  const unit = engine.defaultConfig.ships[event.shipClass].label;
   const { identified } = event;
-  if (identified.length === 0) return `Balayage (${unit}) : aucun nouveau contact`;
+  if (identified.length === 0) return 'balayage, aucun nouveau contact';
   const noun = identified.length > 1 ? 'contacts identifiés' : 'contact identifié';
-  return `Balayage (${unit}) : ${noun} ${identificationsLabel(identified)}`;
+  return `balayage, ${noun} ${identificationsLabel(identified)}`;
 }
 
 /*****************************
@@ -406,36 +406,118 @@ function hexLabel(hex: engine.Hex): string {
   return `(${hex.col}, ${hex.row})`;
 }
 
+/** Contenu d'une entrée du journal, sans le cycle (porté par l'événement lui-même). */
+type LogContent = Omit<LogEntry, 'cycle'>;
+
+/** Nom de chaque catégorie, affiché dans la colonne « Type » du journal. */
+export const logCategoryLabel: Record<LogCategory, string> = {
+  detection: 'Détection',
+  fire: 'Tir',
+  impact: 'Impact',
+  destruction: 'Destruction',
+  navigation: 'Navigation',
+  systems: 'Systèmes',
+  mission: 'Mission',
+};
+
+/** Unité nommée « Veille » pour un contact détecté par l'observation passive (AB-21). */
+const watchUnit = 'Veille';
+
+/** Unité nommée « Porte-avions » pour ses ordres et sa navigation. */
+const carrierUnit = 'Porte-avions';
+
 /**
- * Texte du journal de chaque type d'événement (catalogue provisoire, D-11). Le type `Record`
- * oblige à décrire **tous** les événements : ajouter un `GameEvent` sans son texte ne compile pas.
- * Les textes ne révèlent jamais d'information cachée (SF-07 §3).
+ * Entrée du journal de chaque type d'événement (catalogue provisoire, D-11) : catégorie, effet pour
+ * le joueur, unité et action. Le type `Record` oblige à décrire **tous** les événements : ajouter un
+ * `GameEvent` sans son entrée ne compile pas. Les entrées ne révèlent jamais d'information cachée
+ * (SF-07 §3) : la colonne « Unité » ne nomme que des unités alliées ou « Veille ».
  *
- * Exemple : `UNIT_MOVED` de (2, 4) à (3, 4) pour une FREMM s'affiche
- * « FREMM multimission : déplacement de (2, 4) vers (3, 4) ».
+ * Exemple : `UNIT_MOVED` de (2, 4) à (3, 4) pour une FREMM donne l'unité « FREMM multimission » et
+ * l'action « déplacement de (2, 4) vers (3, 4) ».
  */
-const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) => string } = {
-  MISSION_LAUNCHED: (event) => `Mission lancée : ${missionLabel[event.mission]}`,
-  UNIT_MOVED: (event) =>
-    event.interrupted
-      ? `${shipLabelOf(event.shipClass)} : ${interruptedMoveText} (de ${hexLabel(event.from)} à ${hexLabel(event.to)})`
-      : `${shipLabelOf(event.shipClass)} : déplacement de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
-  CYCLE_STARTED: (event) => `Cycle ${event.cycle} ouvert`,
-  CARRIER_ORDERED: (event) => `Porte-avions : ordre « ${carrierOrderLabel[event.order.kind]} »`,
-  CARRIER_MOVED: (event) =>
-    `Porte-avions : navigation de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
-  CONTACT_DETECTED: contactEventLabel,
-  SWEEP_PERFORMED: sweepEventLabel,
-  SHOT_FIRED: shotFiredLabel,
-  PROJECTILE_DETECTED: (event) =>
-    `Projectile détecté : ${weaponLabel[event.weapon]} en ${hexLabel(event.position)}`,
-  PROJECTILE_IMPACT: impactLabel,
-  PROJECTILE_NEUTRALISED: (event) => neutralisedLabel[event.weapon],
-  COMPONENT_REPAIRED: (event) =>
-    `${shipLabelOf(event.shipClass)} : ${componentLabel[event.component].toLowerCase()} de nouveau en service`,
-  HULL_DAMAGED: hullDamagedLabel,
-  MISSION_WON: (event) => `Mission réussie : ${victoryCauseLabel[event.cause]}`,
-  MISSION_LOST: (event) => `Mission perdue : ${defeatCauseLabel[event.cause]}`,
+const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) => LogContent } = {
+  MISSION_LAUNCHED: (event) => ({
+    category: 'mission',
+    tone: 'neutral',
+    unit: null,
+    action: `Mission lancée : ${missionLabel[event.mission]}`,
+  }),
+  UNIT_MOVED: (event) => ({
+    category: 'navigation',
+    tone: 'neutral',
+    unit: shipLabelOf(event.shipClass),
+    action: event.interrupted
+      ? `${interruptedMoveText} (de ${hexLabel(event.from)} à ${hexLabel(event.to)})`
+      : `déplacement de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
+  }),
+  CYCLE_STARTED: (event) => ({
+    category: 'mission',
+    tone: 'neutral',
+    unit: null,
+    action: `Ouverture du cycle ${event.cycle}`,
+  }),
+  CARRIER_ORDERED: (event) => ({
+    category: 'navigation',
+    tone: 'neutral',
+    unit: carrierUnit,
+    action: `ordre « ${carrierOrderLabel[event.order.kind]} »`,
+  }),
+  CARRIER_MOVED: (event) => ({
+    category: 'navigation',
+    tone: 'neutral',
+    unit: carrierUnit,
+    action: `navigation de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
+  }),
+  CONTACT_DETECTED: (event) => ({
+    category: 'detection',
+    tone: 'neutral',
+    unit: watchUnit,
+    action: contactActionLabel(event),
+  }),
+  SWEEP_PERFORMED: (event) => ({
+    category: 'detection',
+    tone: 'neutral',
+    unit: shipLabelOf(event.shipClass),
+    action: sweepActionLabel(event),
+  }),
+  SHOT_FIRED: (event) => ({
+    category: 'fire',
+    tone: 'neutral',
+    unit: shipLabelOf(event.shipClass),
+    action: shotFiredLabel(event),
+  }),
+  PROJECTILE_DETECTED: (event) => ({
+    category: 'detection',
+    tone: 'neutral',
+    unit: null,
+    action: `Projectile détecté : ${weaponLabel[event.weapon]} en ${hexLabel(event.position)}`,
+  }),
+  PROJECTILE_IMPACT: impactEntry,
+  PROJECTILE_NEUTRALISED: (event) => ({
+    category: 'impact',
+    tone: 'neutral',
+    unit: null,
+    action: neutralisedLabel[event.weapon],
+  }),
+  COMPONENT_REPAIRED: (event) => ({
+    category: 'systems',
+    tone: 'favorable',
+    unit: shipLabelOf(event.shipClass),
+    action: `${componentLabel[event.component].toLowerCase()} de nouveau en service`,
+  }),
+  HULL_DAMAGED: hullDamagedEntry,
+  MISSION_WON: (event) => ({
+    category: 'mission',
+    tone: 'favorable',
+    unit: null,
+    action: `Mission réussie : ${victoryCauseLabel[event.cause]}`,
+  }),
+  MISSION_LOST: (event) => ({
+    category: 'mission',
+    tone: 'unfavorable',
+    unit: null,
+    action: `Mission perdue : ${defeatCauseLabel[event.cause]}`,
+  }),
 };
 
 /*****************************
@@ -500,10 +582,10 @@ export function resultCauseText(mission: engine.MissionState): string {
     : defeatCauseLabel[cause as engine.DefeatCause];
 }
 
-/** Tir du camp ami : « Frégate DA : tir de torpille sur le contact C-2, zone en (4, 3) ». */
+/** Action d'un tir du camp ami : « tir de torpille sur le contact C-2, hexagone choisi (4, 3) ». */
 function shotFiredLabel(event: EventOf<'SHOT_FIRED'>): string {
   const zone = event.hex ? `, hexagone choisi ${hexLabel(event.hex)}` : '';
-  return `${shipLabelOf(event.shipClass)} : tir de ${weaponLabel[event.weapon]} sur le contact ${event.contactId}${zone}`;
+  return `tir de ${weaponLabel[event.weapon]} sur le contact ${event.contactId}${zone}`;
 }
 
 /** Arme en sujet de phrase, accordée : « Un missile », « Une torpille ». */
@@ -528,19 +610,53 @@ function impactLabel(event: EventOf<'PROJECTILE_IMPACT'>): string {
 }
 
 /**
- * Perte de PV de la coque hors service à la clôture du cycle (AB-54), avec la destruction du
- * navire le cas échéant. Exemple : « FREMM multimission : structure du navire endommagée, 10 PV
- * perdus ».
+ * Action décrivant la perte de PV de la coque hors service à la clôture du cycle (AB-54), avec la
+ * destruction du navire le cas échéant. Exemple : « structure du navire endommagée, 10 PV perdus ».
  */
 function hullDamagedLabel(event: EventOf<'HULL_DAMAGED'>): string {
-  const text = `${shipLabelOf(event.shipClass)} : structure du navire endommagée, ${event.hpLost} PV perdus`;
+  const text = `structure du navire endommagée, ${event.hpLost} PV perdus`;
   return event.destroyed ? `${text}, navire détruit` : text;
 }
 
-/** Texte du journal pour n'importe quel événement du moteur. */
-export function eventLabel(event: engine.GameEvent): string {
+/** Entrée d'une perte de PV de coque : destruction (défavorable) ou avarie (défavorable). */
+function hullDamagedEntry(event: EventOf<'HULL_DAMAGED'>): LogContent {
+  return {
+    category: event.destroyed ? 'destruction' : 'systems',
+    tone: 'unfavorable',
+    unit: shipLabelOf(event.shipClass),
+    action: hullDamagedLabel(event),
+  };
+}
+
+/** Un impact manqué est neutre ; sinon il est favorable s'il frappe un hostile, défavorable sinon. */
+function impactTone(event: EventOf<'PROJECTILE_IMPACT'>): LogTone {
+  if (event.result === 'missed') return 'neutral';
+  return event.victim.side === 'hostile' ? 'favorable' : 'unfavorable';
+}
+
+/**
+ * Entrée d'un impact : « Destruction » si la cible est détruite, « Impact » sinon. Pas d'unité : la
+ * colonne ne nomme jamais un navire hostile, et la classe d'une cible alliée est dans le texte.
+ */
+function impactEntry(event: EventOf<'PROJECTILE_IMPACT'>): LogContent {
+  return {
+    category: event.result === 'destroyed' ? 'destruction' : 'impact',
+    tone: impactTone(event),
+    unit: null,
+    action: impactLabel(event),
+  };
+}
+
+/** Entrée du journal pour n'importe quel événement du moteur : une ligne du tableau (SF-07). */
+export function logEntry(event: engine.GameEvent): LogEntry {
   // TypeScript ne relie pas le type de l'événement à son descripteur : le lien est garanti par le
   // type de `eventDescribers`, qui impose un descripteur pour chaque type d'événement.
-  const describe = eventDescribers[event.type] as (event: engine.GameEvent) => string;
-  return describe(event);
+  const describe = eventDescribers[event.type] as (event: engine.GameEvent) => LogContent;
+  return { cycle: event.cycle, ...describe(event) };
+}
+
+/** Texte d'une ligne sur une seule ligne : « FREMM multimission : déplacement de (2, 4) vers (3, 4) ». */
+export function eventLabel(event: engine.GameEvent): string {
+  const { unit, action } = logEntry(event);
+  return unit ? `${unit} : ${action}` : action;
 }
