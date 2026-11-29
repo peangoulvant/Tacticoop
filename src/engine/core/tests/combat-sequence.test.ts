@@ -44,8 +44,10 @@ const hostileMissile = aProjectile({
 describe('séquence : activation, réaction, progression des projectiles (G-06.6)', () => {
   it('fait progresser un projectile lancé pendant l’activation dans la même séquence (AB-48)', () => {
     const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
+    // Une seconde unité reste à activer : le cycle ne se clôt pas, seule la séquence fait progresser.
+    const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
     const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 9, row: 4 }));
-    const start = mission([fremm, h], {
+    const start = mission([fremm, other, h], {
       friendContacts: [identified('C-1', { col: 9, row: 4 }, 'h')],
     });
     const fired = accepted(
@@ -80,7 +82,7 @@ describe('séquence : activation, réaction, progression des projectiles (G-06.6
     expect(done.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
   });
 
-  it('la fin anticipée du cycle avec une activation en cours fait progresser une fois (AB-48)', () => {
+  it('la fin anticipée avec une activation en cours fait progresser à la séquence, puis à la clôture (AB-48, AB-57)', () => {
     const fremm = {
       ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 }),
       activation: 'in_progress' as const,
@@ -92,19 +94,20 @@ describe('séquence : activation, réaction, progression des projectiles (G-06.6
       projectiles: [aProjectile({ route: rowRoute(4, 0, 8), position: { col: 0, row: 4 } })],
     });
     const closed = accepted(run(start, { type: 'END_CYCLE_EARLY' }));
-    // Une progression avant la clôture : 2 hexagones, puis le cycle suivant s'ouvre.
+    // Une progression de séquence (2 hexagones), une de clôture (2 de plus), puis le cycle suivant.
     expect(closed.state.cycle).toBe(2);
-    expect(closed.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
+    expect(closed.state.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
   });
 
-  it('la fin anticipée sans activation en cours ne fait pas progresser', () => {
+  it('la fin anticipée sans activation en cours fait quand même progresser à la clôture (AB-57)', () => {
     const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 });
     const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 }));
     const start = mission([fremm, h], {
       projectiles: [aProjectile({ route: rowRoute(4, 0, 8) })],
     });
     const closed = accepted(run(start, { type: 'END_CYCLE_EARLY' }));
-    expect(closed.state.projectiles[0]!.position).toEqual({ col: 0, row: 4 });
+    // Aucune séquence, mais la clôture fait progresser une fois : le projectile ne reste plus figé.
+    expect(closed.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
   });
 });
 

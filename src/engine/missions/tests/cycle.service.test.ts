@@ -2,7 +2,15 @@ import { defaultConfig, type ShipClass } from '../../config/game.config';
 import type { MissionState } from '../../core/game.types';
 import { createRng } from '../../core/rng.service';
 import type { Hex } from '../../map/hex.service';
-import { makeUnit, missionOf, openSea } from '../../combat/tests/combat-fixture.model';
+import {
+  aProjectile,
+  makeUnit,
+  missionOf,
+  openSea,
+  rowRoute,
+  sureHit,
+} from '../../combat/tests/combat-fixture.model';
+import type { Projectile } from '../../combat/projectile.types';
 import { createUnit, type Unit } from '../../units/unit.model';
 import { closeCycle, resolveCycleEnd } from '../cycle.service';
 import { determineOutcome } from '../outcome.service';
@@ -329,5 +337,47 @@ describe('coque hors service à la clôture du cycle (AB-54)', () => {
       defaultConfig,
     );
     expect(state.outcome).toBe('defeat');
+  });
+});
+
+describe('projectiles à la clôture du cycle (AB-57)', () => {
+  /** Lutte navale : une frégate alliée et un navire hostile, activations achevées, projectiles donnés. */
+  function withProjectiles(projectiles: Projectile[]): MissionState {
+    const done = (unit: Unit): Unit => ({ ...unit, activation: 'activated' });
+    const units = [
+      done(makeUnit('friend-a', 'friend', 'frigate_da', { col: 0, row: 4 })),
+      done(makeUnit('hostile-a', 'hostile', 'frigate_da', { col: 2, row: 4 })),
+    ];
+    return { ...missionOf({ map: openSea(16, 9), units }), projectiles, nextLaunchNumber: 10 };
+  }
+
+  it('fait avancer un missile à la clôture, sans aucune activation du joueur', () => {
+    const missile = aProjectile({ route: rowRoute(4, 0, 5), aimedHex: { col: 5, row: 4 } });
+    const { state } = resolveCycleEnd(withProjectiles([missile]), defaultConfig);
+    expect(state.projectiles.map((p) => p.position)).toEqual([{ col: 2, row: 4 }]);
+  });
+
+  it('fait avancer une torpille à la clôture, d’un pas', () => {
+    const torpedo = aProjectile({
+      weapon: 'torpedo',
+      route: rowRoute(4, 0, 5),
+      aimedHex: { col: 5, row: 4 },
+      autonomyLeft: 5,
+    });
+    const { state } = resolveCycleEnd(withProjectiles([torpedo]), defaultConfig);
+    expect(state.projectiles.map((p) => p.position)).toEqual([{ col: 1, row: 4 }]);
+  });
+
+  it('ne change rien sans projectile en vol', () => {
+    const { state } = resolveCycleEnd(withProjectiles([]), defaultConfig);
+    expect(state.projectiles).toEqual([]);
+  });
+
+  it('résout l’impact de clôture avant le résultat : la dernière unité hostile détruite fait gagner', () => {
+    const missile = aProjectile({ route: rowRoute(4, 0, 2), aimedHex: { col: 2, row: 4 } });
+    const { state, events } = closeCycle(withProjectiles([missile]), sureHit(500));
+    expect(events.map((e) => e.type)).toContain('PROJECTILE_IMPACT');
+    expect(state.units.some((u) => u.side === 'hostile')).toBe(false);
+    expect(state.outcome).toBe('victory');
   });
 });
