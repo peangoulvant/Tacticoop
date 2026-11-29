@@ -53,9 +53,25 @@ describe('arme voulue contre un contact (AB-50)', () => {
     expect(plannedWeapon(fremm, submarine)).toBe('torpedo');
   });
 
-  it('aucune arme de repli : un sous-marin sans missile ne tire pas sur une frégate', () => {
+  it('la torpille vise les deux catégories : un sous-marin, sans missile, tire une torpille sur une frégate', () => {
     const sub = makeUnit('h', 'hostile', 'submarine', { col: 10, row: 4 });
-    expect(plannedWeapon(sub, frigate)).toBeNull();
+    expect(sub.missiles).toBe(0);
+    expect(plannedWeapon(sub, frigate)).toBe('torpedo');
+    expect(plannedWeapon(sub, submarine)).toBe('torpedo');
+  });
+
+  it('contre un navire de surface, le missile reste préféré ; sans missile, la torpille prend le relais', () => {
+    expect(plannedWeapon(fremm, frigate)).toBe('missile');
+    expect(plannedWeapon({ ...fremm, missiles: 0 }, frigate)).toBe('torpedo');
+  });
+
+  it('contre un sous-marin, le missile reste refusé : sans torpille, aucun tir (AB-46)', () => {
+    expect(plannedWeapon({ ...fremm, torpedoes: 0 }, submarine)).toBeNull();
+    expect(plannedWeapon({ ...fremm, missiles: 0, torpedoes: 0 }, frigate)).toBeNull();
+  });
+
+  it('une unité sans stock d’aucune arme ne tire pas et sert à détecter', () => {
+    const sub = makeUnit('h', 'hostile', 'submarine', { col: 10, row: 4 });
     expect(isOutOfAmmo(sub)).toBe(false);
     expect(isOutOfAmmo({ ...sub, torpedoes: 0 })).toBe(true);
   });
@@ -69,6 +85,21 @@ describe('arme voulue contre un contact (AB-50)', () => {
     };
     expect(plannedWeapon(fremm, zone)).toBeNull();
     expect(plannedWeapon(fremm, { ...frigate, stale: true })).toBeNull();
+  });
+});
+
+describe('tir d’un sous-marin hostile sur une frégate (torpille, AB-46, AB-50)', () => {
+  it('choisit une torpille sur le contact identifié, à portée de la torpille', () => {
+    const m = mission([identified('C-1', { col: 8, row: 4 }, 'f')], 'submarine');
+    expect(shotOf(m)).toEqual({ weapon: 'torpedo', target: { contactId: 'C-1' } });
+  });
+
+  it('tire pendant sa réaction : une torpille est lancée et son stock baisse', () => {
+    const m = mission([identified('C-1', { col: 8, row: 4 }, 'f')], 'submarine');
+    const after = reactToFriendActivation(m, defaultConfig).state;
+    expect(after.projectiles).toHaveLength(1);
+    expect(after.projectiles[0]).toMatchObject({ side: 'hostile', weapon: 'torpedo' });
+    expect(after.units.find((u) => u.id === 'h')!.torpedoes).toBe(3);
   });
 });
 
@@ -177,12 +208,20 @@ describe('arrêt à la portée de l’arme (révise AB-42 3)', () => {
     );
   });
 
+  it('s’arrête à la portée de la torpille devant une frégate quand l’unité n’a plus de missile', () => {
+    const observation = observeHostile(mission([identified('C-1', { col: 0, row: 4 }, 'f')]));
+    const unit = { ...observation.units.find((u) => u.id === 'h')!, missiles: 0 };
+    expect(intentOf(observation, unit, defaultConfig).holdDistance).toBe(
+      defaultConfig.combat.weapons.torpedo.range,
+    );
+  });
+
   it('garde la portée de balayage devant une zone, ou sans arme utilisable', () => {
     const sweepRange = defaultConfig.ships.fremm.detection!.sweepRange;
     const zone = observeHostile(mission([suspectZone('C-1', [{ col: 0, row: 4 }], 'f')]));
     const unit = zone.units.find((u) => u.id === 'h')!;
     expect(intentOf(zone, unit, defaultConfig).holdDistance).toBe(sweepRange);
-    const dry = { ...unit, missiles: 0 };
+    const dry = { ...unit, missiles: 0, torpedoes: 0 };
     const frigate = observeHostile(mission([identified('C-1', { col: 0, row: 4 }, 'f')]));
     expect(intentOf(frigate, dry, defaultConfig).holdDistance).toBe(sweepRange);
   });

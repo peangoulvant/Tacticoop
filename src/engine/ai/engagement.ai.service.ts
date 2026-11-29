@@ -1,8 +1,11 @@
 /*
  * Engagement de l'IA (AB-50, `PROPOSÉ`) : sur quel contact et avec quelle arme une unité ennemie
- * tire. Elle tire sur un contact **identifié du cycle courant**, jamais sur une zone ; une torpille
- * contre un sous-marin, un missile contre un navire de surface, sans arme de repli : une unité sans
- * stock de l'arme voulue ne tire pas (elle sert alors à détecter). Elle applique les mêmes
+ * tire. Elle tire sur un contact **identifié du cycle courant**, jamais sur une zone. La torpille
+ * est compatible avec **tous** les navires, de surface comme sous-marins ; le missile seulement avec
+ * les navires de surface (AB-46). Contre un navire de surface, elle préfère le missile (portée 8) et
+ * se rabat sur la torpille quand l'unité n'a plus de missile (un sous-marin n'en a jamais) ; contre
+ * un sous-marin, elle n'a que la torpille. Une unité sans stock d'aucune arme utilisable ne tire
+ * pas (elle sert alors à détecter). Elle applique les mêmes
  * avertissements de ligne de tir que le joueur (AB-45) : elle ne tire pas sur sa propre ligne. Les
  * décisions se lisent dans `HostileObservation` ; le moteur valide ensuite le tir comme pour le
  * joueur (`fire`).
@@ -24,22 +27,35 @@ export interface HostileShot {
 }
 
 /** Contact identifié pendant le cycle courant : le seul sur lequel l'IA tire (AB-46, AB-50). */
-type FreshIdentified = Extract<ObservedContact, { kind: 'identified' }>;
+export type FreshIdentified = Extract<ObservedContact, { kind: 'identified' }>;
 
-function isFreshIdentified(contact: ObservedContact): contact is FreshIdentified {
+export function isFreshIdentified(contact: ObservedContact): contact is FreshIdentified {
   return contact.kind === 'identified' && !contact.stale;
 }
 
 /**
- * Arme que l'IA compte employer contre ce contact si l'unité en a en stock, sinon `null` : torpille
- * contre un sous-marin, missile contre un navire de surface (AB-50). Une zone ou un contact ancien
- * n'est jamais visé. Exemple : un sous-marin ennemi (torpilles seulement) face à une frégate
- * identifiée : `null`, il ne tire pas.
+ * Armes que l'IA peut employer contre ce type de navire, par ordre de préférence (AB-46, AB-50) :
+ * contre un sous-marin, la torpille seule (le missile y est refusé) ; contre un navire de surface,
+ * le missile (portée 8) puis, à défaut de missile en stock, la torpille, qui est compatible avec
+ * tous les navires.
+ */
+const WEAPONS_AGAINST: Record<FreshIdentified['targetType'], readonly WeaponKind[]> = {
+  submarine: ['torpedo'],
+  frigate: ['missile', 'torpedo'],
+  carrier: ['missile', 'torpedo'],
+};
+
+/**
+ * Arme que l'IA compte employer contre ce contact si l'unité en a en stock, sinon `null`. Une zone
+ * ou un contact ancien n'est jamais visé.
+ * Exemples : une frégate avec des missiles face à une frégate identifiée : missile ; un sous-marin
+ * (torpilles seulement) face à une frégate : torpille ; face à un sous-marin : torpille ; une unité
+ * sans torpille face à un sous-marin : `null` (le missile y est refusé) ; sans aucune arme : `null`.
  */
 export function plannedWeapon(unit: Unit, contact: ObservedContact): WeaponKind | null {
   if (!isFreshIdentified(contact)) return null;
-  const weapon: WeaponKind = contact.targetType === 'submarine' ? 'torpedo' : 'missile';
-  return (weapon === 'missile' ? unit.missiles : unit.torpedoes) > 0 ? weapon : null;
+  const stock = { missile: unit.missiles, torpedo: unit.torpedoes };
+  return WEAPONS_AGAINST[contact.targetType].find((weapon) => stock[weapon] > 0) ?? null;
 }
 
 /** L'unité est sans stock d'aucune arme : seule utilité, détecter pour les autres (AB-50). */

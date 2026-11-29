@@ -1,7 +1,10 @@
 /*
- * Tour de l'IA (AB-35, AB-39) : une unité ennemie est activée, balaie si la politique le veut, se
- * déplace vers son objectif, tire si elle le peut (AB-50), répare, puis termine son activation, avec
- * les mêmes commandes que le joueur (`unit-commands.service.ts`), dans les mêmes créneaux (AB-58).
+ * Tour de l'IA (AB-35, AB-39, AB-58) : une unité ennemie est activée et joue, dans cet ordre : (1) la
+ * réparation d'un composant qui l'empêche d'attaquer ou de se déplacer, (2) le balayage si la
+ * politique le veut, (3) le déplacement vers son objectif ou son contact, (4) le tir si elle le peut
+ * (AB-50), sinon (5) la réparation d'un autre composant ; puis elle termine son activation. Elle
+ * utilise les mêmes commandes que le joueur (`unit-commands.service.ts`), dans les mêmes créneaux :
+ * l'attaque et la défense (réparation) s'excluent dans une même activation.
  * Ses propres actions ne produisent aucun événement (AB-41, SF-06 §5), mais chacune fait progresser
  * les projectiles (AB-58) : les événements de cette progression (projectile hostile détecté,
  * impact subi, tir ami résolu) sont conservés et rendus avec l'état, pour le journal du joueur
@@ -17,7 +20,7 @@ import { finishActivation, fire, moveUnit, repair, sweep } from '../core/unit-co
 import { observeHostile } from '../detection/observation.service';
 import { chooseShot } from './engagement.ai.service';
 import { intentOf } from './objective.ai.service';
-import { chooseRepair } from './repair.ai.service';
+import { chooseBlockingRepair, chooseRepair } from './repair.ai.service';
 import { shouldSweep } from './sweep.ai.service';
 import { chooseHostileUnit } from './unit-selection.ai.service';
 import { chooseDestination } from './unit-movement.ai.service';
@@ -32,6 +35,19 @@ function after(result: CommandResult, previous: Progress): Progress {
   return result.ok
     ? { state: result.state as MissionState, events: [...previous.events, ...result.events] }
     : previous;
+}
+
+/**
+ * Répare d'abord le composant qui empêche l'unité d'attaquer ou de se déplacer (AB-58). La
+ * réparation prend le créneau tactique : l'unité n'attaque pas dans cette activation, mais le
+ * déplacement et le balayage redeviennent possibles.
+ */
+function repairBlockingFirst(current: Progress, unitId: string, config: GameConfig): Progress {
+  const unit = observeHostile(current.state).units.find((u) => u.id === unitId);
+  const component = unit && chooseBlockingRepair(unit);
+  return component
+    ? after(repair(current.state, { unitId, component }, config, 'hostile'), current)
+    : current;
 }
 
 /** Balaie si la politique de l'IA le veut (`PROPOSÉ`, AB-40). */
@@ -103,7 +119,8 @@ export function reactToFriendActivation(mission: MissionState, config: GameConfi
   const start: Progress = { state: mission, events: [] };
   const unit = chooseHostileUnit(observeHostile(mission), config);
   if (!unit) return start;
-  const swept = sweepIfWanted(start, unit.id, config);
+  const repaired = repairBlockingFirst(start, unit.id, config);
+  const swept = sweepIfWanted(repaired, unit.id, config);
   const moved = moveTowardIntent(swept, unit.id, config);
   const engaged = repairIfNeeded(fireIfPossible(moved, unit.id, config), unit.id, config);
   return after(finishActivation(engaged.state, { unitId: unit.id }, config, 'hostile'), engaged);

@@ -92,7 +92,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
     expect(observeFriend(after).contacts).toEqual([]);
   });
 
-  it('un contact reçu détourne l’unité vers lui, sans balayer', () => {
+  it('un contact reçu détourne l’unité vers lui ; une zone seule la fait balayer pour l’identifier (AB-58)', () => {
     const mission = {
       ...farMission(),
       hostileContacts: [
@@ -107,7 +107,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
     };
     const after = reactToFriendActivation(mission, defaultConfig).state;
     const unit = unitOf(after, 'hostile-a');
-    expect(unit.lastSpecialActionCycle).toEqual({});
+    expect(unit.lastSpecialActionCycle.sweep).toBe(1);
     expect(hexDistance(unit.position, { col: 20, row: 5 })).toBe(7);
   });
 });
@@ -168,11 +168,21 @@ describe('l’IA face à ses propres pannes (AB-54)', () => {
     };
   }
 
-  it('sans arbre de transmission, l’unité ne se déplace pas mais termine son activation', () => {
+  it('sans arbre de transmission, l’unité le répare d’abord, puis se déplace dans la même activation (AB-58)', () => {
     const before = crippled('propeller-shaft');
     const unit = unitOf(reactToFriendActivation(before, defaultConfig).state, 'hostile-a');
-    expect(unit.position).toEqual(unitOf(before, 'hostile-a').position);
+    expect(unit.disabledComponents).toEqual([]);
+    expect(unit.lastSpecialActionCycle.repair).toBe(1);
+    expect(unit.hasMoved).toBe(true);
+    expect(unit.activation).toBe('activated');
+  });
+
+  it('sans arbre de transmission ni système d’armements, elle répare les armements d’abord et ne se déplace pas', () => {
+    const before = crippled('propeller-shaft', 'weapon-system');
+    const unit = unitOf(reactToFriendActivation(before, defaultConfig).state, 'hostile-a');
+    expect(unit.disabledComponents).toEqual(['propeller-shaft']);
     expect(unit.hasMoved).toBe(false);
+    expect(unit.position).toEqual(unitOf(before, 'hostile-a').position);
     expect(unit.activation).toBe('activated');
   });
 
@@ -274,5 +284,81 @@ describe('événements de la progression déclenchée par l’IA (AB-58)', () =>
       ),
     };
     expect(reactToFriendActivation(spent, defaultConfig)).toEqual({ state: spent, events: [] });
+  });
+});
+
+describe('attaque ou défense, jamais les deux dans une activation (AB-58)', () => {
+  /** Frégate hostile à 5 cases d'un allié identifié ce cycle : elle peut tirer. */
+  function inRange(down: Unit['disabledComponents'] = [], hostileCol = 10): MissionState {
+    const base = missionOf({
+      map: openSea(20, 9),
+      units: [
+        makeUnit('friend-a', 'friend', 'fremm', { col: 2, row: 4 }),
+        {
+          ...makeUnit('hostile-a', 'hostile', 'fremm', { col: hostileCol, row: 4 }),
+          disabledComponents: down,
+        },
+      ],
+    });
+    return {
+      ...base,
+      hostileContacts: [
+        {
+          kind: 'identified' as const,
+          id: 'C-1',
+          cycle: 1,
+          targetType: 'frigate' as const,
+          position: { col: 2, row: 4 },
+          source: 'friend-a',
+        },
+      ],
+      nextHostileContactNumber: 2,
+    };
+  }
+
+  it('sans panne, elle tire', () => {
+    const after = reactToFriendActivation(inRange(), defaultConfig).state;
+    expect(after.projectiles).toHaveLength(1);
+    expect(unitOf(after, 'hostile-a').lastSpecialActionCycle.repair).toBeUndefined();
+  });
+
+  it('un composant qui bloque le déplacement est réparé : elle ne tire pas dans cette activation', () => {
+    const after = reactToFriendActivation(inRange(['propeller-shaft']), defaultConfig).state;
+    const unit = unitOf(after, 'hostile-a');
+    expect(unit.lastSpecialActionCycle.repair).toBe(1);
+    expect(after.projectiles).toHaveLength(0);
+    expect(unit.lastSpecialActionCycle.fire_missile).toBeUndefined();
+  });
+
+  it('un composant qui ne bloque rien (coque) n’empêche pas le tir, et n’est pas réparé ce cycle', () => {
+    const after = reactToFriendActivation(inRange(['hull']), defaultConfig).state;
+    expect(after.projectiles).toHaveLength(1);
+    expect(unitOf(after, 'hostile-a').disabledComponents).toEqual(['hull']);
+  });
+
+  it('une zone de veille seule : elle balaie, identifie, puis tire dans la même activation', () => {
+    const sure: GameConfig = {
+      ...defaultConfig,
+      ships: {
+        ...defaultConfig.ships,
+        fremm: {
+          ...defaultConfig.ships.fremm,
+          detection: { ...defaultConfig.ships.fremm.detection!, sweepProbability: 1 },
+        },
+      },
+    };
+    // À 5 cases : dans la portée de balayage (6), et dans celle du missile (8).
+    const base = inRange([], 7);
+    const zoneOnly: MissionState = {
+      ...base,
+      hostileContacts: [
+        { kind: 'suspect', id: 'C-1', cycle: 1, zone: [{ col: 2, row: 4 }], source: 'friend-a' },
+      ],
+    };
+    const after = reactToFriendActivation(zoneOnly, sure).state;
+    const unit = unitOf(after, 'hostile-a');
+    expect(unit.lastSpecialActionCycle.sweep).toBe(1);
+    expect(unit.lastSpecialActionCycle.fire_missile).toBe(1);
+    expect(after.projectiles).toHaveLength(1);
   });
 });

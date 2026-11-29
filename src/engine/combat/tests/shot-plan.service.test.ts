@@ -84,6 +84,18 @@ describe('plan d’un tir sur un contact identifié (AB-46)', () => {
     expect(planShot(m, shooter(), 'torpedo', { contactId: 'C-1' }, defaultConfig).ok).toBe(true);
   });
 
+  it('la torpille d’un sous-marin vise les deux catégories : navire de surface comme sous-marin', () => {
+    const sub = makeUnit('f', 'friend', 'submarine', SHOOTER_AT);
+    for (const targetType of ['frigate', 'carrier', 'submarine'] as const) {
+      const base = missionOf({
+        map: openSea(16, 9),
+        units: [sub, makeUnit('h', 'hostile', 'frigate_da', { col: 5, row: 4 })],
+      });
+      const m = withContacts(base, [identified('C-1', { col: 5, row: 4 }, 'h', targetType)]);
+      expect(planShot(m, sub, 'torpedo', { contactId: 'C-1' }, defaultConfig).ok).toBe(true);
+    }
+  });
+
   it('accepte un missile contre un porte-avions identifié', () => {
     const m = mission([identified('C-1', { col: 5, row: 4 }, 'h', 'carrier')]);
     expect(planShot(m, shooter(), 'missile', { contactId: 'C-1' }, defaultConfig).ok).toBe(true);

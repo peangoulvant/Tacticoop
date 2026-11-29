@@ -8,7 +8,7 @@ import type { GameConfig } from '../config/game.config';
 import type { HostileObservation } from '../detection/observation.types';
 import type { Unit } from '../units/unit.model';
 import { isOutOfAmmo } from './engagement.ai.service';
-import { exploitableContacts, intentOf } from './objective.ai.service';
+import { freshIdentifiedContacts, intentOf } from './objective.ai.service';
 import { stepsLeft } from './unit-movement.ai.service';
 
 /** Rang de priorité d'une unité : 0 contact à approcher, 1 objectif à rejoindre, 2 déjà en place. */
@@ -19,12 +19,13 @@ function priorityOf(observation: HostileObservation, unit: Unit, config: GameCon
 }
 
 /**
- * Rang de passage d'une unité quand l'IA n'a aucun contact exploitable : une unité sans munitions
- * passe avant les autres, car elle ne peut que détecter, et son balayage donne un contact à
- * l'unité armée qui joue ensuite (AB-50). Avec un contact, ce rang est nul pour tous.
+ * Rang de passage d'une unité quand l'IA n'a identifié aucun navire ce cycle : une unité sans
+ * munitions passe avant les autres, car elle ne peut que détecter, et son balayage donne un navire
+ * identifié aux unités armées qui jouent ensuite, ce qui leur permet d'attaquer (AB-50, décision du
+ * propriétaire, conservée par AB-58). Dès qu'un navire est identifié, ce rang est nul pour tous.
  */
 function sweeperRank(observation: HostileObservation, unit: Unit): number {
-  if (exploitableContacts(observation).length > 0) return 0;
+  if (freshIdentifiedContacts(observation).length > 0) return 0;
   return isOutOfAmmo(unit) ? 0 : 1;
 }
 
