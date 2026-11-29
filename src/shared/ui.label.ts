@@ -452,6 +452,17 @@ export const componentLabel: Record<engine.ComponentKind, string> = {
   hull: 'Structure du navire',
 };
 
+/** Titre du panneau d'état des composants d'une unité (SF-03.6). */
+export const componentPanelTitle = 'État des systèmes';
+
+/** État d'un composant, en deux lettres sur la fiche : en service (OK) ou hors service (HS). */
+export const componentStateText = { working: 'OK', disabled: 'HS' };
+
+/** Phrase accessible d'un composant et de son état. Exemple : « Capteurs de détections hors service ». */
+export function componentStateLabel(component: engine.ComponentKind, disabled: boolean): string {
+  return `${componentLabel[component]} ${disabled ? 'hors service' : 'en service'}`;
+}
+
 /** Arme tirée, au masculin ou au féminin selon l'usage du journal. */
 const weaponLabel: Record<engine.WeaponKind, string> = {
   missile: 'missile',

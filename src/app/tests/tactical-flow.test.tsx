@@ -120,6 +120,10 @@ describe('état des composants (SF-03.6, AB-54)', () => {
     await startAndSelectFrigate(damaged);
     // La fiche d'unité et la carte de la frégate affichent chacune l'état ; le sous-marin intact
     // (carte seule) ajoute un composant en service.
+    // Le panneau de la fiche dit l'état en toutes lettres : « OK » ou « HS ».
+    expect(screen.getByText('État des systèmes')).toBeVisible();
+    expect(screen.getAllByText('HS')).toHaveLength(2);
+    expect(screen.getAllByText('OK')).toHaveLength(2);
     expect(screen.getAllByLabelText('Capteurs de détections hors service')).toHaveLength(2);
     expect(screen.getAllByLabelText('Structure du navire hors service')).toHaveLength(2);
     expect(screen.getAllByLabelText('Arbre de transmission en service')).toHaveLength(3);
