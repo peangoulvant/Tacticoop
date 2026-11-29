@@ -39,4 +39,9 @@ describe('défilement du journal de bord', () => {
     rerender(<LogbookPanel events={[cycleStarted(1), cycleStarted(2)]} />);
     expect(panelOf().scrollTop).toBe(CONTENT_HEIGHT);
   });
+
+  it('ancre la zone défilante : les textes masqués absolus ne doivent pas allonger la page', () => {
+    render(<LogbookPanel events={[cycleStarted(1)]} />);
+    expect(getComputedStyle(panelOf()).position).toBe('relative');
+  });
 });
