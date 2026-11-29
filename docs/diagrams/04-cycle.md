@@ -33,7 +33,7 @@ flowchart LR
     c2 --> c3
     c3 --> c4
     c4 -- victoire ou défaite --> victoire(["`**Fin de la mission**`"])
-    c4 -- la mission continue --> suivant["`**Cycle suivant**<br>*les unités redeviennent disponibles*`"]
+    c4 -- la mission continue --> suivant["`**Cycle suivant**<br>*les unités redeviennent disponibles ; propulsion du porte-avions réparée*`"]
     suivant --> retour(["`**Retour au début du cycle**`"])
 
     ordre@{ shape: rect}

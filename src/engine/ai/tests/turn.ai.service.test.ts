@@ -6,6 +6,7 @@ import { resolveCycleEnd } from '../../missions/cycle.service';
 import type { MissionState } from '../../core/game.types';
 import { hexDistance } from '../../map/hex.service';
 import { playRemainingHostileActivations, reactToFriendActivation } from '../turn.ai.service';
+import type { Unit } from '../../units/unit.model';
 import { makeUnit, missionOf, openSea } from './mission-fixture.model';
 
 function hostileTrio() {
@@ -151,5 +152,32 @@ describe('clôture du cycle (G-06.4.4, AB-39)', () => {
     const { state } = resolveCycleEnd(mission, defaultConfig);
     expect(unitOf(state, 'carrier').position).toEqual(blocker);
     expect(unitOf(state, 'hostile-a').position).not.toEqual(blocker);
+  });
+});
+
+describe('l’IA face à ses propres pannes (AB-54)', () => {
+  /** Lutte navale lointaine : `hostile-a` a ces composants hors service. */
+  function crippled(...down: Unit['disabledComponents']): MissionState {
+    const mission = farMission();
+    return {
+      ...mission,
+      units: mission.units.map((u) =>
+        u.id === 'hostile-a' ? { ...u, disabledComponents: down } : u,
+      ),
+    };
+  }
+
+  it('sans arbre de transmission, l’unité ne se déplace pas mais termine son activation', () => {
+    const before = crippled('propeller-shaft');
+    const unit = unitOf(reactToFriendActivation(before, defaultConfig), 'hostile-a');
+    expect(unit.position).toEqual(unitOf(before, 'hostile-a').position);
+    expect(unit.hasMoved).toBe(false);
+    expect(unit.activation).toBe('activated');
+  });
+
+  it('sans capteurs, l’unité ne balaie pas', () => {
+    const unit = unitOf(reactToFriendActivation(crippled('sensors'), defaultConfig), 'hostile-a');
+    expect(unit.lastSpecialActionCycle.sweep).toBeUndefined();
+    expect(unit.hasMoved).toBe(true);
   });
 });

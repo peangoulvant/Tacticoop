@@ -13,7 +13,8 @@ function unavailabilityReason(mission: engine.MissionState, unit: engine.Unit): 
   if (mission.outcome) return labelEngine.commandRefusalMessages.MISSION_ENDED;
   const blocker = engine.moveBlocker(mission.units, unit);
   if (!blocker) return null;
-  const prefix = blocker === 'ALREADY_MOVED' ? 'Déplacement indisponible' : 'Ordres indisponibles';
+  const movementOnly = blocker === 'ALREADY_MOVED' || blocker === 'PROPELLER_SHAFT_DISABLED';
+  const prefix = movementOnly ? 'Déplacement indisponible' : 'Ordres indisponibles';
   return `${prefix} : ${engine.BLOCKER_MESSAGES[blocker]}`;
 }
 
@@ -34,18 +35,31 @@ function actionBlocker(
 }
 
 /**
- * Motif propre au balayage affiché sous les boutons (action déjà utilisée, absence de capteurs),
+ * Motif propre au balayage affiché sous les boutons (action déjà utilisée, capteurs absents ou hors service),
  * ou `null`. Les motifs d'ordre sont déjà affichés par `unavailabilityReason` ; la récupération,
  * elle, se lit sur le bouton (icône et compte à rebours, `CooldownBadge`).
  */
 function sweepOwnReason(mission: engine.MissionState, unit: engine.Unit): string | null {
   const blocker = actionBlocker(mission, unit, 'sweep');
-  if (blocker !== 'SPECIAL_ACTION_USED' && blocker !== 'NO_SENSORS') return null;
+  if (
+    blocker !== 'SPECIAL_ACTION_USED' &&
+    blocker !== 'NO_SENSORS' &&
+    blocker !== 'SENSORS_DISABLED'
+  )
+    return null;
   return `${labels.sweepText.unavailable} : ${engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]}`;
 }
 
+/** Motif d'un tir qui tient au matériel de l'unité : stock vide ou système d'armements hors service. */
+function fireEquipmentReason(blocker: engine.SpecialActionBlocker | null): string | null {
+  return blocker === 'NO_AMMO' || blocker === 'WEAPON_SYSTEM_DISABLED'
+    ? engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]
+    : null;
+}
+
 /**
- * Motif propre à un tir affiché sous les boutons : plus de munitions de cette arme, ou `null`.
+ * Motif propre à un tir affiché sous les boutons : plus de munitions de cette arme ou système
+ * d'armements hors service, ou `null`.
  * « Action déjà utilisée » est commun à toutes les actions spéciales et déjà dit par le balayage ;
  * les motifs d'ordre sont dits par `unavailabilityReason`.
  */
@@ -54,8 +68,8 @@ function fireOwnReason(
   unit: engine.Unit,
   weapon: engine.WeaponKind,
 ): string | null {
-  if (actionBlocker(mission, unit, engine.FIRE_ACTION[weapon]) !== 'NO_AMMO') return null;
-  return `${labels.fireButtonLabel[weapon]} : ${engine.SPECIAL_ACTION_BLOCKER_MESSAGES.NO_AMMO}`;
+  const reason = fireEquipmentReason(actionBlocker(mission, unit, engine.FIRE_ACTION[weapon]));
+  return reason && `${labels.fireButtonLabel[weapon]} : ${reason}`;
 }
 
 /**
@@ -74,9 +88,9 @@ function FireButton({
   const blocker = actionBlocker(mission, unit, engine.FIRE_ACTION[weapon]);
   const disabled = mission.outcome !== null || blocker !== null;
   const reason =
-    blocker === 'SPECIAL_ACTION_USED' || blocker === 'NO_AMMO'
+    blocker === 'SPECIAL_ACTION_USED'
       ? engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]
-      : unavailabilityReason(mission, unit);
+      : (fireEquipmentReason(blocker) ?? unavailabilityReason(mission, unit));
   return (
     <Button
       variant="outlined"

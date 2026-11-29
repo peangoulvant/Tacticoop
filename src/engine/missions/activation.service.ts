@@ -1,13 +1,13 @@
 import * as labelEngine from '../../shared/engine.label';
 import type { GameConfig, SpecialActionKind, WeaponKind } from '../config/game.config';
 import { isOnCooldown } from '../units/special-action.service';
-import type { Unit } from '../units/unit.model';
+import { isDisabled, type Unit } from '../units/unit.model';
 
 /** Pourquoi une unité ne peut pas recevoir d'ordre maintenant (SF-03.1, SF-03.8). */
 export type OrderBlocker = 'NOT_ACTIVABLE' | 'ALREADY_ACTIVATED' | 'OTHER_ACTIVATION_IN_PROGRESS';
 
 /** Pourquoi une unité ne peut pas se déplacer maintenant : un ordre impossible, ou déjà déplacée. */
-export type MoveBlocker = OrderBlocker | 'ALREADY_MOVED';
+export type MoveBlocker = OrderBlocker | 'ALREADY_MOVED' | 'PROPELLER_SHAFT_DISABLED';
 
 /** Messages présentés au joueur, communs aux refus du moteur et à l'interface. */
 export const BLOCKER_MESSAGES = labelEngine.moveBlockerMessages satisfies Record<
@@ -35,14 +35,26 @@ export function orderBlocker(units: readonly Unit[], unit: Unit): OrderBlocker |
   return otherEngaged ? 'OTHER_ACTIVATION_IN_PROGRESS' : null;
 }
 
-/** Motif pour lequel l'unité ne peut pas se déplacer : un seul déplacement par activation (SF-03.1). */
+/**
+ * Motif pour lequel l'unité ne peut pas se déplacer : un seul déplacement par activation (SF-03.1),
+ * et jamais avec l'arbre de transmission hors service (AB-54).
+ */
 export function moveBlocker(units: readonly Unit[], unit: Unit): MoveBlocker | null {
-  return orderBlocker(units, unit) ?? (unit.hasMoved ? 'ALREADY_MOVED' : null);
+  const reason = orderBlocker(units, unit);
+  if (reason) return reason;
+  if (unit.hasMoved) return 'ALREADY_MOVED';
+  return isDisabled(unit, 'propeller-shaft') ? 'PROPELLER_SHAFT_DISABLED' : null;
 }
 
 /** Pourquoi une unité ne peut pas utiliser une action spéciale maintenant (G-07.7, AB-30, AB-34). */
 export type SpecialActionBlocker =
-  OrderBlocker | 'SPECIAL_ACTION_USED' | 'ON_COOLDOWN' | 'NO_SENSORS' | 'NO_AMMO';
+  | OrderBlocker
+  | 'SPECIAL_ACTION_USED'
+  | 'ON_COOLDOWN'
+  | 'NO_SENSORS'
+  | 'NO_AMMO'
+  | 'SENSORS_DISABLED'
+  | 'WEAPON_SYSTEM_DISABLED';
 
 /** Messages des motifs propres aux actions spéciales, en plus de ceux des ordres. */
 export const SPECIAL_ACTION_BLOCKER_MESSAGES =
@@ -58,17 +70,29 @@ function weaponOf(kind: SpecialActionKind): WeaponKind | null {
 }
 
 /**
- * Matériel que l'action exige : des capteurs pour le balayage, du stock pour un tir (AB-45).
- * Exemple : un sous-marin n'a aucun missile (D-03) : `NO_AMMO` pour « Tirer un missile ».
+ * Matériel que l'action exige : des capteurs en service pour le balayage, un système d'armements en
+ * service et du stock pour un tir (AB-45, AB-54). Une panne se dit avant le stock.
+ * Exemples : un sous-marin n'a aucun missile (D-03) : `NO_AMMO` pour « Tirer un missile » ; une
+ * frégate au système d'armements hors service : `WEAPON_SYSTEM_DISABLED` pour les deux tirs.
  */
 function equipmentBlocker(
   unit: Unit,
   kind: SpecialActionKind,
   config: GameConfig,
-): 'NO_SENSORS' | 'NO_AMMO' | null {
+): 'NO_SENSORS' | 'NO_AMMO' | 'SENSORS_DISABLED' | 'WEAPON_SYSTEM_DISABLED' | null {
   const weapon = weaponOf(kind);
-  if (weapon) return (weapon === 'missile' ? unit.missiles : unit.torpedoes) > 0 ? null : 'NO_AMMO';
-  return config.ships[unit.shipClass].detection === null ? 'NO_SENSORS' : null;
+  if (weapon) return fireEquipmentBlocker(unit, weapon);
+  if (config.ships[unit.shipClass].detection === null) return 'NO_SENSORS';
+  return isDisabled(unit, 'sensors') ? 'SENSORS_DISABLED' : null;
+}
+
+/** Ce qui empêche l'unité de tirer cette arme : système d'armements hors service, ou stock vide. */
+function fireEquipmentBlocker(
+  unit: Unit,
+  weapon: WeaponKind,
+): 'NO_AMMO' | 'WEAPON_SYSTEM_DISABLED' | null {
+  if (isDisabled(unit, 'weapon-system')) return 'WEAPON_SYSTEM_DISABLED';
+  return (weapon === 'missile' ? unit.missiles : unit.torpedoes) > 0 ? null : 'NO_AMMO';
 }
 
 /**

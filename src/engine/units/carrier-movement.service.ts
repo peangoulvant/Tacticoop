@@ -3,7 +3,7 @@ import type { MissionState, Progress } from '../core/game.types';
 import { indexOf, shortestPath, type GameMap } from '../map/game-map.service';
 import { sameHex, type Hex } from '../map/hex.service';
 import type { NavalCategory } from '../map/terrain.model';
-import type { Unit } from './unit.model';
+import { isDisabled, type Unit } from './unit.model';
 import { CarrierOrderKind, carrierOf, type CarrierNavigation } from './carrier-orders.service';
 
 /**
@@ -72,11 +72,15 @@ interface Trip {
   steps: Hex[];
 }
 
-/** Le déplacement du cycle, ou `null` si le porte-avions ne navigue pas (arrêt, lutte navale). */
+/**
+ * Le déplacement du cycle, ou `null` si le porte-avions ne navigue pas : arrêt, lutte navale, ou
+ * arbre de transmission hors service (immobilisé jusqu'à l'ouverture du cycle suivant, D-06).
+ */
 function tripOf(mission: MissionState, config: GameConfig): Trip | null {
   const carrier = carrierOf(mission.units);
   const { carrierNavigation } = mission;
   if (!carrier || carrierNavigation?.mode !== CarrierOrderKind.CONTINUE) return null;
+  if (isDisabled(carrier, 'propeller-shaft')) return null;
   const route = plannedRoute(mission, config);
   return route
     ? { carrier, carrierNavigation, steps: freeSteps(mission, route, carrier.movement) }

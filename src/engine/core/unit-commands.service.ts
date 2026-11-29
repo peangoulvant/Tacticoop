@@ -37,26 +37,25 @@ import type { ShotPlanAccepted } from '../combat/shot-plan.service';
 import { accept, reject } from './results.service';
 import type { CommandResult, GameErrorCode, GameEvent, MissionState } from './game.types';
 
-const BLOCKER_CODES: Record<MoveBlocker, GameErrorCode> = {
+const BLOCKER_CODES: Record<MoveBlocker | SpecialActionBlocker, GameErrorCode> = {
   NOT_ACTIVABLE: 'UNIT_NOT_ACTIVABLE',
   ALREADY_ACTIVATED: 'UNIT_ALREADY_ACTIVATED',
   OTHER_ACTIVATION_IN_PROGRESS: 'ACTIVATION_IN_PROGRESS',
   ALREADY_MOVED: 'ALREADY_MOVED',
+  PROPELLER_SHAFT_DISABLED: 'PROPELLER_SHAFT_DISABLED',
+  SPECIAL_ACTION_USED: 'SPECIAL_ACTION_USED',
+  ON_COOLDOWN: 'ON_COOLDOWN',
+  NO_SENSORS: 'NO_SENSORS',
+  NO_AMMO: 'NO_AMMO',
+  SENSORS_DISABLED: 'SENSORS_DISABLED',
+  WEAPON_SYSTEM_DISABLED: 'WEAPON_SYSTEM_DISABLED',
 };
 
-/** Refus correspondant à un motif d'impossibilité d'ordre. */
-export function blockerRejection(blocker: MoveBlocker): CommandResult {
-  return reject(BLOCKER_CODES[blocker], BLOCKER_MESSAGES[blocker]);
-}
+const BLOCKER_TEXTS = { ...BLOCKER_MESSAGES, ...SPECIAL_ACTION_BLOCKER_MESSAGES };
 
-/** Refus correspondant à un motif d'impossibilité d'action spéciale (ordre ou propre à l'action). */
-function specialActionRejection(blocker: SpecialActionBlocker): CommandResult {
-  return blocker === 'SPECIAL_ACTION_USED' ||
-    blocker === 'ON_COOLDOWN' ||
-    blocker === 'NO_SENSORS' ||
-    blocker === 'NO_AMMO'
-    ? reject(blocker, SPECIAL_ACTION_BLOCKER_MESSAGES[blocker])
-    : blockerRejection(blocker);
+/** Refus correspondant à un motif d'impossibilité d'ordre, de déplacement ou d'action spéciale. */
+export function blockerRejection(blocker: MoveBlocker | SpecialActionBlocker): CommandResult {
+  return reject(BLOCKER_CODES[blocker], BLOCKER_TEXTS[blocker]);
 }
 
 /**
@@ -159,7 +158,7 @@ export function sweep(
   if ('rejection' in found) return found.rejection;
   const { unit } = found;
   const blocker = specialActionBlocker(mission.units, unit, 'sweep', mission.cycle, config);
-  if (blocker) return specialActionRejection(blocker);
+  if (blocker) return blockerRejection(blocker);
   const swept = resolveSweep(mission, unit, config);
   const engaged = updateUnitInMission(swept.state, unitId, {
     ...recordSpecialAction(unit, 'sweep', mission.cycle),
@@ -236,7 +235,7 @@ export function fire(
   const { unit } = found;
   const kind = FIRE_ACTION[weapon];
   const blocker = specialActionBlocker(mission.units, unit, kind, mission.cycle, config);
-  if (blocker) return specialActionRejection(blocker);
+  if (blocker) return blockerRejection(blocker);
   const plan = planShot(mission, unit, weapon, target, config);
   if (!plan.ok) {
     return reject('FIRE_REFUSED', labelEngine.fireRefusalMessages[plan.reason], {
