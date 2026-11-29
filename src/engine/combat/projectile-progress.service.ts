@@ -4,7 +4,7 @@ import { restoreRng, type Rng } from '../core/rng.service';
 import { removeIdentifiedContactsOf } from '../detection/side-contacts.service';
 import { hexDistance, type Hex } from '../map/hex.service';
 import { unitAt, type Unit } from '../units/unit.model';
-import { attemptImpact, isCompatible, type ImpactResult } from './impact.service';
+import { attemptImpact, impactEvents, isCompatible } from './impact.service';
 import type { Projectile } from './projectile.types';
 import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajectory.service';
 
@@ -162,32 +162,6 @@ function detectedEvent(state: MissionState, projectile: Projectile): GameEvent {
  *
  *****************************/
 
-/**
- * Événement du journal du joueur pour un impact, ou aucun (AB-49) : toute tentative sur une unité
- * alliée ; seulement un impact réussi ou une destruction sur un navire hostile, annoncé sans type
- * ni classe ; jamais ce que fait l'IA à ses propres navires.
- */
-function impactEvents(
-  state: MissionState,
-  projectile: Projectile,
-  unit: Unit,
-  result: ImpactResult,
-): GameEvent[] {
-  const base = {
-    type: 'PROJECTILE_IMPACT' as const,
-    cycle: state.cycle,
-    projectileId: projectile.id,
-    weapon: projectile.weapon,
-    result,
-  };
-  if (unit.side === 'friend') {
-    return [{ ...base, victim: { side: 'friend', unitId: unit.id, shipClass: unit.shipClass } }];
-  }
-  return projectile.side === 'friend' && result !== 'missed'
-    ? [{ ...base, victim: { side: 'hostile' } }]
-    : [];
-}
-
 /** Retire une unité détruite, la consigne dans les pertes et efface les contacts du tireur sur elle (AB-49). */
 function destroyUnit(state: MissionState, unit: Unit, shooter: Unit['side']): MissionState {
   const without: MissionState = {
@@ -240,7 +214,10 @@ function resolveImpactOnArrival(
   const impact = attemptImpact(projectile, unit, config, rng);
   const next: Progress = {
     state: applyImpact(acc.state, projectile, unit, impact.unit),
-    events: [...acc.events, ...impactEvents(acc.state, projectile, unit, impact.result)],
+    events: [
+      ...acc.events,
+      ...impactEvents(acc.state, projectile, unit, impact.result, impact.disabled),
+    ],
   };
   return { acc: next, projectile: impact.result === 'missed' ? projectile : null };
 }
