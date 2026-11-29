@@ -20,7 +20,14 @@ import {
 } from '../missions/cycle.service';
 import { reactToFriendActivation } from '../ai/turn.ai.service';
 import { accept, reject } from './results.service';
-import { blockerRejection, finishActivation, fire, moveUnit, sweep } from './unit-commands.service';
+import {
+  blockerRejection,
+  finishActivation,
+  fire,
+  moveUnit,
+  repair,
+  sweep,
+} from './unit-commands.service';
 import type { CommandResult, GameCommand, MissionCommand, MissionState } from './game.types';
 
 /*****************************
@@ -169,6 +176,7 @@ const handlers: { [T in MissionCommand['type']]: Handler<T> } = {
   END_ACTIVATION: endActivation,
   SWEEP: sweep,
   FIRE: fire,
+  REPAIR: repair,
   END_CYCLE_EARLY: endCycleEarly,
   ORDER_CARRIER: orderCarrier,
   CLOSE_CYCLE: closeCycleWithoutOrder,

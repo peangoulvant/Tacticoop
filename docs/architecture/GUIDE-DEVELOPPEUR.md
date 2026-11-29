@@ -56,9 +56,9 @@ Si le moteur refuse (`ok: false`), l'état ne change pas et l'interface affiche 
 1. Ajouter son type à `GameEvent`. Le compilateur signale alors deux oublis : son texte (`eventDescribers`, `shared/ui.label.ts`) et sa validation (`persistence/format/event.validator.ts`).
 2. Ne mettre dans l'événement que ce que le joueur a le droit de savoir.
 
-### Ajouter une action spéciale (réparation, leurre…)
+### Ajouter une action spéciale (leurre…)
 1. Ajouter sa valeur à `SPECIAL_ACTION_KINDS` et son `cooldownCycles` à `GameConfig.specialActions`.
-2. Réutiliser `specialActionBlocker` (préconditions ; le matériel exigé se règle dans `equipmentBlocker`) et `recordSpecialAction` (délai de récupération) : le mécanisme est commun. Modèle : `fire()` dans `core/unit-commands.service.ts` (tir, partagé avec l'IA). Attention : `recordSpecialAction` renvoie une copie complète de l'unité, tout champ modifié (un stock) s'écrit **après** elle.
+2. Réutiliser `specialActionBlocker` (préconditions ; le matériel exigé se règle dans `equipmentBlocker`) et `recordSpecialAction` (délai de récupération) : le mécanisme est commun. Modèles : `fire()` (tir) et `repair()` (réparation d'un composant choisi, sans munition ni portée) dans `core/unit-commands.service.ts`, partagés avec l'IA. Attention : `recordSpecialAction` renvoie une copie complète de l'unité, tout champ modifié (un stock) s'écrit **après** elle.
 3. Ajouter son store de brouillon, puis l'ajouter à `store/cancel-drafts.service.ts` (seul endroit qui connaît la liste). Modèle d'interface : le tir (`store/fire-draft.store.ts`, `features/commands/services/use-fire-draft.ts`, `fire-bar.component.tsx`) ; l'aperçu, les cibles et les avertissements viennent du moteur (`previewShot`, `shotCandidates`), l'interface n'en calcule aucun.
 
 ### Ajouter une valeur au jeu
@@ -90,6 +90,7 @@ La déclarer dans l'interface de `GameConfig`, lui donner sa valeur dans `defaul
 | Contact identifié | Navire repéré avec son type (frégate ou sous-marin, jamais la classe) et sa position exacte à l'instant du balayage ; « ancien » s'il date d'un cycle précédent. |
 | Projection amie / hostile | `observeFriend(mission)` : ce que le joueur a le droit de savoir ; `observeHostile(mission)` : ce que l'IA a le droit de savoir (ses unités et ses propres contacts). Chaque camp a ses contacts (`friendContacts`, `hostileContacts`). |
 | Ancre / arrêt (IA) | Point que l'IA vise (point B, station au centre de la carte, ou contact) et distance de marche à laquelle elle s'arrête (portée de veille ou de balayage de l'unité). |
+| Composant | L'une des quatre parties d'un navire (arbre de transmission, capteurs, système d'armements, structure) : en service ou hors service (`Unit.disabledComponents`). Un impact peut en mettre un hors service ; « Réparer » le remet en service ; une coque hors service coûte des PV à chaque clôture de cycle. |
 | Brouillon | Action en préparation, pas encore confirmée ; sans effet sur l'état du jeu. |
 | `source` | Identifiant interne de la cible d'un contact. Jamais exposé. |
 

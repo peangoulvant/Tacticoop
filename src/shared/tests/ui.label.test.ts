@@ -195,6 +195,31 @@ describe('texte du journal de chaque événement (D-11)', () => {
     );
   });
 
+  it('annonce la réparation d’un composant et la perte de PV de la coque (AB-54)', () => {
+    expect(
+      eventLabel({
+        type: 'COMPONENT_REPAIRED',
+        cycle: 2,
+        unitId: 'a',
+        shipClass: 'fremm',
+        component: 'sensors',
+      }),
+    ).toBe('FREMM multimission : capteurs de détections de nouveau en service');
+    const hull = {
+      type: 'HULL_DAMAGED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'fremm',
+      hpLost: 10,
+    } as const;
+    expect(eventLabel({ ...hull, destroyed: false })).toBe(
+      'FREMM multimission : structure du navire endommagée, 10 PV perdus',
+    );
+    expect(eventLabel({ ...hull, destroyed: true })).toBe(
+      'FREMM multimission : structure du navire endommagée, 10 PV perdus, navire détruit',
+    );
+  });
+
   it('annonce la fin de mission avec sa cause', () => {
     expect(eventLabel({ type: 'MISSION_WON', cycle: 2, cause: 'hostile_fleet_destroyed' })).toBe(
       'Mission réussie : La flotte ennemie est détruite.',

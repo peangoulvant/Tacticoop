@@ -127,10 +127,10 @@ describe('refus du contenu illisible ou de version inconnue', () => {
 
   it('refuse une version inconnue, avec son numéro', () => {
     const result = parseTampered('escort', (save) => {
-      save.schemaVersion = 10;
+      save.schemaVersion = 11;
     });
     expect(result).toMatchObject({ ok: false, code: SaveErrorCode.UNSUPPORTED_VERSION });
-    expect(result.ok ? '' : result.detail).toMatch(/version 10/);
+    expect(result.ok ? '' : result.detail).toMatch(/version 11/);
   });
 
   it('refuse une sauvegarde sans version', () => {
@@ -486,8 +486,8 @@ describe('contacts et état du hasard (version 2)', () => {
     );
   });
 
-  it.each([1, 2, 7, 8])(
-    'refuse une sauvegarde de version %i, sans migration (AB-08, AB-24, AB-30, AB-52, AB-54)',
+  it.each([1, 2, 7, 8, 9])(
+    'refuse une sauvegarde de version %i, sans migration (AB-08, AB-24, AB-30, AB-52, AB-54, AB-55)',
     (version) => {
       const result = parseTampered('escort', (s) => {
         s.schemaVersion = version;
@@ -546,7 +546,7 @@ describe('balayage (version 3) et délai de récupération (version 4)', () => {
   it("aller-retour d'une mission où un balayage a eu lieu", () => {
     const { state, events } = searchedMission();
     const result = parseSave(serializeSave(state, events, SAVED_AT));
-    expect(result).toMatchObject({ ok: true, save: { schemaVersion: 9 } });
+    expect(result).toMatchObject({ ok: true, save: { schemaVersion: 10 } });
     expect(result.ok && result.save.state).toEqual(state);
     expect(events.some((e) => e.type === 'SWEEP_PERFORMED')).toBe(true);
     expect(state.friendContacts.some((c) => c.kind === 'identified')).toBe(true);

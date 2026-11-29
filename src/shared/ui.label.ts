@@ -222,6 +222,37 @@ export function sweepResultLabel(identified: number): string {
 
 /*****************************
  *
+ * PARTIE RÉPARATION
+ *
+ *****************************/
+
+/** Textes de l'action « Réparer » (AB-54). */
+export const repairText = {
+  button: 'Réparer',
+  title: 'Remet en service un composant hors service, sans rendre de PV',
+  component: 'Composant',
+  confirm: 'Confirmer',
+  cancel: 'Annuler',
+  unavailable: 'Réparation indisponible',
+};
+
+/** Consigne de la barre de confirmation d'une réparation en préparation. */
+export function repairDraftLabel(unitLabel: string): string {
+  return `${unitLabel} : réparation, choisissez le composant à remettre en service.`;
+}
+
+/** Info-bulle du bouton pendant la récupération de la réparation : le cycle où elle redevient possible. */
+export function repairCooldownLabel(availableFrom: number): string {
+  return `${repairText.unavailable} : en récupération, de nouveau possible au cycle ${availableFrom}.`;
+}
+
+/** Retour explicite d'une réparation, affiché 4 secondes. Exemple : « Capteurs de détections : de nouveau en service ». */
+export function repairResultLabel(component: engine.ComponentKind): string {
+  return `${componentLabel[component]} : de nouveau en service`;
+}
+
+/*****************************
+ *
  * PARTIE TIR
  *
  *****************************/
@@ -400,6 +431,9 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
     `Projectile détecté : ${weaponLabel[event.weapon]} en ${hexLabel(event.position)}`,
   PROJECTILE_IMPACT: impactLabel,
   PROJECTILE_NEUTRALISED: (event) => neutralisedLabel[event.weapon],
+  COMPONENT_REPAIRED: (event) =>
+    `${shipLabelOf(event.shipClass)} : ${componentLabel[event.component].toLowerCase()} de nouveau en service`,
+  HULL_DAMAGED: hullDamagedLabel,
   MISSION_WON: (event) => `Mission réussie : ${victoryCauseLabel[event.cause]}`,
   MISSION_LOST: (event) => `Mission perdue : ${defeatCauseLabel[event.cause]}`,
 };
@@ -480,6 +514,16 @@ function impactLabel(event: EventOf<'PROJECTILE_IMPACT'>): string {
   return event.componentDisabled
     ? `${text} : ${componentLabel[event.componentDisabled].toLowerCase()} hors service`
     : text;
+}
+
+/**
+ * Perte de PV de la coque hors service à la clôture du cycle (AB-54), avec la destruction du
+ * navire le cas échéant. Exemple : « FREMM multimission : structure du navire endommagée, 10 PV
+ * perdus ».
+ */
+function hullDamagedLabel(event: EventOf<'HULL_DAMAGED'>): string {
+  const text = `${shipLabelOf(event.shipClass)} : structure du navire endommagée, ${event.hpLost} PV perdus`;
+  return event.destroyed ? `${text}, navire détruit` : text;
 }
 
 /** Texte du journal pour n'importe quel événement du moteur. */

@@ -1,5 +1,6 @@
 import * as engine from '../../engine';
 import {
+  isCount,
   isHex,
   isOneOf,
   isPositive,
@@ -108,6 +109,27 @@ function isImpact(e: Json): boolean {
   );
 }
 
+/** Réparation d'un composant d'une unité alliée (AB-54). */
+function isRepair(e: Json): boolean {
+  return (
+    isPositive(e.cycle) &&
+    typeof e.unitId === 'string' &&
+    isShipClass(e.shipClass) &&
+    isOneOf(engine.COMPONENT_KINDS, e.component)
+  );
+}
+
+/** Perte de PV de la coque d'une unité alliée, éventuellement mortelle (AB-54). */
+function isHullDamage(e: Json): boolean {
+  return (
+    isPositive(e.cycle) &&
+    typeof e.unitId === 'string' &&
+    isShipClass(e.shipClass) &&
+    isCount(e.hpLost) &&
+    typeof e.destroyed === 'boolean'
+  );
+}
+
 /** Tir du camp ami : tireur, arme, contact désigné et, pour une zone, l'hexagone choisi (AB-46). */
 function isShot(e: Json): boolean {
   return (
@@ -137,6 +159,8 @@ const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> =
   PROJECTILE_DETECTED: (e) => isProjectileEvent(e) && isHex(e.position),
   PROJECTILE_IMPACT: isImpact,
   PROJECTILE_NEUTRALISED: isProjectileEvent,
+  COMPONENT_REPAIRED: isRepair,
+  HULL_DAMAGED: isHullDamage,
   MISSION_WON: (e) => isPositive(e.cycle) && isOneOf(engine.VICTORY_CAUSES, e.cause),
   MISSION_LOST: (e) => isPositive(e.cycle) && isOneOf(engine.DEFEAT_CAUSES, e.cause),
 };

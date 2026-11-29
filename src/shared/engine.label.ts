@@ -25,6 +25,7 @@ export const specialActionBlockerMessages = {
   NO_AMMO: 'Cette unité n’a plus de munitions de cette arme.',
   SENSORS_DISABLED: 'Les capteurs de détections de cette unité sont hors service.',
   WEAPON_SYSTEM_DISABLED: 'Le système d’armements de cette unité est hors service.',
+  NOTHING_TO_REPAIR: 'Aucun composant de cette unité n’est hors service.',
 };
 
 /** Pourquoi un tir est refusé (AB-45, AB-46), sans consommer l'action ni le stock. */
@@ -73,6 +74,7 @@ export const commandRefusalMessages = {
   NOT_ESCORT_MISSION: 'Le porte-avions n’existe que dans la mission d’escorte.',
   NAVIGATION_QUOTA_USED: 'Un ordre de navigation a déjà été donné ce cycle.',
   NOT_AT_CYCLE_END: 'Le cycle ne peut être clôturé qu’après la dernière activation.',
+  COMPONENT_NOT_DISABLED: 'Ce composant n’est pas hors service : rien à réparer.',
   MISSION_ENDED: 'La mission est terminée.',
 };
 

@@ -16,6 +16,7 @@ flowchart LR
         c1["`**Les unités ennemies restantes jouent**<br>*IA*`"]
         c2["`**Le porte-avions navigue**`"]
         c3["`**Veille des deux camps**<br>*nouveaux contacts*`"]
+        c3b["`**Coques hors service**<br>*perte de PV, des deux camps*`"]
         c4{"`**Résultat ?**<br>*la défaite prévaut*`"}
   end
     debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*déplacement, balayage ou tir*`"]
@@ -31,7 +32,8 @@ flowchart LR
     ordre --> cloture
     c1 --> c2
     c2 --> c3
-    c3 --> c4
+    c3 --> c3b
+    c3b --> c4
     c4 -- victoire ou défaite --> victoire(["`**Fin de la mission**`"])
     c4 -- la mission continue --> suivant["`**Cycle suivant**<br>*les unités redeviennent disponibles ; propulsion du porte-avions réparée*`"]
     suivant --> retour(["`**Retour au début du cycle**`"])

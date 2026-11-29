@@ -104,6 +104,7 @@ export type MissionCommand =
   | { type: 'ORDER_CARRIER'; order: CarrierOrder }
   | { type: 'SWEEP'; unitId: string }
   | { type: 'FIRE'; unitId: string; weapon: WeaponKind; target: ShotTarget }
+  | { type: 'REPAIR'; unitId: string; component: ComponentKind }
   | { type: 'CLOSE_CYCLE' };
 
 export type GameCommand = PreparationCommand | MissionCommand;
@@ -174,6 +175,26 @@ export type GameEvent =
    * s'il est connu : un tir manqué et une absence de cible ne se distinguent pas (AB-49).
    */
   | { type: 'PROJECTILE_NEUTRALISED'; cycle: number; projectileId: string; weapon: WeaponKind }
+  /** Composant d'une unité alliée réparé (AB-54) ; jamais annoncé pour un navire hostile. */
+  | {
+      type: 'COMPONENT_REPAIRED';
+      cycle: number;
+      unitId: string;
+      shipClass: ShipClass;
+      component: ComponentKind;
+    }
+  /**
+   * Perte de PV d'une unité alliée dont la coque est hors service, à la clôture du cycle ; la
+   * destruction éventuelle est dite par `destroyed` (AB-54). Jamais annoncée pour un navire hostile.
+   */
+  | {
+      type: 'HULL_DAMAGED';
+      cycle: number;
+      unitId: string;
+      shipClass: ShipClass;
+      hpLost: number;
+      destroyed: boolean;
+    }
   | { type: 'MISSION_WON'; cycle: number; cause: VictoryCause }
   | { type: 'MISSION_LOST'; cycle: number; cause: DefeatCause };
 
@@ -195,6 +216,8 @@ export type GameErrorCode =
   | 'NO_AMMO'
   | 'SENSORS_DISABLED'
   | 'WEAPON_SYSTEM_DISABLED'
+  | 'NOTHING_TO_REPAIR'
+  | 'COMPONENT_NOT_DISABLED'
   | 'FIRE_REFUSED'
   | 'MOVE_REFUSED'
   | 'NOT_ESCORT_MISSION'

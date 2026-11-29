@@ -5,13 +5,16 @@ export { MissionResultBanner } from './components/mission-result-banner.componen
 export { FireBar } from './components/fire-bar.component';
 export { MoveBar } from './components/move-bar.component';
 export { NewGameButton } from './components/new-game-button.component';
+export { RepairBar } from './components/repair-bar.component';
 export { SweepBar } from './components/sweep-bar.component';
 export {
   endActivation,
   startFireDraft,
   startMoveDraft,
+  startRepairDraft,
   startSweepDraft,
 } from './services/command-actions.service';
 export { useFireDraft, type FireDraft } from './services/use-fire-draft';
 export { useMoveDraft, type MoveDraft } from './services/use-move-draft';
+export { useRepairDraft, type RepairDraft } from './services/use-repair-draft';
 export { useSweepDraft, type SweepDraft } from './services/use-sweep-draft';

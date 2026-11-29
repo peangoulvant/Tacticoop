@@ -163,7 +163,7 @@ function detectedEvent(state: MissionState, projectile: Projectile): GameEvent {
  *****************************/
 
 /** Retire une unité détruite, la consigne dans les pertes et efface les contacts du tireur sur elle (AB-49). */
-function destroyUnit(state: MissionState, unit: Unit, shooter: Unit['side']): MissionState {
+export function destroyUnit(state: MissionState, unit: Unit, shooter: Unit['side']): MissionState {
   const without: MissionState = {
     ...state,
     units: state.units.filter((u) => u.id !== unit.id),

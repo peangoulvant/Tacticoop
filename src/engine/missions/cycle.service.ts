@@ -14,6 +14,7 @@
 import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
 import { playRemainingHostileActivations } from '../ai/turn.ai.service';
+import { applyHullAttrition } from '../combat/hull-attrition.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { resolveWatch } from '../detection/watch-sensor.service';
 import type { Unit } from '../units/unit.model';
@@ -101,7 +102,8 @@ export function isAwaitingFinalOrder(mission: MissionState): boolean {
 /**
  * Phases de fin de cycle, dans l'ordre de SF-03 §4 : activations des unités ennemies restantes
  * (AB-39), navigation automatique du porte-avions, puis
- * veille avec actualisation et expiration des contacts (G-08, chronologie), puis (à venir)
+ * veille avec actualisation et expiration des contacts (G-08, chronologie), puis perte de PV des
+ * coques hors service (AB-54), puis (à venir)
  * progression des projectiles restants et bilan. Les phases à venir s'ajouteront ici, **avant** la
  * détermination du résultat. Cette étape ne déclare jamais la fin de la mission.
  */
@@ -109,7 +111,8 @@ export function resolveCycleEnd(mission: MissionState, config: GameConfig): Prog
   const played = playRemainingHostileActivations(mission, config);
   const moved = moveCarrier(played, config);
   const sensed = resolveWatch(moved.state, config);
-  return { state: sensed.state, events: [...moved.events, ...sensed.events] };
+  const worn = applyHullAttrition(sensed.state, config);
+  return { state: worn.state, events: [...moved.events, ...sensed.events, ...worn.events] };
 }
 
 /**

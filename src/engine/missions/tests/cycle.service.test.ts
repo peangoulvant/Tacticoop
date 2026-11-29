@@ -2,6 +2,7 @@ import { defaultConfig, type ShipClass } from '../../config/game.config';
 import type { MissionState } from '../../core/game.types';
 import { createRng } from '../../core/rng.service';
 import type { Hex } from '../../map/hex.service';
+import { makeUnit, missionOf, openSea } from '../../combat/tests/combat-fixture.model';
 import { createUnit, type Unit } from '../../units/unit.model';
 import { closeCycle, resolveCycleEnd } from '../cycle.service';
 import { determineOutcome } from '../outcome.service';
@@ -221,5 +222,56 @@ describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () 
   it('ne change rien pour un porte-avions intact', () => {
     const next = closeCycle(crippled(), defaultConfig).state;
     expect(carrierOf(next).disabledComponents).toEqual([]);
+  });
+});
+
+describe('coque hors service à la clôture du cycle (AB-54)', () => {
+  /** Lutte navale : la FREMM alliée et la frégate hostile, avec leurs PV et leurs pannes. */
+  function navalCombat(friend: Partial<Unit>, hostile: Partial<Unit>): MissionState {
+    return missionOf({
+      map: openSea(12, 9),
+      units: [
+        { ...makeUnit('a', 'friend', 'fremm', { col: 2, row: 4 }), ...friend },
+        { ...makeUnit('h', 'hostile', 'frigate_da', { col: 11, row: 4 }), ...hostile },
+      ],
+    });
+  }
+  const hullOut = { disabledComponents: ['hull' as const] };
+  const loss = defaultConfig.combat.hullDisabledHpLoss;
+
+  it('retire les PV une fois par clôture, puis ouvre le cycle suivant', () => {
+    const { state, events } = closeCycle(navalCombat({ ...hullOut, hp: 60 }, {}), defaultConfig);
+    expect(state.units.find((u) => u.id === 'a')!.hp).toBe(60 - loss);
+    expect(state.cycle).toBe(2);
+    const types = events.map((e) => e.type);
+    expect(types.indexOf('HULL_DAMAGED')).toBeLessThan(types.indexOf('CYCLE_STARTED'));
+  });
+
+  it('ne touche pas une coque en service', () => {
+    const { state, events } = closeCycle(navalCombat({ hp: 60 }, {}), defaultConfig);
+    expect(state.units.find((u) => u.id === 'a')!.hp).toBe(60);
+    expect(events.map((e) => e.type)).not.toContain('HULL_DAMAGED');
+  });
+
+  it('la dernière unité alliée détruite par sa coque fait perdre la mission', () => {
+    const { state, events } = closeCycle(navalCombat({ ...hullOut, hp: 5 }, {}), defaultConfig);
+    expect(state.outcome).toBe('defeat');
+    expect(state.outcomeCause).toBe('all_units_destroyed');
+    expect(events.map((e) => e.type)).toContain('HULL_DAMAGED');
+  });
+
+  it('le dernier navire hostile détruit par sa coque fait gagner la mission, sans événement de coque', () => {
+    const { state, events } = closeCycle(navalCombat({}, { ...hullOut, hp: 5 }), defaultConfig);
+    expect(state.outcome).toBe('victory');
+    expect(state.outcomeCause).toBe('hostile_fleet_destroyed');
+    expect(events.map((e) => e.type)).not.toContain('HULL_DAMAGED');
+  });
+
+  it('la défaite prévaut quand les deux camps perdent leur dernière unité ensemble', () => {
+    const { state } = closeCycle(
+      navalCombat({ ...hullOut, hp: 5 }, { ...hullOut, hp: 5 }),
+      defaultConfig,
+    );
+    expect(state.outcome).toBe('defeat');
   });
 });
