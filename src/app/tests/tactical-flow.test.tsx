@@ -253,9 +253,7 @@ describe('balayage', () => {
     expect(screen.queryByText(DRAFT_TEXT)).not.toBeInTheDocument();
     // Action consommée même sans résultat : bouton désactivé avec son motif.
     expect(screen.getByRole('button', { name: 'Balayage' })).toBeDisabled();
-    expect(
-      screen.getByText(/L’action spéciale de cette unité a déjà été utilisée/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Le créneau de cette action a déjà été utilisé/)).toBeInTheDocument();
   });
 });
 

@@ -75,7 +75,7 @@ describe('capteurs hors service : ni balayage ni veille', () => {
   it('refuse le balayage avec son motif, sans rien consommer', () => {
     const state = mission(['sensors']);
     expect(refusalCode(state, sweepCommand)).toBe('SENSORS_DISABLED');
-    expect((state.units[0] as Unit).specialActionUsed).toBe(false);
+    expect((state.units[0] as Unit).lastSpecialActionCycle).toEqual({});
   });
 
   it('laisse l’unité se déplacer et tirer sur un contact connu', () => {
@@ -114,7 +114,7 @@ describe('système d’armements hors service : aucun tir', () => {
     expect(refusalCode(state, command)).toBe('WEAPON_SYSTEM_DISABLED');
     const unit = state.units[0] as Unit;
     expect(unit.missiles).toBe(defaultConfig.ships.fremm.missiles);
-    expect(unit.specialActionUsed).toBe(false);
+    expect(unit.lastSpecialActionCycle).toEqual({});
     expect(state.projectiles).toEqual([]);
   });
 
@@ -126,8 +126,8 @@ describe('système d’armements hors service : aucun tir', () => {
 });
 
 describe('ordre des motifs', () => {
-  const blocker = (unit: Unit, kind: Parameters<typeof specialActionBlocker>[2]) =>
-    specialActionBlocker([unit], unit, kind, 1, defaultConfig);
+  const blocker = (unit: Unit, kind: Parameters<typeof specialActionBlocker>[2], cycle = 1) =>
+    specialActionBlocker([unit], unit, kind, cycle, defaultConfig);
   const fremm = makeUnit('a', 'friend', 'fremm', { col: 3, row: 4 });
 
   it('la panne passe après l’unité, l’action utilisée et la récupération', () => {
@@ -135,15 +135,10 @@ describe('ordre des motifs', () => {
     expect(blocker({ ...fremm, disabledComponents: down, activation: 'activated' }, 'sweep')).toBe(
       'ALREADY_ACTIVATED',
     );
-    expect(blocker({ ...fremm, disabledComponents: down, specialActionUsed: true }, 'sweep')).toBe(
-      'SPECIAL_ACTION_USED',
-    );
-    expect(
-      blocker(
-        { ...fremm, disabledComponents: down, lastSpecialActionCycle: { sweep: 1 } },
-        'sweep',
-      ),
-    ).toBe('ON_COOLDOWN');
+    const swept = { ...fremm, disabledComponents: down, lastSpecialActionCycle: { sweep: 1 } };
+    // Même cycle : le créneau de détection est pris ; cycle suivant : le balayage récupère.
+    expect(blocker(swept, 'sweep')).toBe('SPECIAL_ACTION_USED');
+    expect(blocker(swept, 'sweep', 2)).toBe('ON_COOLDOWN');
   });
 
   it('la panne se dit avant le stock vide', () => {

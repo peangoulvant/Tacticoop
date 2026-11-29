@@ -84,7 +84,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
     const { state, events } = accepted(mission(), search());
     expect(unitOf(state, 'a')).toMatchObject({
       activation: 'in_progress',
-      specialActionUsed: true,
+      lastSpecialActionCycle: { sweep: 1 },
       hasMoved: false,
     });
     expect(state.friendContacts).toHaveLength(1);
@@ -113,7 +113,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
     const { state, events } = accepted(mission(), search(), failing);
     expect(unitOf(state, 'a')).toMatchObject({
       activation: 'in_progress',
-      specialActionUsed: true,
+      lastSpecialActionCycle: { sweep: 1 },
     });
     expect(state.friendContacts).toEqual([]);
     expect(events).toMatchObject([{ type: 'SWEEP_PERFORMED', identified: [] }]);
@@ -134,22 +134,28 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
       unitId: 'a',
       destination,
     }).state;
-    expect(unitOf(searchFirst, 'a')).toMatchObject({ hasMoved: true, specialActionUsed: true });
+    expect(unitOf(searchFirst, 'a')).toMatchObject({
+      hasMoved: true,
+      lastSpecialActionCycle: { sweep: 1 },
+    });
     const moveFirst = accepted(
       accepted(mission(), { type: 'MOVE_UNIT', unitId: 'a', destination }).state,
       search(),
     ).state;
-    expect(unitOf(moveFirst, 'a')).toMatchObject({ hasMoved: true, specialActionUsed: true });
+    expect(unitOf(moveFirst, 'a')).toMatchObject({
+      hasMoved: true,
+      lastSpecialActionCycle: { sweep: 1 },
+    });
     // La recherche part de la position de l'unité à cet instant.
     expect(moveFirst.friendContacts).toHaveLength(1);
   });
 
-  it('laisse « Terminer l’activation » disponible ; l’action de l’activation est renouvelée au cycle suivant', () => {
+  it('laisse « Terminer l’activation » disponible ; les activations sont renouvelées au cycle suivant', () => {
     const searched = accepted(mission(), search()).state;
     const ended = accepted(searched, { type: 'END_ACTIVATION', unitId: 'a' }).state;
     expect(unitOf(ended, 'a').activation).toBe('activated');
     const next = accepted(ended, { type: 'END_CYCLE_EARLY' }).state;
-    expect(unitOf(next, 'a')).toMatchObject({ activation: 'available', specialActionUsed: false });
+    expect(unitOf(next, 'a')).toMatchObject({ activation: 'available', hasMoved: false });
   });
 
   it('enregistre le cycle du balayage, qui déclenche le délai de récupération (AB-34)', () => {
@@ -165,7 +171,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
     // Un refus ne consomme rien : ni action, ni activation engagée.
     expect(unitOf(cycle2, 'a')).toMatchObject({
       activation: 'available',
-      specialActionUsed: false,
+      lastSpecialActionCycle: { sweep: 1 },
     });
     const cycle3 = accepted(cycle2, { type: 'END_CYCLE_EARLY' }).state;
     expect(cycle3.cycle).toBe(3);

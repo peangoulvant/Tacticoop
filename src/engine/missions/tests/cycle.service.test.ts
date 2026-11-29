@@ -325,7 +325,9 @@ describe('coque hors service à la clôture du cycle (AB-54)', () => {
   });
 
   it('le dernier navire hostile détruit par sa coque fait gagner la mission, sans événement de coque', () => {
-    const { state, events } = closeCycle(navalCombat({}, { ...hullOut, hp: 5 }), defaultConfig);
+    // Déjà activé : l'unité hostile ne se répare pas à la clôture, la coque seule la détruit.
+    const hostile = { ...hullOut, hp: 5, activation: 'activated' as const };
+    const { state, events } = closeCycle(navalCombat({}, hostile), defaultConfig);
     expect(state.outcome).toBe('victory');
     expect(state.outcomeCause).toBe('hostile_fleet_destroyed');
     expect(events.map((e) => e.type)).not.toContain('HULL_DAMAGED');

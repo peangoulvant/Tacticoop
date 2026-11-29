@@ -3,6 +3,7 @@ import {
   availableFromCycle,
   cooldownRemaining,
   isOnCooldown,
+  isSlotUsed,
   recordSpecialAction,
   usedActionDuringCycle,
 } from '../special-action.service';
@@ -66,5 +67,42 @@ describe('délai de récupération des actions spéciales (AB-34)', () => {
     expect(usedActionDuringCycle(used, 'sweep', 3)).toBe(true);
     expect(usedActionDuringCycle(used, 'sweep', 4)).toBe(false);
     expect(usedActionDuringCycle(frigate(), 'sweep', 3)).toBe(false);
+  });
+});
+
+describe('créneaux de l’activation (AB-58)', () => {
+  it('une unité qui n’a rien fait n’a aucun créneau pris', () => {
+    for (const kind of ['sweep', 'fire_missile', 'fire_torpedo', 'repair'] as const) {
+      expect(isSlotUsed(frigate(), kind, 1)).toBe(false);
+    }
+  });
+
+  it('le balayage prend le créneau de détection, et lui seul', () => {
+    const swept = recordSpecialAction(frigate(), 'sweep', 3);
+    expect(isSlotUsed(swept, 'sweep', 3)).toBe(true);
+    for (const kind of ['fire_missile', 'fire_torpedo', 'repair'] as const) {
+      expect(isSlotUsed(swept, kind, 3)).toBe(false);
+    }
+  });
+
+  it('un tir ou une réparation prend le créneau tactique : les trois actions s’excluent', () => {
+    for (const used of ['fire_missile', 'fire_torpedo', 'repair'] as const) {
+      const acted = recordSpecialAction(frigate(), used, 3);
+      for (const kind of ['fire_missile', 'fire_torpedo', 'repair'] as const) {
+        expect(isSlotUsed(acted, kind, 3)).toBe(true);
+      }
+      expect(isSlotUsed(acted, 'sweep', 3)).toBe(false);
+    }
+  });
+
+  it('un usage d’un cycle précédent ne prend plus le créneau (il relève du délai de récupération)', () => {
+    const acted = recordSpecialAction(frigate(), 'fire_missile', 3);
+    expect(isSlotUsed(acted, 'fire_missile', 4)).toBe(false);
+  });
+
+  it('un balayage et une action tactique du même cycle prennent chacun leur créneau', () => {
+    const both = recordSpecialAction(recordSpecialAction(frigate(), 'sweep', 3), 'repair', 3);
+    expect(isSlotUsed(both, 'sweep', 3)).toBe(true);
+    expect(isSlotUsed(both, 'fire_missile', 3)).toBe(true);
   });
 });

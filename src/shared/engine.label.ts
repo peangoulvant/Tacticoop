@@ -19,7 +19,7 @@ export const moveBlockerMessages = {
 /** Pourquoi une unité ne peut pas utiliser son action spéciale (AB-30), en plus des motifs d'ordre. */
 export const specialActionBlockerMessages = {
   SPECIAL_ACTION_USED:
-    'L’action spéciale de cette unité a déjà été utilisée pendant son activation.',
+    'Le créneau de cette action a déjà été utilisé pendant l’activation (détection ou action tactique).',
   ON_COOLDOWN: 'Cette action spéciale est en récupération.',
   NO_SENSORS: 'Cette unité ne porte pas de capteurs.',
   NO_AMMO: 'Cette unité n’a plus de munitions de cette arme.',

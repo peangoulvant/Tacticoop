@@ -49,11 +49,10 @@ export interface Unit {
   disabledComponents: ComponentKind[];
   /** Un déplacement a déjà été exécuté pendant l'activation en cours (un seul par activation). */
   hasMoved: boolean;
-  /** L'action spéciale de l'activation en cours est consommée (une par activation, G-07.1). */
-  specialActionUsed: boolean;
   /**
-   * Cycle du dernier usage de chaque action spéciale ; sert au délai de récupération et au bruit
-   * du balayage (AB-33, AB-34). Une action jamais utilisée n'a pas d'entrée.
+   * Cycle du dernier usage de chaque action spéciale ; sert au délai de récupération, au bruit du
+   * balayage (AB-33, AB-34) et aux créneaux de l'activation : un créneau est pris quand une de ses
+   * actions a été faite ce cycle (`isSlotUsed`, AB-58). Une action jamais utilisée n'a pas d'entrée.
    */
   lastSpecialActionCycle: Partial<Record<SpecialActionKind, number>>;
 }
@@ -108,7 +107,6 @@ export function createUnit(
     disabledComponents: [],
     activation: initialActivation(side, spec.category),
     hasMoved: false,
-    specialActionUsed: false,
     lastSpecialActionCycle: {},
   };
 }

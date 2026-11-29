@@ -69,9 +69,9 @@ describe('specialActionBlocker : réparation (AB-54)', () => {
     expect(repairBlocker(make('a', 'fremm', { ...damaged, activation: 'activated' }))).toBe(
       'ALREADY_ACTIVATED',
     );
-    expect(repairBlocker(make('a', 'fremm', { ...damaged, specialActionUsed: true }))).toBe(
-      'SPECIAL_ACTION_USED',
-    );
+    expect(
+      repairBlocker(make('a', 'fremm', { ...damaged, lastSpecialActionCycle: { repair: 1 } })),
+    ).toBe('SPECIAL_ACTION_USED');
     expect(
       repairBlocker(make('a', 'fremm', { ...damaged, lastSpecialActionCycle: { repair: 1 } }), 2),
     ).toBe('ON_COOLDOWN');

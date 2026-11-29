@@ -86,7 +86,6 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
     const after = unitOf(state, 'fremm');
     expect(after.missiles).toBe(before.missiles - 1);
     expect(after.torpedoes).toBe(before.torpedoes);
-    expect(after.specialActionUsed).toBe(true);
     expect(after.activation).toBe('in_progress');
     expect(after.lastSpecialActionCycle).toEqual({ fire_missile: 1 });
   });
@@ -157,16 +156,20 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
   });
 });
 
-describe('action spéciale unique et délai de récupération (G-07.1, AB-44)', () => {
-  it('refuse un balayage ou un second tir après un tir pendant la même activation', () => {
+describe('créneaux de l’activation et délai de récupération (G-07.1, AB-44, AB-58)', () => {
+  it('après un tir : un second tir et une réparation sont refusés (créneau tactique), le balayage reste possible', () => {
     const { state } = accepted(mission(), fireMissile);
-    expect(refused(state, { type: 'SWEEP', unitId: 'fremm' }).code).toBe('SPECIAL_ACTION_USED');
     expect(refused(state, fireMissile).code).toBe('SPECIAL_ACTION_USED');
+    expect(refused(state, { ...fireMissile, weapon: 'torpedo' }).code).toBe('SPECIAL_ACTION_USED');
+    expect(refused(state, { type: 'REPAIR', unitId: 'fremm', component: 'hull' }).code).toBe(
+      'SPECIAL_ACTION_USED',
+    );
+    expect(accepted(state, { type: 'SWEEP', unitId: 'fremm' }).state.cycle).toBe(1);
   });
 
-  it('refuse un tir après un balayage pendant la même activation', () => {
+  it('un tir reste possible après un balayage pendant la même activation (créneaux distincts)', () => {
     const { state } = accepted(mission(), { type: 'SWEEP', unitId: 'fremm' });
-    expect(refused(state, fireMissile).code).toBe('SPECIAL_ACTION_USED');
+    expect(accepted(state, fireMissile).state.projectiles).toHaveLength(1);
   });
 
   it('n’impose aucun délai : le cycle suivant, l’unité peut tirer de nouveau', () => {
@@ -174,9 +177,7 @@ describe('action spéciale unique et délai de récupération (G-07.1, AB-44)', 
     const nextCycle: MissionState = {
       ...fired,
       cycle: 2,
-      units: fired.units.map((u) =>
-        u.id === 'fremm' ? { ...u, activation: 'available', specialActionUsed: false } : u,
-      ),
+      units: fired.units.map((u) => (u.id === 'fremm' ? { ...u, activation: 'available' } : u)),
       friendContacts: [identified('C-1', { col: 6, row: 4 }, 'hostile-1', 'frigate', 2)],
     };
     const second = accepted(nextCycle, fireMissile).state;

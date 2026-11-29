@@ -37,7 +37,6 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
     expect(played.map((u) => u.id)).toEqual(['hostile-a']);
     const unit = unitOf(after, 'hostile-a');
     expect(unit.hasMoved).toBe(true);
-    expect(unit.specialActionUsed).toBe(true);
     expect(unit.lastSpecialActionCycle.sweep).toBe(1);
     expect(hexDistance(unit.position, unitOf(before, 'hostile-a').position)).toBe(3);
     expect(unitOf(after, 'hostile-b')).toEqual(unitOf(before, 'hostile-b'));
@@ -88,7 +87,9 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
       source: 'friend-a',
     });
     expect(after.friendContacts).toEqual([]);
-    expect(JSON.stringify(observeFriend(after))).not.toContain('hostile');
+    // Le joueur ne voit aucun contact : la frégate hostile, qui tire ensuite (AB-58), n'est connue
+    // de lui que par ses projectiles détectés.
+    expect(observeFriend(after).contacts).toEqual([]);
   });
 
   it('un contact reçu détourne l’unité vers lui, sans balayer', () => {
@@ -106,7 +107,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
     };
     const after = reactToFriendActivation(mission, defaultConfig);
     const unit = unitOf(after, 'hostile-a');
-    expect(unit.specialActionUsed).toBe(false);
+    expect(unit.lastSpecialActionCycle).toEqual({});
     expect(hexDistance(unit.position, { col: 20, row: 5 })).toBe(7);
   });
 });
@@ -204,13 +205,14 @@ describe('l’IA répare ses propres unités (AB-55)', () => {
     expect(unit.activation).toBe('activated');
   });
 
-  it('balaie plutôt que de réparer quand le balayage est permis', () => {
+  it('balaie puis répare dans la même activation : créneaux de détection et tactique distincts (AB-58)', () => {
     const unit = unitOf(
       reactToFriendActivation(damaged({ disabledComponents: ['hull'] }), defaultConfig),
       'hostile-a',
     );
     expect(unit.lastSpecialActionCycle.sweep).toBe(1);
-    expect(unit.disabledComponents).toEqual(['hull']);
+    expect(unit.lastSpecialActionCycle.repair).toBe(1);
+    expect(unit.disabledComponents).toEqual([]);
   });
 
   it('ne répare qu’un composant par activation, et pas pendant la récupération', () => {
@@ -218,7 +220,7 @@ describe('l’IA répare ses propres unités (AB-55)', () => {
     const nextCycle: MissionState = {
       ...first,
       cycle: 2,
-      units: first.units.map((u) => ({ ...u, activation: 'available', specialActionUsed: false })),
+      units: first.units.map((u) => ({ ...u, activation: 'available' })),
     };
     const second = unitOf(reactToFriendActivation(nextCycle, defaultConfig), 'hostile-a');
     expect(second.disabledComponents).toEqual(['sensors']);

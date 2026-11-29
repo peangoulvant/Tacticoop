@@ -61,7 +61,7 @@ export function endActivationsInProgress(units: readonly Unit[]): Unit[] {
 function reopen(unit: Unit): Unit {
   return unit.activation === 'not_activable'
     ? unit
-    : { ...unit, activation: 'available', hasMoved: false, specialActionUsed: false };
+    : { ...unit, activation: 'available', hasMoved: false };
 }
 
 /**

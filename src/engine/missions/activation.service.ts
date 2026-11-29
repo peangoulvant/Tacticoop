@@ -1,6 +1,6 @@
 import * as labelEngine from '../../shared/engine.label';
 import type { GameConfig, SpecialActionKind, WeaponKind } from '../config/game.config';
-import { isOnCooldown } from '../units/special-action.service';
+import { isOnCooldown, isSlotUsed } from '../units/special-action.service';
 import { isDisabled, type Unit } from '../units/unit.model';
 
 /** Pourquoi une unité ne peut pas recevoir d'ordre maintenant (SF-03.1, SF-03.8). */
@@ -106,11 +106,13 @@ function fireEquipmentBlocker(
 /**
  * Motif pour lequel l'unité ne peut pas utiliser l'action `kind` maintenant, ou `null` si elle le
  * peut. L'ordre des motifs est celui que le joueur peut corriger le plus vite : l'unité (peut-elle
- * recevoir un ordre ?), puis l'activation (action déjà faite ?), puis le délai de récupération,
- * puis le matériel (capteurs ou stock). La mission en cours est vérifiée par la commande.
+ * recevoir un ordre ?), puis le créneau (une action du même créneau déjà faite pendant
+ * l'activation ?, AB-58), puis le délai de récupération, puis le matériel (capteurs ou stock). La
+ * mission en cours est vérifiée par la commande.
  *
- * Exemple : une frégate qui a fait son balayage au cycle 3 reçoit `SPECIAL_ACTION_USED` au cycle 3
- * (action déjà faite pendant l'activation) et `ON_COOLDOWN` au cycle 4.
+ * Exemples : une frégate qui a fait son balayage au cycle 3 reçoit `SPECIAL_ACTION_USED` pour un
+ * second balayage au cycle 3 et `ON_COOLDOWN` au cycle 4 ; après un tir au cycle 3, elle peut encore
+ * balayer (autre créneau) mais pas se réparer (même créneau tactique).
  */
 export function specialActionBlocker(
   units: readonly Unit[],
@@ -121,7 +123,7 @@ export function specialActionBlocker(
 ): SpecialActionBlocker | null {
   const orderReason = orderBlocker(units, unit);
   if (orderReason) return orderReason;
-  if (unit.specialActionUsed) return 'SPECIAL_ACTION_USED';
+  if (isSlotUsed(unit, kind, cycle)) return 'SPECIAL_ACTION_USED';
   if (isOnCooldown(unit, kind, cycle, config)) return 'ON_COOLDOWN';
   return equipmentBlocker(unit, kind, config);
 }
