@@ -59,7 +59,7 @@ describe('reprise de la partie sauvegardée', () => {
     expect(screen.getByText('Cycle 3 / ∞')).toBeInTheDocument();
     expect(screen.getByText('Mission : Lutte navale')).toBeInTheDocument();
     expect(screen.getByText('Mission lancée : Lutte navale')).toBeInTheDocument();
-    expect(screen.getByText('Cycle 3 ouvert')).toBeInTheDocument();
+    expect(screen.getByText('Ouverture du cycle 3')).toBeInTheDocument();
     expect(screen.queryByText('Une partie est en cours')).not.toBeInTheDocument();
   });
 
