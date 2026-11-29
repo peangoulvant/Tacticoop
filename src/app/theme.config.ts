@@ -23,6 +23,8 @@ export const palette = {
   projectileTargeted: '#ffb02e',
   projectileSearching: '#8ba3c4',
   good: '#4caf50',
+  /** Rouge d'un état hors service (composant en panne). */
+  bad: '#e57373',
   warn: '#d9b84a',
 };
 

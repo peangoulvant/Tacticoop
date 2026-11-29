@@ -3,10 +3,16 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import * as engine from '../../../engine';
 import * as labelEngine from '../../../shared/engine.label';
 import * as labels from '../../../shared/ui.label';
-import { endActivation, startFireDraft, startMoveDraft, startSweepDraft } from '../../commands';
+import {
+  endActivation,
+  startFireDraft,
+  startMoveDraft,
+  startRepairDraft,
+  startSweepDraft,
+} from '../../commands';
 
-/** Commandes de la maquette encore sans règle d'exécution (hélicoptères reportés, lots 2 et 3). */
-const UNAVAILABLE_COMMANDS = ['Lancer hélicoptère', 'Déployer leurre', 'Réparation'];
+/** Commandes de la maquette encore sans règle d'exécution (hélicoptères reportés, leurre au lot 3). */
+const UNAVAILABLE_COMMANDS = ['Lancer hélicoptère', 'Déployer leurre'];
 
 /** Motif d'indisponibilité à afficher sous les boutons (SF-03.9), ou `null`. */
 function unavailabilityReason(mission: engine.MissionState, unit: engine.Unit): string | null {
@@ -104,6 +110,47 @@ function FireButton({
 }
 
 /**
+ * Bouton « Réparer » : ouvre le brouillon ; désactivé avec son motif sinon (aucun composant hors
+ * service, action utilisée ou en récupération, AB-54). Comme le balayage, il passe en orange pendant
+ * la récupération et affiche l'horloge avec les cycles restants.
+ */
+function RepairButton({ mission, unit }: { mission: engine.MissionState; unit: engine.Unit }) {
+  const blocker = actionBlocker(mission, unit, 'repair');
+  const disabled = mission.outcome !== null || blocker !== null;
+  const cooling = blocker === 'ON_COOLDOWN';
+  const cycle = mission.cycle;
+  const remaining = engine.cooldownRemaining(unit, 'repair', cycle, engine.defaultConfig);
+  const from = engine.availableFromCycle(unit, 'repair', engine.defaultConfig);
+  const reason = cooling
+    ? labels.repairCooldownLabel(from)
+    : (repairOwnReason(blocker) ?? unavailabilityReason(mission, unit));
+  return (
+    <Button
+      variant="outlined"
+      disabled={disabled}
+      title={disabled && reason ? reason : labels.repairText.title}
+      onClick={() => startRepairDraft(unit.id)}
+      sx={{
+        position: 'relative',
+        ...(cooling && {
+          '&.Mui-disabled': { color: 'warning.main', borderColor: 'warning.main' },
+        }),
+      }}
+    >
+      {cooling && <CooldownBadge cycles={remaining} />}
+      {labels.repairText.button}
+    </Button>
+  );
+}
+
+/** Motif propre à la réparation, dit dans l'info-bulle : rien n'est hors service, ou action déjà utilisée. */
+function repairOwnReason(blocker: engine.SpecialActionBlocker | null): string | null {
+  return blocker === 'NOTHING_TO_REPAIR' || blocker === 'SPECIAL_ACTION_USED'
+    ? engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]
+    : null;
+}
+
+/**
  * Compte à rebours de la récupération d'une action : une horloge suivie du nombre de cycles
  * restants, posée à gauche du bouton (AB-34). Purement visuel : le texte du bouton reste son nom
  * accessible, et le détail (cycle de retour) est dans l'info-bulle.
@@ -193,6 +240,7 @@ export function UnitCommands({
         {engine.WEAPON_KINDS.map((weapon) => (
           <FireButton key={weapon} mission={mission} unit={unit} weapon={weapon} />
         ))}
+        <RepairButton mission={mission} unit={unit} />
         {UNAVAILABLE_COMMANDS.map((label) => (
           <Button key={label} variant="outlined" disabled title="Non disponible dans cette version">
             {label}

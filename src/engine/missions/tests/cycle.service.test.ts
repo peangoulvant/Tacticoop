@@ -2,6 +2,7 @@ import { defaultConfig, type ShipClass } from '../../config/game.config';
 import type { MissionState } from '../../core/game.types';
 import { createRng } from '../../core/rng.service';
 import type { Hex } from '../../map/hex.service';
+import { makeUnit, missionOf, openSea } from '../../combat/tests/combat-fixture.model';
 import { createUnit, type Unit } from '../../units/unit.model';
 import { closeCycle, resolveCycleEnd } from '../cycle.service';
 import { determineOutcome } from '../outcome.service';
@@ -176,7 +177,7 @@ describe('veille en fin de cycle (G-08, chronologie)', () => {
   });
 });
 
-describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () => {
+describe('réparation automatique du porte-avions (D-06, AB-55)', () => {
   /** Escorte dont le porte-avions, en (4,4), a ces composants hors service. */
   function crippled(...down: Unit['disabledComponents']): MissionState {
     const mission = escort({ col: 4, row: 4 });
@@ -188,6 +189,10 @@ describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () 
     };
   }
   const carrierOf = (mission: MissionState) => mission.units.find((u) => u.id === 'carrier')!;
+  const hurt = (mission: MissionState, ...down: Unit['disabledComponents']): MissionState => ({
+    ...mission,
+    units: mission.units.map((u) => (u.id === 'carrier' ? { ...u, disabledComponents: down } : u)),
+  });
 
   it('immobilise le porte-avions en fin de cycle, sans le défaire', () => {
     const { state, events } = resolveCycleEnd(crippled('propeller-shaft'), defaultConfig);
@@ -196,17 +201,65 @@ describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () 
     expect(state.outcome).toBeNull();
   });
 
-  it('le répare d’office à l’ouverture du cycle suivant, puis il navigue en fin de ce cycle', () => {
-    const next = closeCycle(crippled('propeller-shaft'), defaultConfig).state;
+  it('le répare à l’ouverture du cycle suivant, l’annonce, puis il navigue en fin de ce cycle', () => {
+    const { state: next, events } = closeCycle(crippled('propeller-shaft'), defaultConfig);
     expect(next.cycle).toBe(4);
     expect(carrierOf(next).position).toEqual({ col: 4, row: 4 });
     expect(carrierOf(next).disabledComponents).toEqual([]);
+    expect(carrierOf(next).lastSpecialActionCycle.repair).toBe(4);
+    expect(events.map((e) => e.type).slice(-2)).toEqual(['CYCLE_STARTED', 'COMPONENT_REPAIRED']);
+    expect(events.at(-1)).toMatchObject({
+      unitId: 'carrier',
+      shipClass: 'carrier',
+      component: 'propeller-shaft',
+      cycle: 4,
+    });
     const after = closeCycle(next, defaultConfig).state;
     expect(carrierOf(after).position).not.toEqual({ col: 4, row: 4 });
   });
 
-  it('ne répare ni les autres composants du porte-avions ni ceux des autres unités', () => {
-    const mission = crippled('propeller-shaft', 'hull');
+  it('répare la coque quand elle est seule hors service', () => {
+    const { state } = closeCycle(crippled('hull'), defaultConfig);
+    expect(carrierOf(state).disabledComponents).toEqual([]);
+  });
+
+  it('un seul composant par réparation : l’arbre de transmission d’abord, la coque après la récupération', () => {
+    // Porte-avions loin de B : il ne peut pas arriver pendant le test.
+    const start = hurt(escort({ col: 0, row: 4 }), 'hull', 'propeller-shaft');
+    const first = closeCycle(start, defaultConfig).state;
+    expect(carrierOf(first).disabledComponents).toEqual(['hull']);
+    const second = closeCycle(first, defaultConfig).state;
+    expect(second.cycle).toBe(5);
+    expect(carrierOf(second).disabledComponents).toEqual(['hull']);
+    const third = closeCycle(second, defaultConfig).state;
+    expect(third.cycle).toBe(6);
+    expect(carrierOf(third).disabledComponents).toEqual([]);
+  });
+
+  it('le délai de récupération vaut aussi pour lui : une nouvelle panne attend la fin du délai', () => {
+    const repaired = closeCycle(crippled('propeller-shaft'), defaultConfig).state;
+    const again = hurt(repaired, 'propeller-shaft');
+    const stuck = closeCycle(again, defaultConfig);
+    expect(stuck.state.cycle).toBe(5);
+    expect(carrierOf(stuck.state).disabledComponents).toEqual(['propeller-shaft']);
+    expect(carrierOf(stuck.state).position).toEqual(carrierOf(again).position);
+    const freed = closeCycle(stuck.state, defaultConfig).state;
+    expect(freed.cycle).toBe(6);
+    expect(carrierOf(freed).disabledComponents).toEqual([]);
+  });
+
+  it('le délai est paramétrable : sans récupération, une nouvelle panne est réparée aussitôt', () => {
+    const instant = {
+      ...defaultConfig,
+      specialActions: { ...defaultConfig.specialActions, repair: { cooldownCycles: 0 } },
+    };
+    const repaired = closeCycle(crippled('propeller-shaft'), instant).state;
+    const next = closeCycle(hurt(repaired, 'propeller-shaft'), instant).state;
+    expect(carrierOf(next).disabledComponents).toEqual([]);
+  });
+
+  it('ne répare pas les composants des autres unités, ni un porte-avions intact', () => {
+    const mission = crippled('propeller-shaft');
     const withDamagedEscort: MissionState = {
       ...mission,
       units: mission.units.map((u) =>
@@ -214,12 +267,67 @@ describe('panne de l’arbre de transmission du porte-avions (D-06, AB-54)', () 
       ),
     };
     const next = closeCycle(withDamagedEscort, defaultConfig).state;
-    expect(carrierOf(next).disabledComponents).toEqual(['hull']);
     expect(next.units.find((u) => u.id === 'a')!.disabledComponents).toEqual(['propeller-shaft']);
+    const intact = closeCycle(crippled(), defaultConfig);
+    expect(carrierOf(intact.state).lastSpecialActionCycle.repair).toBeUndefined();
+    expect(intact.events.map((e) => e.type)).not.toContain('COMPONENT_REPAIRED');
   });
 
-  it('ne change rien pour un porte-avions intact', () => {
-    const next = closeCycle(crippled(), defaultConfig).state;
-    expect(carrierOf(next).disabledComponents).toEqual([]);
+  it('la coque du porte-avions lui coûte des PV jusqu’à sa réparation, une seule fois ici', () => {
+    const start = crippled('hull');
+    const { state } = closeCycle(start, defaultConfig);
+    expect(carrierOf(state).hp).toBe(carrierOf(start).hp - defaultConfig.combat.hullDisabledHpLoss);
+    expect(carrierOf(state).disabledComponents).toEqual([]);
+  });
+});
+
+describe('coque hors service à la clôture du cycle (AB-54)', () => {
+  /** Lutte navale : la FREMM alliée et la frégate hostile, avec leurs PV et leurs pannes. */
+  function navalCombat(friend: Partial<Unit>, hostile: Partial<Unit>): MissionState {
+    return missionOf({
+      map: openSea(12, 9),
+      units: [
+        { ...makeUnit('a', 'friend', 'fremm', { col: 2, row: 4 }), ...friend },
+        { ...makeUnit('h', 'hostile', 'frigate_da', { col: 11, row: 4 }), ...hostile },
+      ],
+    });
+  }
+  const hullOut = { disabledComponents: ['hull' as const] };
+  const loss = defaultConfig.combat.hullDisabledHpLoss;
+
+  it('retire les PV une fois par clôture, puis ouvre le cycle suivant', () => {
+    const { state, events } = closeCycle(navalCombat({ ...hullOut, hp: 60 }, {}), defaultConfig);
+    expect(state.units.find((u) => u.id === 'a')!.hp).toBe(60 - loss);
+    expect(state.cycle).toBe(2);
+    const types = events.map((e) => e.type);
+    expect(types.indexOf('HULL_DAMAGED')).toBeLessThan(types.indexOf('CYCLE_STARTED'));
+  });
+
+  it('ne touche pas une coque en service', () => {
+    const { state, events } = closeCycle(navalCombat({ hp: 60 }, {}), defaultConfig);
+    expect(state.units.find((u) => u.id === 'a')!.hp).toBe(60);
+    expect(events.map((e) => e.type)).not.toContain('HULL_DAMAGED');
+  });
+
+  it('la dernière unité alliée détruite par sa coque fait perdre la mission', () => {
+    const { state, events } = closeCycle(navalCombat({ ...hullOut, hp: 5 }, {}), defaultConfig);
+    expect(state.outcome).toBe('defeat');
+    expect(state.outcomeCause).toBe('all_units_destroyed');
+    expect(events.map((e) => e.type)).toContain('HULL_DAMAGED');
+  });
+
+  it('le dernier navire hostile détruit par sa coque fait gagner la mission, sans événement de coque', () => {
+    const { state, events } = closeCycle(navalCombat({}, { ...hullOut, hp: 5 }), defaultConfig);
+    expect(state.outcome).toBe('victory');
+    expect(state.outcomeCause).toBe('hostile_fleet_destroyed');
+    expect(events.map((e) => e.type)).not.toContain('HULL_DAMAGED');
+  });
+
+  it('la défaite prévaut quand les deux camps perdent leur dernière unité ensemble', () => {
+    const { state } = closeCycle(
+      navalCombat({ ...hullOut, hp: 5 }, { ...hullOut, hp: 5 }),
+      defaultConfig,
+    );
+    expect(state.outcome).toBe('defeat');
   });
 });

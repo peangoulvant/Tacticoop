@@ -181,3 +181,52 @@ describe('l’IA face à ses propres pannes (AB-54)', () => {
     expect(unit.hasMoved).toBe(true);
   });
 });
+
+describe('l’IA répare ses propres unités (AB-55)', () => {
+  /** `hostile-a`, coque et capteurs hors service, avec ces champs en plus. */
+  function damaged(patch: Partial<Unit> = {}): MissionState {
+    const mission = farMission();
+    return {
+      ...mission,
+      units: mission.units.map((u) =>
+        u.id === 'hostile-a'
+          ? { ...u, disabledComponents: ['sensors' as const, 'hull' as const], ...patch }
+          : u,
+      ),
+    };
+  }
+
+  it('répare le composant prioritaire quand son action spéciale n’a pas de meilleur emploi', () => {
+    // Capteurs hors service : ni balayage ni tir, l'action reste pour la réparation.
+    const unit = unitOf(reactToFriendActivation(damaged(), defaultConfig), 'hostile-a');
+    expect(unit.disabledComponents).toEqual(['sensors']);
+    expect(unit.lastSpecialActionCycle.repair).toBe(1);
+    expect(unit.activation).toBe('activated');
+  });
+
+  it('balaie plutôt que de réparer quand le balayage est permis', () => {
+    const unit = unitOf(
+      reactToFriendActivation(damaged({ disabledComponents: ['hull'] }), defaultConfig),
+      'hostile-a',
+    );
+    expect(unit.lastSpecialActionCycle.sweep).toBe(1);
+    expect(unit.disabledComponents).toEqual(['hull']);
+  });
+
+  it('ne répare qu’un composant par activation, et pas pendant la récupération', () => {
+    const first = reactToFriendActivation(damaged(), defaultConfig);
+    const nextCycle: MissionState = {
+      ...first,
+      cycle: 2,
+      units: first.units.map((u) => ({ ...u, activation: 'available', specialActionUsed: false })),
+    };
+    const second = unitOf(reactToFriendActivation(nextCycle, defaultConfig), 'hostile-a');
+    expect(second.disabledComponents).toEqual(['sensors']);
+    expect(second.lastSpecialActionCycle.repair).toBe(1);
+  });
+
+  it('une unité intacte ne répare pas', () => {
+    const unit = unitOf(reactToFriendActivation(farMission(), defaultConfig), 'hostile-a');
+    expect(unit.lastSpecialActionCycle.repair).toBeUndefined();
+  });
+});

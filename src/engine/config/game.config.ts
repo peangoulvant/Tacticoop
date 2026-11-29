@@ -38,10 +38,10 @@ export interface DetectorSpec {
 }
 
 /**
- * Actions spéciales d'une unité (G-07) : balayage et tirs (AB-44). Réparation et leurre
- * viendront s'ajouter ici, chacune avec son délai de récupération.
+ * Actions spéciales d'une unité (G-07) : balayage, tirs et réparation (AB-44, AB-54). Le leurre
+ * viendra s'ajouter ici, avec son délai de récupération.
  */
-export const SPECIAL_ACTION_KINDS = ['sweep', 'fire_missile', 'fire_torpedo'] as const;
+export const SPECIAL_ACTION_KINDS = ['sweep', 'fire_missile', 'fire_torpedo', 'repair'] as const;
 export type SpecialActionKind = (typeof SPECIAL_ACTION_KINDS)[number];
 
 /** Paramètres d'une action spéciale. */
@@ -155,6 +155,11 @@ export interface CombatConfig {
    * unité alliée, porte-avions compris, sans tirage ni capteurs (AB-49).
    */
   projectileDetectionRange: number;
+  /**
+   * PV que perd, à la clôture de chaque cycle, un navire dont la coque est hors service, tant qu'elle
+   * n'est pas réparée (G-09 §3.1, AB-54). Exemple : 10 PV par cycle, un navire de 80 PV tient 8 cycles.
+   */
+  hullDisabledHpLoss: number;
 }
 
 /** Paramètres communs de la veille (AB-20, AB-22, AB-33). */
@@ -314,6 +319,7 @@ export const defaultConfig: GameConfig = {
     },
     suspectZoneImpactPenalty: 0.25,
     projectileDetectionRange: 3,
+    hullDisabledHpLoss: 10,
   },
   detection: {
     zoneSize: 7,
@@ -327,6 +333,7 @@ export const defaultConfig: GameConfig = {
     sweep: { cooldownCycles: 1 },
     fire_missile: { cooldownCycles: 0 },
     fire_torpedo: { cooldownCycles: 0 },
+    repair: { cooldownCycles: 1 },
   },
   budget: { normal: 100, limitedMeans: 70 },
   constraints: { maxCount: 2, ammoFactor: 0.7, badWeatherMaxMovement: 2, sensorsFactor: 0.8 },

@@ -10,9 +10,11 @@ import {
   MissionResultBanner,
   MoveBar,
   NewGameButton,
+  RepairBar,
   SweepBar,
   useFireDraft,
   useMoveDraft,
+  useRepairDraft,
   useSweepDraft,
 } from '../../commands';
 import {
@@ -113,6 +115,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
   const move = useMoveDraft(mission);
   const sweep = useSweepDraft(mission);
   const fire = useFireDraft(mission);
+  const repair = useRepairDraft(mission);
   const carrierDraft = useCarrierOrderDraft(mission);
   const carrierRoute = useCarrierRouteView(mission, carrierDraft);
   const sideRef = useRef<HTMLDivElement>(null);
@@ -150,6 +153,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
         <MoveBar move={move} />
         <SweepBar sweep={sweep} />
         <FireBar fire={fire} />
+        <RepairBar repair={repair} />
         <CarrierOrderBar mission={mission} draft={carrierDraft} />
         <MissionResultBanner mission={mission} />
       </Paper>

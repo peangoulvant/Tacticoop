@@ -10,10 +10,11 @@
 import type { GameConfig } from '../config/game.config';
 import type { CommandResult, MissionState } from '../core/game.types';
 import { restoreRng } from '../core/rng.service';
-import { finishActivation, fire, moveUnit, sweep } from '../core/unit-commands.service';
+import { finishActivation, fire, moveUnit, repair, sweep } from '../core/unit-commands.service';
 import { observeHostile } from '../detection/observation.service';
 import { chooseShot } from './engagement.ai.service';
 import { intentOf } from './objective.ai.service';
+import { chooseRepair } from './repair.ai.service';
 import { shouldSweep } from './sweep.ai.service';
 import { chooseHostileUnit } from './unit-selection.ai.service';
 import { chooseDestination } from './unit-movement.ai.service';
@@ -71,8 +72,20 @@ function fireIfPossible(mission: MissionState, unitId: string, config: GameConfi
 }
 
 /**
+ * Répare, en dernier, le composant prioritaire de l'unité si l'action spéciale lui reste (AB-55,
+ * `PROPOSÉ`) : l'IA balaie ou tire d'abord, et ne répare que sans meilleur emploi de son action.
+ */
+function repairIfNeeded(mission: MissionState, unitId: string, config: GameConfig): MissionState {
+  const unit = observeHostile(mission).units.find((u) => u.id === unitId);
+  const component = unit && chooseRepair(unit);
+  return component
+    ? stateAfter(repair(mission, { unitId, component }, config, 'hostile'), mission)
+    : mission;
+}
+
+/**
  * Réaction ennemie à une activation alliée achevée (AB-39) : une unité disponible, choisie selon
- * AB-38, joue son activation entière (balayage, déplacement, tir) ; sans unité disponible, la réaction est passée sans effet
+ * AB-38, joue son activation entière (balayage, déplacement, tir, réparation) ; sans unité disponible, la réaction est passée sans effet
  * (`mission` est alors rendue telle quelle).
  */
 export function reactToFriendActivation(mission: MissionState, config: GameConfig): MissionState {
@@ -80,7 +93,7 @@ export function reactToFriendActivation(mission: MissionState, config: GameConfi
   if (!unit) return mission;
   const swept = sweepIfWanted(mission, unit.id, config);
   const moved = moveTowardIntent(swept, unit.id, config);
-  const engaged = fireIfPossible(moved, unit.id, config);
+  const engaged = repairIfNeeded(fireIfPossible(moved, unit.id, config), unit.id, config);
   return stateAfter(finishActivation(engaged, { unitId: unit.id }, config, 'hostile'), engaged);
 }
 

@@ -270,6 +270,40 @@ describe('refus d’un combat incohérent', () => {
     );
   });
 
+  it('fait l’aller-retour des événements de réparation et de coque, et refuse leurs altérations (AB-54)', () => {
+    const repaired: engine.GameEvent = {
+      type: 'COMPONENT_REPAIRED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'fremm',
+      component: 'weapon-system',
+    };
+    const hull: engine.GameEvent = {
+      type: 'HULL_DAMAGED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'fremm',
+      hpLost: 10,
+      destroyed: false,
+    };
+    const result = parseSave(serializeSave(combatMission(), [repaired, hull], SAVED_AT));
+    expect(result.ok && result.save.events).toEqual([repaired, hull]);
+    const tamper = (event: engine.GameEvent, mutate: (e: Tampered) => void) =>
+      parseTampered((s) => mutate(s.events[0]), [structuredClone(event)]);
+    expectInvalid(
+      tamper(repaired, (e) => (e.component = 'radar')),
+      /événement/,
+    );
+    expectInvalid(
+      tamper(hull, (e) => (e.destroyed = 'oui')),
+      /événement/,
+    );
+    expectInvalid(
+      tamper(hull, (e) => (e.hpLost = -1)),
+      /événement/,
+    );
+  });
+
   it('refuse un événement de combat altéré', () => {
     const bad: engine.GameEvent = {
       type: 'PROJECTILE_IMPACT',

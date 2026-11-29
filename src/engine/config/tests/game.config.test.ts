@@ -150,12 +150,17 @@ describe('defaultConfig', () => {
     expect(defaultConfig.ships.carrier.detection).toBeNull();
   });
 
-  it('définit un délai de récupération du balayage d’un cycle (AB-34)', () => {
+  it('définit les délais de récupération : balayage et réparation d’un cycle (AB-34, AB-54)', () => {
     expect(defaultConfig.specialActions).toEqual({
       sweep: { cooldownCycles: 1 },
       fire_missile: { cooldownCycles: 0 },
       fire_torpedo: { cooldownCycles: 0 },
+      repair: { cooldownCycles: 1 },
     });
+  });
+
+  it('perd 10 PV par cycle avec la coque hors service, paramétrable (AB-54)', () => {
+    expect(defaultConfig.combat.hullDisabledHpLoss).toBe(10);
   });
 
   it('définit la veille arbitrée (AB-20, AB-22, SF-01 §4)', () => {

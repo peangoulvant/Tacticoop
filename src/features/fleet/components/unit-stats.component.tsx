@@ -1,4 +1,12 @@
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import GpsFixedIcon from '@mui/icons-material/GpsFixed';
+import HighlightOffIcon from '@mui/icons-material/HighlightOff';
+import SettingsIcon from '@mui/icons-material/Settings';
+import ShieldIcon from '@mui/icons-material/Shield';
+import TrackChangesIcon from '@mui/icons-material/TrackChanges';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
+import type { SvgIconComponent } from '@mui/icons-material';
+import { alpha } from '@mui/material/styles';
 import * as engine from '../../../engine';
 import { palette } from '../../../app/theme.config';
 import * as assets from '../../../shared/assets.config';
@@ -31,32 +39,97 @@ export function HpBar({ unit }: { unit: engine.Unit }) {
   );
 }
 
+/** Icône de chaque composant (SF-03.6) : arbre de transmission, capteurs, armements, structure. */
+const COMPONENT_ICONS: Record<engine.ComponentKind, SvgIconComponent> = {
+  'propeller-shaft': SettingsIcon,
+  sensors: TrackChangesIcon,
+  'weapon-system': GpsFixedIcon,
+  hull: ShieldIcon,
+};
+
+/** Couleur d'un composant : vert en service, rouge hors service. */
+function stateColor(disabled: boolean): string {
+  return disabled ? palette.bad : palette.good;
+}
+
 /**
- * État des quatre composants d'une unité alliée (SF-03.6, SF-05 §5) : en service ou hors service,
- * jamais montré pour un navire hostile. Lit `Unit.disabledComponents`, sans rien calculer.
+ * État des quatre composants d'une unité en version compacte, pour la carte du panneau des forces :
+ * une icône par composant, verte en service, rouge hors service (SF-03.6, SF-05 §5). Lit
+ * `Unit.disabledComponents`, sans rien calculer.
  */
 export function ComponentLine({ unit }: { unit: engine.Unit }) {
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
       {engine.COMPONENT_KINDS.map((kind) => {
-        const disabled = engine.isDisabled(unit, kind);
-        const name = labels.componentLabel[kind];
+        const Icon = COMPONENT_ICONS[kind];
+        const text = labels.componentStateLabel(kind, engine.isDisabled(unit, kind));
         return (
-          <Typography
+          <Icon
             key={kind}
-            variant="caption"
-            aria-label={`${name} ${disabled ? 'hors service' : 'en service'}`}
-            title={disabled ? `${name} hors service` : `${name} en service`}
-            sx={{
-              color: disabled ? palette.enemy : palette.good,
-              fontWeight: disabled ? 700 : 400,
-              textDecoration: disabled ? 'line-through' : 'none',
-            }}
-          >
-            {name}
-          </Typography>
+            titleAccess={text}
+            aria-label={text}
+            sx={{ fontSize: 18, color: stateColor(engine.isDisabled(unit, kind)) }}
+          />
         );
       })}
+    </Box>
+  );
+}
+
+/** Carte d'un composant : icône, nom et état « OK » ou « HS », verte ou rouge. */
+function SystemCard({ kind, disabled }: { kind: engine.ComponentKind; disabled: boolean }) {
+  const Icon = COMPONENT_ICONS[kind];
+  const StateIcon = disabled ? HighlightOffIcon : CheckCircleIcon;
+  const color = stateColor(disabled);
+  return (
+    <Box
+      aria-label={labels.componentStateLabel(kind, disabled)}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 0.5,
+        px: 0.5,
+        py: 1,
+        textAlign: 'center',
+        border: 1,
+        borderColor: alpha(color, 0.5),
+        borderRadius: 2,
+        bgcolor: alpha(color, 0.12),
+      }}
+    >
+      <Icon sx={{ fontSize: 24, color: disabled ? palette.bad : palette.text }} />
+      <Typography variant="caption" sx={{ lineHeight: 1.2, color: palette.text }}>
+        {labels.componentLabel[kind]}
+      </Typography>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color }}>
+        <StateIcon sx={{ fontSize: 16 }} />
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {disabled ? labels.componentStateText.disabled : labels.componentStateText.working}
+        </Typography>
+      </Stack>
+    </Box>
+  );
+}
+
+/**
+ * Panneau « État des systèmes » de la fiche d'une unité alliée : une carte par composant (SF-03.6,
+ * SF-05 §5), jamais montré pour un navire hostile. Lit `Unit.disabledComponents`, sans rien calculer.
+ */
+export function SystemStatusPanel({ unit }: { unit: engine.Unit }) {
+  return (
+    <Box sx={{ p: 1.25, border: 1, borderColor: 'divider', borderRadius: 3 }}>
+      <Typography
+        variant="overline"
+        sx={{ display: 'block', mb: 0.5, lineHeight: 1.8, color: 'text.secondary' }}
+      >
+        {labels.componentPanelTitle}
+      </Typography>
+      <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+        {engine.COMPONENT_KINDS.map((kind) => (
+          <SystemCard key={kind} kind={kind} disabled={engine.isDisabled(unit, kind)} />
+        ))}
+      </Box>
     </Box>
   );
 }

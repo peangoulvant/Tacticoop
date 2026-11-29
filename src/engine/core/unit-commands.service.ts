@@ -1,6 +1,6 @@
 /*
- * Commandes d'unité partagées par le joueur et par l'IA (AB-35) : déplacement, balayage et fin
- * d'activation. L'IA joue avec exactement les mêmes fonctions, donc les mêmes refus, les mêmes
+ * Commandes d'unité partagées par le joueur et par l'IA (AB-35) : déplacement, balayage, tir,
+ * réparation et fin d'activation. L'IA joue avec exactement les mêmes fonctions, donc les mêmes refus, les mêmes
  * limites et le même délai de récupération. Seul change le **camp acteur** : une unité n'obéit
  * qu'à son camp (une commande du joueur sur une unité hostile répond « introuvable », sans
  * confirmer qu'elle existe), et le trajet se calcule sur ce que ce camp connaît (SF-02 §7).
@@ -12,7 +12,12 @@
 import * as labelEngine from '../../shared/engine.label';
 import { planShot } from '../combat/shot-plan.service';
 import type { Projectile, ShotTarget } from '../combat/projectile.types';
-import { FIRE_ACTION, type GameConfig, type WeaponKind } from '../config/game.config';
+import {
+  FIRE_ACTION,
+  type ComponentKind,
+  type GameConfig,
+  type WeaponKind,
+} from '../config/game.config';
 import { resolveSweep } from '../detection/sweep.service';
 import { observeFriend, observeHostile } from '../detection/observation.service';
 import type { Battlefield } from '../units/unit-movement.service';
@@ -32,7 +37,7 @@ import {
   checkMovedUnitPath,
   planMove,
 } from '../units/unit-movement.service';
-import type { Side, Unit } from '../units/unit.model';
+import { isDisabled, type Side, type Unit } from '../units/unit.model';
 import type { ShotPlanAccepted } from '../combat/shot-plan.service';
 import { accept, reject } from './results.service';
 import type { CommandResult, GameErrorCode, GameEvent, MissionState } from './game.types';
@@ -49,6 +54,7 @@ const BLOCKER_CODES: Record<MoveBlocker | SpecialActionBlocker, GameErrorCode> =
   NO_AMMO: 'NO_AMMO',
   SENSORS_DISABLED: 'SENSORS_DISABLED',
   WEAPON_SYSTEM_DISABLED: 'WEAPON_SYSTEM_DISABLED',
+  NOTHING_TO_REPAIR: 'NOTHING_TO_REPAIR',
 };
 
 const BLOCKER_TEXTS = { ...BLOCKER_MESSAGES, ...SPECIAL_ACTION_BLOCKER_MESSAGES };
@@ -261,6 +267,47 @@ export function fire(
     launched,
     actor === 'friend' ? [shotFiredEvent(mission, unit, weapon, target)] : [],
   );
+}
+
+/**
+ * Réparation (G-07, G-09 §3.1, AB-54) : remet en service, à coup sûr, le composant choisi, qui doit
+ * être hors service. Elle consomme l'action spéciale de l'unité, l'engage dans son activation et
+ * lance le délai de récupération ; elle ne rend jamais de PV. Le journal du joueur ne voit que la
+ * réparation de ses propres unités ; celle de l'IA est silencieuse (AB-41). Un refus ne consomme
+ * rien.
+ */
+export function repair(
+  mission: MissionState,
+  { unitId, component }: { unitId: string; component: ComponentKind },
+  config: GameConfig,
+  actor: Side = 'friend',
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, actor);
+  if ('rejection' in found) return found.rejection;
+  const { unit } = found;
+  const blocker = specialActionBlocker(mission.units, unit, 'repair', mission.cycle, config);
+  if (blocker) return blockerRejection(blocker);
+  if (!isDisabled(unit, component)) {
+    return reject(
+      'COMPONENT_NOT_DISABLED',
+      labelEngine.commandRefusalMessages.COMPONENT_NOT_DISABLED,
+    );
+  }
+  // `recordSpecialAction` rend une copie complète de l'unité : la liste des pannes s'écrit après elle.
+  const repaired = updateUnitInMission(mission, unitId, {
+    ...recordSpecialAction(unit, 'repair', mission.cycle),
+    disabledComponents: unit.disabledComponents.filter((c) => c !== component),
+    activation: 'in_progress',
+    specialActionUsed: true,
+  });
+  const event: GameEvent = {
+    type: 'COMPONENT_REPAIRED',
+    cycle: mission.cycle,
+    unitId,
+    shipClass: unit.shipClass,
+    component,
+  };
+  return accept(repaired, actor === 'friend' ? [event] : []);
 }
 
 /**

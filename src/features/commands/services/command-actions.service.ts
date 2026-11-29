@@ -5,6 +5,7 @@ import { dispatchAndCloseDrafts } from '../../../store/dispatch-and-close-drafts
 import { useGameStore } from '../../../store/game.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
+import { useRepairDraftStore } from '../../../store/repair-draft.store';
 import { useSweepDraftStore } from '../../../store/sweep-draft.store';
 import { useActionResultStore } from '../../../store/action-result.store';
 import { useSelectionStore } from '../../../store/selection.store';
@@ -75,6 +76,27 @@ export function confirmFire(
     .events.slice(before)
     .some((event) => event.type === 'SHOT_FIRED');
   if (fired) useActionResultStore.getState().show(labels.fireResultLabel[weapon], 'success');
+}
+
+/** Prépare une réparation ; un seul brouillon à la fois, les autres sont abandonnés. */
+export function startRepairDraft(unitId: string): void {
+  cancelAllDrafts();
+  useRepairDraftStore.getState().startDraft(unitId);
+}
+
+/**
+ * Confirme la réparation du composant choisi : le moteur le remet en service, l'action est
+ * consommée et le retour explicite est affiché (AB-54).
+ */
+export function confirmRepair(unitId: string, component: engine.ComponentKind): void {
+  const before = useGameStore.getState().events.length;
+  dispatchAndCloseDrafts({ type: 'REPAIR', unitId, component });
+  const repaired = useGameStore
+    .getState()
+    .events.slice(before)
+    .some((event) => event.type === 'COMPONENT_REPAIRED');
+  if (repaired)
+    useActionResultStore.getState().show(labels.repairResultLabel(component), 'success');
 }
 
 /**
