@@ -29,7 +29,7 @@ const tableSx = {
   borderCollapse: 'collapse',
   fontSize: '0.85rem',
   lineHeight: 1.35,
-  '& th, & td': { padding: '7px 10px', verticalAlign: 'middle' },
+  '& th, & td': { padding: '7px 8px', verticalAlign: 'middle' },
   '& th': {
     position: 'sticky',
     top: 0,
@@ -119,9 +119,9 @@ export function LogbookTable({ entries }: { entries: LogEntry[] }) {
   return (
     <Box component="table" aria-label="Journal de bord" sx={tableSx}>
       <colgroup>
-        <col style={{ width: '3.6rem' }} />
-        <col style={{ width: '7.6rem' }} />
-        <col style={{ width: '8.6rem' }} />
+        <col style={{ width: '3.2rem' }} />
+        <col style={{ width: '7rem' }} />
+        <col style={{ width: '7.4rem' }} />
         <col />
       </colgroup>
       <thead>
