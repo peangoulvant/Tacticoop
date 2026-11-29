@@ -63,3 +63,37 @@ describe("choix de l'unité ennemie (AB-38)", () => {
     expect(choose(units().reverse())).toBe('hostile-a');
   });
 });
+
+describe('unité sans munitions : elle balaie en premier pour informer les autres (AB-50, AB-58)', () => {
+  const empty = (u: ReturnType<typeof units>[number]) => ({ ...u, missiles: 0, torpedoes: 0 });
+  const zone: Contact = {
+    kind: 'suspect',
+    id: 'C-1',
+    cycle: 1,
+    zone: [{ col: 12, row: 6 }],
+    source: 'friend-x',
+  };
+  const identified: Contact = {
+    kind: 'identified',
+    id: 'C-2',
+    cycle: 1,
+    targetType: 'frigate',
+    position: { col: 12, row: 6 },
+    source: 'friend-x',
+  };
+
+  it('sans navire identifié, l’unité sans munitions passe avant les armées', () => {
+    const all = units().map((u) => (u.id === 'hostile-c' ? empty(u) : u));
+    expect(choose(all)).toBe('hostile-c');
+  });
+
+  it('une zone de veille seule ne change rien : il faut encore identifier un navire', () => {
+    const all = units().map((u) => (u.id === 'hostile-c' ? empty(u) : u));
+    expect(choose(all, [zone])).toBe('hostile-c');
+  });
+
+  it('dès qu’un navire est identifié ce cycle, l’unité sans munitions n’est plus prioritaire', () => {
+    const all = units().map((u) => (u.id === 'hostile-c' ? empty(u) : u));
+    expect(choose(all, [identified])).not.toBe('hostile-c');
+  });
+});

@@ -1,7 +1,8 @@
 /*
- * Politique de réparation automatique (AB-55, `PROPOSÉ`) : une unité de l'IA abîmée répare dans son
- * activation quand elle n'a rien de mieux à faire de son action spéciale, c'est-à-dire après son
- * éventuel balayage et son éventuel tir. Les conditions d'usage sont celles du joueur : l'IA passe
+ * Politique de réparation automatique (AB-55, `PROPOSÉ`, AB-58) : une unité de l'IA dont un composant
+ * l'empêche d'attaquer ou de se déplacer répare **d'abord** (`chooseBlockingRepair`) ; sinon elle
+ * répare en dernier, quand elle n'a rien de mieux à faire de son créneau tactique, c'est-à-dire
+ * après son éventuel tir. Les conditions d'usage sont celles du joueur : l'IA passe
  * par la commande `repair` (action disponible, délai de récupération), sans règle à part. Le
  * porte-avions, sans action, se répare avec la même politique à l'ouverture des cycles. Le
  * composant est choisi selon un ordre de priorité fixe, sans hasard.
@@ -30,6 +31,25 @@ const CARRIER_REPAIR_PRIORITY: readonly ComponentKind[] = [
   'sensors',
   'weapon-system',
 ];
+
+/**
+ * Composants dont la panne empêche une action de l'activation, dans l'ordre où l'IA les répare :
+ * le système d'armements (plus d'attaque) puis l'arbre de transmission (plus de déplacement).
+ * Les capteurs et la coque ne bloquent ni l'une ni l'autre de ces actions (AB-58).
+ */
+const ACTION_BLOCKING_COMPONENTS: readonly ComponentKind[] = ['weapon-system', 'propeller-shaft'];
+
+/**
+ * Composant que l'unité doit réparer **avant toute autre action** parce qu'il l'empêche d'attaquer
+ * ou de se déplacer, ou `null`. La réparation relève du créneau tactique, exclusif avec l'attaque :
+ * l'unité qui répare ainsi n'attaque pas dans cette activation (AB-58). Le porte-avions n'est pas
+ * concerné : il n'agit pas par activation.
+ * Exemples : arbre de transmission hors service : `propeller-shaft` ; capteurs seuls : `null`.
+ */
+export function chooseBlockingRepair(unit: Unit): ComponentKind | null {
+  if (unit.shipClass === 'carrier') return null;
+  return ACTION_BLOCKING_COMPONENTS.find((kind) => unit.disabledComponents.includes(kind)) ?? null;
+}
 
 /**
  * Composant que l'unité devrait réparer en premier, ou `null` si rien n'est hors service.

@@ -4,7 +4,7 @@
  * carte, son objectif de mission, ses unités et ses propres contacts, jamais l'état réel.
  */
 import type { GameConfig } from '../config/game.config';
-import { plannedWeapon } from './engagement.ai.service';
+import { isFreshIdentified, plannedWeapon, type FreshIdentified } from './engagement.ai.service';
 import { contactHexes, type ObservedContact } from '../detection/contact.types';
 import type { HostileObservation } from '../detection/observation.types';
 import { nearestNavigableHex } from '../map/game-map.service';
@@ -25,6 +25,14 @@ export interface Intent {
  */
 export function exploitableContacts(observation: HostileObservation): ObservedContact[] {
   return observation.contacts.filter((contact) => contact.kind === 'suspect' || !contact.stale);
+}
+
+/**
+ * Navires identifiés pendant le cycle courant : les seuls sur lesquels l'IA tire (AB-50). Une zone
+ * de veille ne suffit pas à tirer, et un contact « ancien » doit être rebalayé (AB-46).
+ */
+export function freshIdentifiedContacts(observation: HostileObservation): FreshIdentified[] {
+  return observation.contacts.filter(isFreshIdentified);
 }
 
 /** Distance à vol d'oiseau entre une unité et la case de `contact` la plus proche (la première en cas d'égalité). */

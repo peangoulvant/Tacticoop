@@ -24,9 +24,9 @@ export interface HostileShot {
 }
 
 /** Contact identifié pendant le cycle courant : le seul sur lequel l'IA tire (AB-46, AB-50). */
-type FreshIdentified = Extract<ObservedContact, { kind: 'identified' }>;
+export type FreshIdentified = Extract<ObservedContact, { kind: 'identified' }>;
 
-function isFreshIdentified(contact: ObservedContact): contact is FreshIdentified {
+export function isFreshIdentified(contact: ObservedContact): contact is FreshIdentified {
   return contact.kind === 'identified' && !contact.stale;
 }
 
