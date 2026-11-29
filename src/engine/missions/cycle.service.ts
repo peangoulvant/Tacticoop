@@ -8,8 +8,9 @@
  *                                  2. `determineOutcome` (défaite ou victoire ?)
  *                                  3. fin de mission, ou `startNextCycle`
  *
- * Après chaque activation alliée : réaction ennemie, puis `resolveSequenceEnd` (progression des
- * projectiles et contrôle de fin de mission), avant de rendre la main au joueur (G-06.6).
+ * Chaque action exécutée fait progresser les projectiles (commandes d'unité, AB-58). Après chaque
+ * activation, alliée puis ennemie, `declareOutcomeIfOver` contrôle la fin de mission ; la réaction
+ * ennemie n'a lieu que si la mission continue (G-06.6, G-13.1 Q1).
  */
 
 import type { GameConfig } from '../config/game.config';
@@ -136,13 +137,13 @@ export function isAwaitingFinalOrder(mission: MissionState): boolean {
  */
 export function resolveCycleEnd(mission: MissionState, config: GameConfig): Progress {
   const played = playRemainingHostileActivations(mission, config);
-  const moved = moveCarrier(played, config);
+  const moved = moveCarrier(played.state, config);
   const sensed = resolveWatch(moved.state, config);
   const worn = applyHullWear(sensed.state, config);
   const flown = progressProjectiles(worn.state, config);
   return {
     state: flown.state,
-    events: [...moved.events, ...sensed.events, ...worn.events, ...flown.events],
+    events: [...played.events, ...moved.events, ...sensed.events, ...worn.events, ...flown.events],
   };
 }
 
@@ -164,16 +165,15 @@ function declareOutcome(mission: MissionState, result: MissionResult): Progress 
 }
 
 /**
- * Fin d'une séquence complète (G-06.6 4 bis, AB-48) : les projectiles présents progressent, puis
- * les conditions de fin sont vérifiées ; si la mission est terminée, la fin est déclarée aussitôt
- * (G-13.1 Q2). Sinon le cycle continue : l'appelant décide s'il se clôt.
+ * Fin d'une activation, alliée ou ennemie (G-13.1, AB-58) : si la mission est terminée, la fin est
+ * déclarée aussitôt (G-13.1 Q2), avec la défaite avant la victoire ; sinon l'état est rendu tel quel
+ * et l'appelant poursuit (réaction ennemie, puis clôture éventuelle). Une condition terminale
+ * atteinte pendant l'activation ne l'a pas interrompue (G-13.1 Q1) : elle n'est déclarée qu'ici.
+ * Les projectiles ne progressent pas ici : ils progressent après chaque action.
  */
-export function resolveSequenceEnd(mission: MissionState, config: GameConfig): Progress {
-  const progressed = progressProjectiles(mission, config);
-  const result = determineOutcome(progressed.state);
-  if (!result) return progressed;
-  const declared = declareOutcome(progressed.state, result);
-  return { state: declared.state, events: [...progressed.events, ...declared.events] };
+export function declareOutcomeIfOver(mission: MissionState): Progress {
+  const result = determineOutcome(mission);
+  return result ? declareOutcome(mission, result) : { state: mission, events: [] };
 }
 
 /**

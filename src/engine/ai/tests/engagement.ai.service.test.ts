@@ -224,9 +224,11 @@ describe('une unité sans munitions détecte pour les autres (AB-50)', () => {
 });
 
 describe('tir pendant la réaction ennemie', () => {
-  it('lance un projectile hostile, consomme le stock et ne produit aucun événement pour le joueur', () => {
+  it('lance un projectile hostile, consomme le stock et ne produit aucun événement de tir pour le joueur', () => {
     const m = mission([identified('C-1', { col: 5, row: 4 }, 'f')]);
-    const after = reactToFriendActivation(m, defaultConfig);
+    const { state: after, events } = reactToFriendActivation(m, defaultConfig);
+    // Le tir est silencieux (AB-41) ; la progression qui le suit peut seule en dire quelque chose.
+    expect(events.map((e) => e.type)).not.toContain('SHOT_FIRED');
     expect(after.projectiles).toHaveLength(1);
     expect(after.projectiles[0]).toMatchObject({ side: 'hostile', weapon: 'missile' });
     expect(after.units.find((u) => u.id === 'h')!.missiles).toBe(3);

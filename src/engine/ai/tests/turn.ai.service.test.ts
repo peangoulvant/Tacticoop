@@ -32,7 +32,7 @@ function unitOf(mission: MissionState, id: string) {
 describe("réaction de l'IA après une activation alliée (AB-39)", () => {
   it('active une seule unité ennemie : balayage, déplacement vers son objectif, activation achevée', () => {
     const before = farMission();
-    const after = reactToFriendActivation(before, defaultConfig);
+    const after = reactToFriendActivation(before, defaultConfig).state;
     const played = after.units.filter((u) => u.side === 'hostile' && u.activation === 'activated');
     expect(played.map((u) => u.id)).toEqual(['hostile-a']);
     const unit = unitOf(after, 'hostile-a');
@@ -44,7 +44,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
 
   it('ne touche ni aux unités alliées ni aux contacts du joueur', () => {
     const before = farMission();
-    const after = reactToFriendActivation(before, defaultConfig);
+    const after = reactToFriendActivation(before, defaultConfig).state;
     expect(unitOf(after, 'friend-a')).toEqual(unitOf(before, 'friend-a'));
     expect(after.friendContacts).toEqual(before.friendContacts);
     expect(after.nextContactNumber).toBe(before.nextContactNumber);
@@ -58,7 +58,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
         u.side === 'hostile' ? { ...u, activation: 'activated' as const } : u,
       ),
     };
-    expect(reactToFriendActivation(spent, defaultConfig)).toBe(spent);
+    expect(reactToFriendActivation(spent, defaultConfig).state).toBe(spent);
   });
 
   it('balaie avec les mêmes règles que le joueur : un navire allié à portée est identifié, côté IA seulement', () => {
@@ -79,7 +79,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
         makeUnit('hostile-a', 'hostile', 'fremm', { col: 10, row: 4 }),
       ],
     });
-    const after = reactToFriendActivation(mission, sure);
+    const after = reactToFriendActivation(mission, sure).state;
     expect(after.hostileContacts).toHaveLength(1);
     expect(after.hostileContacts[0]).toMatchObject({
       kind: 'identified',
@@ -105,7 +105,7 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
         },
       ],
     };
-    const after = reactToFriendActivation(mission, defaultConfig);
+    const after = reactToFriendActivation(mission, defaultConfig).state;
     const unit = unitOf(after, 'hostile-a');
     expect(unit.lastSpecialActionCycle).toEqual({});
     expect(hexDistance(unit.position, { col: 20, row: 5 })).toBe(7);
@@ -114,15 +114,15 @@ describe("réaction de l'IA après une activation alliée (AB-39)", () => {
 
 describe('clôture du cycle (G-06.4.4, AB-39)', () => {
   it('toutes les unités ennemies encore disponibles jouent, une fois chacune', () => {
-    const after = playRemainingHostileActivations(farMission(), defaultConfig);
+    const after = playRemainingHostileActivations(farMission(), defaultConfig).state;
     const hostile = after.units.filter((u) => u.side === 'hostile');
     expect(hostile.every((u) => u.activation === 'activated')).toBe(true);
     expect(hostile.every((u) => u.lastSpecialActionCycle.sweep === 1)).toBe(true);
   });
 
   it('une unité déjà activée ce cycle ne rejoue pas (aucune réactivation)', () => {
-    const before = reactToFriendActivation(farMission(), defaultConfig);
-    const after = playRemainingHostileActivations(before, defaultConfig);
+    const before = reactToFriendActivation(farMission(), defaultConfig).state;
+    const after = playRemainingHostileActivations(before, defaultConfig).state;
     expect(unitOf(after, 'hostile-a').position).toEqual(unitOf(before, 'hostile-a').position);
   });
 
@@ -170,14 +170,17 @@ describe('l’IA face à ses propres pannes (AB-54)', () => {
 
   it('sans arbre de transmission, l’unité ne se déplace pas mais termine son activation', () => {
     const before = crippled('propeller-shaft');
-    const unit = unitOf(reactToFriendActivation(before, defaultConfig), 'hostile-a');
+    const unit = unitOf(reactToFriendActivation(before, defaultConfig).state, 'hostile-a');
     expect(unit.position).toEqual(unitOf(before, 'hostile-a').position);
     expect(unit.hasMoved).toBe(false);
     expect(unit.activation).toBe('activated');
   });
 
   it('sans capteurs, l’unité ne balaie pas', () => {
-    const unit = unitOf(reactToFriendActivation(crippled('sensors'), defaultConfig), 'hostile-a');
+    const unit = unitOf(
+      reactToFriendActivation(crippled('sensors'), defaultConfig).state,
+      'hostile-a',
+    );
     expect(unit.lastSpecialActionCycle.sweep).toBeUndefined();
     expect(unit.hasMoved).toBe(true);
   });
@@ -199,7 +202,7 @@ describe('l’IA répare ses propres unités (AB-55)', () => {
 
   it('répare le composant prioritaire quand son action spéciale n’a pas de meilleur emploi', () => {
     // Capteurs hors service : ni balayage ni tir, l'action reste pour la réparation.
-    const unit = unitOf(reactToFriendActivation(damaged(), defaultConfig), 'hostile-a');
+    const unit = unitOf(reactToFriendActivation(damaged(), defaultConfig).state, 'hostile-a');
     expect(unit.disabledComponents).toEqual(['sensors']);
     expect(unit.lastSpecialActionCycle.repair).toBe(1);
     expect(unit.activation).toBe('activated');
@@ -207,7 +210,7 @@ describe('l’IA répare ses propres unités (AB-55)', () => {
 
   it('balaie puis répare dans la même activation : créneaux de détection et tactique distincts (AB-58)', () => {
     const unit = unitOf(
-      reactToFriendActivation(damaged({ disabledComponents: ['hull'] }), defaultConfig),
+      reactToFriendActivation(damaged({ disabledComponents: ['hull'] }), defaultConfig).state,
       'hostile-a',
     );
     expect(unit.lastSpecialActionCycle.sweep).toBe(1);
@@ -216,19 +219,60 @@ describe('l’IA répare ses propres unités (AB-55)', () => {
   });
 
   it('ne répare qu’un composant par activation, et pas pendant la récupération', () => {
-    const first = reactToFriendActivation(damaged(), defaultConfig);
+    const first = reactToFriendActivation(damaged(), defaultConfig).state;
     const nextCycle: MissionState = {
       ...first,
       cycle: 2,
       units: first.units.map((u) => ({ ...u, activation: 'available' })),
     };
-    const second = unitOf(reactToFriendActivation(nextCycle, defaultConfig), 'hostile-a');
+    const second = unitOf(reactToFriendActivation(nextCycle, defaultConfig).state, 'hostile-a');
     expect(second.disabledComponents).toEqual(['sensors']);
     expect(second.lastSpecialActionCycle.repair).toBe(1);
   });
 
   it('une unité intacte ne répare pas', () => {
-    const unit = unitOf(reactToFriendActivation(farMission(), defaultConfig), 'hostile-a');
+    const unit = unitOf(reactToFriendActivation(farMission(), defaultConfig).state, 'hostile-a');
     expect(unit.lastSpecialActionCycle.repair).toBeUndefined();
+  });
+});
+
+describe('événements de la progression déclenchée par l’IA (AB-58)', () => {
+  it('rend les événements des projectiles qui suivent ses actions, jamais les siens propres', () => {
+    const near = missionOf({
+      map: openSea(20, 9),
+      units: [
+        makeUnit('friend-a', 'friend', 'fremm', { col: 4, row: 4 }),
+        makeUnit('hostile-a', 'hostile', 'fremm', { col: 9, row: 4 }),
+      ],
+    });
+    const withContact: MissionState = {
+      ...near,
+      hostileContacts: [
+        {
+          kind: 'identified',
+          id: 'C-1',
+          cycle: 1,
+          targetType: 'frigate',
+          position: { col: 4, row: 4 },
+          source: 'friend-a',
+        },
+      ],
+      nextHostileContactNumber: 2,
+    };
+    const { state, events } = reactToFriendActivation(withContact, defaultConfig);
+    expect(state.nextLaunchNumber).toBeGreaterThan(1);
+    expect(events.map((e) => e.type)).toContain('PROJECTILE_DETECTED');
+    expect(events.map((e) => e.type)).not.toContain('SHOT_FIRED');
+  });
+
+  it('une réaction sans unité disponible ne rend aucun événement', () => {
+    const idle = farMission();
+    const spent = {
+      ...idle,
+      units: idle.units.map((u) =>
+        u.side === 'hostile' ? { ...u, activation: 'activated' as const } : u,
+      ),
+    };
+    expect(reactToFriendActivation(spent, defaultConfig)).toEqual({ state: spent, events: [] });
   });
 });

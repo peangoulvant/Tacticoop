@@ -13,8 +13,8 @@ import {
 import {
   closeCycle,
   closeCycleIfDone,
+  declareOutcomeIfOver,
   endActivationsInProgress,
-  resolveSequenceEnd,
   hasActivationInProgress,
   isAwaitingFinalOrder,
 } from '../missions/cycle.service';
@@ -28,7 +28,13 @@ import {
   repair,
   sweep,
 } from './unit-commands.service';
-import type { CommandResult, GameCommand, MissionCommand, MissionState } from './game.types';
+import type {
+  CommandResult,
+  GameCommand,
+  GameEvent,
+  MissionCommand,
+  MissionState,
+} from './game.types';
 
 /*****************************
  *
@@ -52,22 +58,59 @@ type Handler<T extends MissionCommand['type']> = (
  *****************************/
 
 /**
- * Clôture explicite de l'activation, même sans déplacement (SF-03.1, SF-03.2). Une unité ennemie
- * réagit aussitôt, résolue entièrement avant la prochaine décision du joueur (AB-39) ; puis,
- * quand toutes les activations sont achevées, le cycle se clôt et le suivant s'ouvre
- * automatiquement (SF-03.4). Entre les deux, les projectiles progressent et la fin de mission est
- * vérifiée (G-06.6, AB-48).
+ * Suite d'une activation alliée achevée (SF-03.1, AB-58), que le joueur l'ait terminée ou qu'elle
+ * l'ait été d'office : contrôle de fin de mission ; si elle continue, réaction ennemie résolue
+ * entièrement avant la prochaine décision du joueur (AB-39), nouveau contrôle, puis clôture du
+ * cycle quand toutes les activations sont achevées (SF-03.4). Les projectiles ont déjà progressé
+ * après chaque action : la fin de l'activation n'en fait pas progresser. `events` sont ceux déjà
+ * produits par la commande, qui précèdent ceux de la suite.
+ */
+function completeFriendActivation(
+  mission: MissionState,
+  config: GameConfig,
+  events: GameEvent[],
+): CommandResult {
+  const before = declareOutcomeIfOver(mission);
+  if (before.state.outcome) return accept(before.state, [...events, ...before.events]);
+  const reacted = reactToFriendActivation(before.state, config);
+  const after = declareOutcomeIfOver(reacted.state);
+  const upToReaction = [...events, ...reacted.events, ...after.events];
+  if (after.state.outcome) return accept(after.state, upToReaction);
+  const closed = closeCycleIfDone(after.state, config);
+  return accept(closed.state, [...upToReaction, ...closed.events]);
+}
+
+/**
+ * Clôture explicite de l'activation, même sans déplacement (SF-03.1, SF-03.2) : la suite est celle
+ * de `completeFriendActivation`.
  */
 const endActivation: Handler<'END_ACTIVATION'> = (mission, command, config) => {
   const finished = finishActivation(mission, command, config);
   if (!finished.ok) return finished;
   // `finishActivation` renvoie toujours une mission en cours.
-  const reacted = reactToFriendActivation(finished.state as MissionState, config);
-  const sequence = resolveSequenceEnd(reacted, config);
-  if (sequence.state.outcome) return accept(sequence.state, sequence.events);
-  const closed = closeCycleIfDone(sequence.state, config);
-  return accept(closed.state, [...sequence.events, ...closed.events]);
+  return completeFriendActivation(finished.state as MissionState, config, finished.events);
 };
+
+/** Les commandes d'action d'une unité (déplacement, balayage, tir, réparation). */
+type ActionCommandType = 'MOVE_UNIT' | 'SWEEP' | 'FIRE' | 'REPAIR';
+
+/**
+ * Commande d'action du joueur. Si la progression des projectiles qui la suit détruit l'unité qui
+ * agit, son activation est achevée d'office, ses actions restantes sont perdues (G-06.2.7, AB-58) :
+ * la suite est celle d'un « Terminer l'activation » (réaction ennemie si la mission continue).
+ */
+function endsIfActorDestroyed<T extends ActionCommandType>(action: Handler<T>): Handler<T> {
+  return (mission, command, config) => {
+    const result = action(mission, command, config);
+    if (!result.ok) return result;
+    // Les commandes d'unité renvoient toujours une mission en cours.
+    const after = result.state as MissionState;
+    // Les quatre commandes d'action portent toutes l'identifiant de l'unité qui agit.
+    const { unitId } = command as CommandOf<ActionCommandType>;
+    const alive = after.units.some((unit) => unit.id === unitId);
+    return alive ? result : completeFriendActivation(after, config, result.events);
+  };
+}
 
 /*****************************
  *
@@ -77,20 +120,16 @@ const endActivation: Handler<'END_ACTIVATION'> = (mission, command, config) => {
 
 /**
  * Fin anticipée du cycle (SF-03.5, AB-31) : l'activation en cours, s'il y en a une, est d'abord
- * terminée comme par « Terminer l'activation », puis le cycle se clôt ; les unités non activées
- * perdent leur activation. Le joueur n'a donc plus à terminer l'activation avant le cycle.
+ * terminée comme par « Terminer l'activation » (sans progression : seules les actions en font),
+ * puis la fin de mission est contrôlée, puis le cycle se clôt ; les unités non activées perdent
+ * leur activation. Le joueur n'a donc plus à terminer l'activation avant le cycle.
  */
 const endCycleEarly: Handler<'END_CYCLE_EARLY'> = (mission, _command, config) => {
-  const hadActivation = hasActivationInProgress(mission.units);
   const settled = { ...mission, units: endActivationsInProgress(mission.units) };
-  // L'activation terminée d'office compte comme une séquence : les projectiles progressent, même
-  // sans réaction ennemie (AB-48). Sans activation en cours, rien ne progresse.
-  const sequence = hadActivation
-    ? resolveSequenceEnd(settled, config)
-    : { state: settled, events: [] };
-  if (sequence.state.outcome) return accept(sequence.state, sequence.events);
-  const closed = closeCycle(sequence.state, config);
-  return accept(closed.state, [...sequence.events, ...closed.events]);
+  const over = declareOutcomeIfOver(settled);
+  if (over.state.outcome) return accept(over.state, over.events);
+  const closed = closeCycle(over.state, config);
+  return accept(closed.state, closed.events);
 };
 
 /*****************************
@@ -172,11 +211,11 @@ const closeCycleWithoutOrder: Handler<'CLOSE_CYCLE'> = (mission, _command, confi
  *****************************/
 
 const handlers: { [T in MissionCommand['type']]: Handler<T> } = {
-  MOVE_UNIT: moveUnit,
+  MOVE_UNIT: endsIfActorDestroyed(moveUnit),
   END_ACTIVATION: endActivation,
-  SWEEP: sweep,
-  FIRE: fire,
-  REPAIR: repair,
+  SWEEP: endsIfActorDestroyed(sweep),
+  FIRE: endsIfActorDestroyed(fire),
+  REPAIR: endsIfActorDestroyed(repair),
   END_CYCLE_EARLY: endCycleEarly,
   ORDER_CARRIER: orderCarrier,
   CLOSE_CYCLE: closeCycleWithoutOrder,

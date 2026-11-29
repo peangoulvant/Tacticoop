@@ -375,6 +375,31 @@ describe('projectiles à la clôture du cycle (AB-57)', () => {
     expect(state.projectiles).toEqual([]);
   });
 
+  it('rend les événements des unités ennemies jouées à la clôture (leur progression est au journal)', () => {
+    const friend = {
+      ...makeUnit('friend-a', 'friend', 'fremm', { col: 4, row: 4 }),
+      activation: 'activated' as const,
+    };
+    const hostile = makeUnit('hostile-a', 'hostile', 'fremm', { col: 9, row: 4 });
+    const base = missionOf({ map: openSea(16, 9), units: [friend, hostile] });
+    const state: MissionState = {
+      ...base,
+      hostileContacts: [
+        {
+          kind: 'identified',
+          id: 'C-1',
+          cycle: 1,
+          targetType: 'frigate',
+          position: { col: 4, row: 4 },
+          source: 'friend-a',
+        },
+      ],
+      nextHostileContactNumber: 2,
+    };
+    const { events } = resolveCycleEnd(state, defaultConfig);
+    expect(events.map((e) => e.type)).toContain('PROJECTILE_DETECTED');
+  });
+
   it('résout l’impact de clôture avant le résultat : la dernière unité hostile détruite fait gagner', () => {
     const missile = aProjectile({ route: rowRoute(4, 0, 2), aimedHex: { col: 2, row: 4 } });
     const { state, events } = closeCycle(withProjectiles([missile]), sureHit(500));

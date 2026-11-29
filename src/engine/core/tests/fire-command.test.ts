@@ -6,6 +6,7 @@ import {
   missionOf,
   openSea,
   suspectZone,
+  rowRoute,
 } from '../../combat/tests/combat-fixture.model';
 import { defaultConfig } from '../../config/game.config';
 import type { Contact } from '../../detection/contact.types';
@@ -59,7 +60,7 @@ function unitOf(state: MissionState, id: string): Unit {
 }
 
 describe('tir accepté (AB-44, AB-45, AB-47)', () => {
-  it('crée un projectile à la position du tireur, avec le numéro de lancement suivant', () => {
+  it('crée un projectile qui part du tireur et avance aussitôt de 2 cases (AB-58), avec le numéro de lancement suivant', () => {
     const { state } = accepted(mission(), fireMissile);
     expect(state.projectiles).toHaveLength(1);
     expect(state.projectiles[0]).toMatchObject({
@@ -69,14 +70,15 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
       side: 'friend',
       launcherId: 'fremm',
       launchCycle: 1,
-      position: { col: 2, row: 4 },
+      // Lancé de (2, 4), il a déjà progressé de 2 cases ; la unité hostile à 2 cases l'identifie.
+      position: { col: 4, row: 4 },
       aimedHex: { col: 6, row: 4 },
       targetId: null,
       onSuspectZone: false,
       autonomyLeft: null,
-      detected: false,
+      detected: true,
     });
-    expect(state.projectiles[0]!.route).toHaveLength(4);
+    expect(state.projectiles[0]!.route).toHaveLength(2);
     expect(state.nextLaunchNumber).toBe(2);
   });
 
@@ -102,9 +104,10 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
     expect(result.state.projectiles[0]).toMatchObject({
       weapon: 'torpedo',
       targetId: 'hostile-1',
-      autonomyLeft: defaultConfig.combat.weapons.torpedo.autonomy,
+      // Lancée, elle a déjà progressé d'une case (AB-58) : une autonomie de moins, et un cap.
+      autonomyLeft: defaultConfig.combat.weapons.torpedo.autonomy! - 1,
       tracking: false,
-      heading: null,
+      heading: { q: 1, r: 0 },
     });
   });
 
@@ -149,7 +152,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
 
   it('numérote les lancements successifs sans réutiliser un numéro', () => {
     const state = mission({
-      projectiles: [aProjectile({ id: 'P-4', launchNumber: 4 })],
+      projectiles: [aProjectile({ id: 'P-4', launchNumber: 4, route: rowRoute(4, 0, 8) })],
       nextLaunchNumber: 5,
     });
     expect(accepted(state, fireMissile).state.projectiles.map((p) => p.id)).toEqual(['P-4', 'P-5']);
@@ -182,7 +185,9 @@ describe('créneaux de l’activation et délai de récupération (G-07.1, AB-44
     };
     const second = accepted(nextCycle, fireMissile).state;
     expect(unitOf(second, 'fremm').missiles).toBe(2);
-    expect(second.projectiles.map((p) => p.id)).toEqual(['P-1', 'P-2']);
+    // P-1, déjà arrivé à sa case visée par la progression du second tir, est résolu (AB-58).
+    expect(second.nextLaunchNumber).toBe(3);
+    expect(second.projectiles.map((p) => p.id)).toEqual(['P-2']);
   });
 });
 
@@ -264,7 +269,7 @@ describe('refus d’un tir : rien n’est consommé (AB-45)', () => {
   });
 });
 
-describe('tir de l’IA : mêmes règles, aucun événement visible (AB-35, AB-41, AB-50)', () => {
+describe('tir de l’IA : mêmes règles, aucun événement de tir visible (AB-35, AB-41, AB-50)', () => {
   function hostileMission(): MissionState {
     const base = mission(
       {},
@@ -277,7 +282,7 @@ describe('tir de l’IA : mêmes règles, aucun événement visible (AB-35, AB-4
     return { ...base, hostileContacts: [identified('C-1', { col: 6, row: 4 }, 'fremm')] };
   }
 
-  it('lit ses propres contacts, consomme son stock et ne produit aucun événement', () => {
+  it('lit ses propres contacts, consomme son stock et ne produit aucun événement de tir', () => {
     const result = fire(
       hostileMission(),
       { unitId: 'hostile-1', weapon: 'missile', target: { contactId: 'C-1' } },
@@ -285,7 +290,9 @@ describe('tir de l’IA : mêmes règles, aucun événement visible (AB-35, AB-4
       'hostile',
     );
     if (!result.ok || result.state.status !== 'in_progress') throw new Error('refusé');
-    expect(result.events).toEqual([]);
+    // Le tir de l'IA est silencieux ; seule la progression qui le suit peut dire ce que le joueur
+    // sait : le missile hostile, identifié près de son unité, jamais le tireur ni la cible désignée.
+    expect(result.events.map((e) => e.type)).toEqual(['PROJECTILE_DETECTED']);
     expect(result.state.projectiles[0]).toMatchObject({ side: 'hostile', targetId: null });
     expect(unitOf(result.state, 'hostile-1').missiles).toBe(5);
   });

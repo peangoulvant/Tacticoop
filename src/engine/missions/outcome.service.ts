@@ -3,9 +3,9 @@ import { hasCarrierArrived } from '../units/carrier-movement.service';
 import type { MissionOutcome } from '../units/carrier-orders.service';
 
 /*
- * Conditions de victoire et de défaite (G-02, G-13.1, AB-01, AB-03, AB-48). Elles sont vérifiées
- * après chaque séquence complète (activation, réaction, progression des projectiles), puis à la
- * clôture du cycle ; la défaite prévaut toujours sur la victoire (G-13.1 Q3).
+ * Conditions de victoire et de défaite (G-02, G-13.1, AB-01, AB-03, AB-48, AB-58). Elles sont
+ * vérifiées à la fin de chaque activation, alliée puis ennemie (les projectiles progressent après
+ * chaque action, pas à cet instant), puis à la clôture du cycle ; la défaite prévaut toujours sur la victoire (G-13.1 Q3).
  */
 
 /** Cause principale d'une victoire, affichée avec le résultat (G-13.2 Q2). */

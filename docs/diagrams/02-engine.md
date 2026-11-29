@@ -25,8 +25,8 @@ flowchart TB
     api(["consommateur"]) --> core
     core --> missions
     core -- déplacer, agir --> units
-    core -- tirer --> combat
-    missions -- après chaque séquence --> combat
+    core -- tirer, et après chaque action --> combat
+    missions -- à la clôture du cycle --> combat
     missions -- fin de mission --> units
     core -- après chaque activation alliée --> ai
     missions -- après clôture du cycle --> ai
