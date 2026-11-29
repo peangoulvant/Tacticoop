@@ -412,10 +412,10 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
 
 /** Nom des quatre composants d'un navire (G-09 §3.1), pour la fiche d'unité et le journal. */
 export const componentLabel: Record<engine.ComponentKind, string> = {
-  propulsion: 'Propulsion',
-  sensors: 'Capteurs',
-  armament: 'Armement',
-  hull: 'Coque',
+  'propeller-shaft': 'Arbre de transmission',
+  sensors: 'Capteurs de détections',
+  'weapon-system': 'Système d’armements',
+  hull: 'Structure du navire',
 };
 
 /** Arme tirée, au masculin ou au féminin selon l'usage du journal. */

@@ -188,9 +188,11 @@ describe('texte du journal de chaque événement (D-11)', () => {
         weapon: 'torpedo',
         result: 'hit',
         victim: friend,
-        componentDisabled: 'propulsion',
+        componentDisabled: 'propeller-shaft',
       }),
-    ).toBe('Une torpille a touché la cible FREMM multimission : propulsion hors service');
+    ).toBe(
+      'Une torpille a touché la cible FREMM multimission : arbre de transmission hors service',
+    );
   });
 
   it('annonce la fin de mission avec sa cause', () => {

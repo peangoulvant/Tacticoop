@@ -113,7 +113,7 @@ export function createUnit(
   };
 }
 
-/** Le composant de l'unité est hors service. Exemple : après une panne de propulsion, `true`. */
+/** Le composant de l'unité est hors service. Exemple : après une panne de l'arbre de transmission, `true`. */
 export function isDisabled(unit: Unit, component: ComponentKind): boolean {
   return unit.disabledComponents.includes(component);
 }

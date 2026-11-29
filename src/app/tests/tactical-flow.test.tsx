@@ -120,11 +120,11 @@ describe('état des composants (SF-03.6, AB-54)', () => {
     await startAndSelectFrigate(damaged);
     // La fiche d'unité et la carte de la frégate affichent chacune l'état ; le sous-marin intact
     // (carte seule) ajoute un composant en service.
-    expect(screen.getAllByLabelText('Capteurs hors service')).toHaveLength(2);
-    expect(screen.getAllByLabelText('Coque hors service')).toHaveLength(2);
-    expect(screen.getAllByLabelText('Propulsion en service')).toHaveLength(3);
-    expect(screen.getAllByLabelText('Armement en service')).toHaveLength(3);
-    expect(screen.queryByLabelText('Armement hors service')).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText('Capteurs de détections hors service')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Structure du navire hors service')).toHaveLength(2);
+    expect(screen.getAllByLabelText('Arbre de transmission en service')).toHaveLength(3);
+    expect(screen.getAllByLabelText('Système d’armements en service')).toHaveLength(3);
+    expect(screen.queryByLabelText('Système d’armements hors service')).not.toBeInTheDocument();
   });
 });
 

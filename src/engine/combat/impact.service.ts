@@ -1,4 +1,5 @@
 import type { ComponentKind, GameConfig, WeaponKind } from '../config/game.config';
+import type { GameEvent, MissionState } from '../core/game.types';
 import type { Rng } from '../core/rng.service';
 import { randomInt } from '../core/rng.service';
 import { COMPONENT_KINDS } from '../config/game.config';
@@ -8,7 +9,7 @@ import type { Projectile } from './projectile.types';
 /*
  * Impact d'un projectile sur une unité (G-09 §3.2, AB-46, AB-47) : compatibilité, tirage de
  * l'impact, tirage des dégâts dans la plage de l'arme, destruction à zéro PV ou, sinon, tirage d'une
- * panne de composant (lot 2, AB-54).
+ * panne de composant (lot 2, AB-54), puis l'événement du journal qui en résulte.
  */
 
 /** Résultat d'une tentative d'impact. */
@@ -38,7 +39,7 @@ function drawDamage(weapon: WeaponKind, config: GameConfig, rng: Rng): number {
  * Panne éventuelle après un impact réussi qui laisse l'unité en vie (G-09 §3.2) : un tirage à la
  * probabilité de l'arme, toujours effectué ; s'il réussit, le composant est choisi au hasard parmi
  * ceux encore fonctionnels. Au plus un composant tombe en panne ; si tous le sont déjà, rien ne se
- * passe. Exemple : propulsion déjà hors service, il reste capteurs, armement et coque.
+ * passe. Exemple : arbre de transmission déjà hors service, il reste capteurs, système d'armements et structure.
  */
 function drawComponentFailure(
   weapon: WeaponKind,
@@ -75,4 +76,33 @@ export function attemptImpact(
     ? [...unit.disabledComponents, disabled]
     : unit.disabledComponents;
   return { result: 'hit', unit: { ...unit, hp, disabledComponents }, disabled };
+}
+
+/**
+ * Événement du journal du joueur pour un impact, ou aucun (AB-49) : toute tentative sur une unité
+ * alliée, avec le composant mis hors service s'il y en a un ; seulement un impact réussi ou une
+ * destruction sur un navire hostile, annoncé sans type ni classe ni composant (SF-05 §5) ; jamais
+ * ce que fait l'IA à ses propres navires.
+ */
+export function impactEvents(
+  state: MissionState,
+  projectile: Projectile,
+  unit: Unit,
+  result: ImpactResult,
+  disabled: ComponentKind | null,
+): GameEvent[] {
+  const base = {
+    type: 'PROJECTILE_IMPACT' as const,
+    cycle: state.cycle,
+    projectileId: projectile.id,
+    weapon: projectile.weapon,
+    result,
+  };
+  if (unit.side === 'friend') {
+    const victim = { side: 'friend' as const, unitId: unit.id, shipClass: unit.shipClass };
+    return [{ ...base, victim, ...(disabled && { componentDisabled: disabled }) }];
+  }
+  return projectile.side === 'friend' && result !== 'missed'
+    ? [{ ...base, victim: { side: 'hostile' } }]
+    : [];
 }

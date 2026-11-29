@@ -264,10 +264,10 @@ describe("refus d'un état incohérent", () => {
 
   it('fait l’aller-retour des composants hors service d’une unité', () => {
     const result = parseTampered('escort', (s) => {
-      s.state.units[1].disabledComponents = ['propulsion', 'hull'];
+      s.state.units[1].disabledComponents = ['propeller-shaft', 'hull'];
     });
     expect(result.ok && result.save.state.units[1]?.disabledComponents).toEqual([
-      'propulsion',
+      'propeller-shaft',
       'hull',
     ]);
   });

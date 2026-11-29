@@ -99,8 +99,8 @@ describe('panne de composant à l’impact (G-09 §3.2, AB-54)', () => {
 
   it('met hors service un composant quand le tirage passe sous la probabilité', () => {
     const result = attemptImpact(aProjectile(), frigate, failing(0.5), sequence(0, 0, 0.49, 0));
-    expect(result.disabled).toBe('propulsion');
-    expect(result.unit?.disabledComponents).toEqual(['propulsion']);
+    expect(result.disabled).toBe('propeller-shaft');
+    expect(result.unit?.disabledComponents).toEqual(['propeller-shaft']);
   });
 
   it('ne met rien hors service quand le tirage atteint la probabilité', () => {
@@ -117,12 +117,15 @@ describe('panne de composant à l’impact (G-09 §3.2, AB-54)', () => {
   });
 
   it('exclut les composants déjà hors service de la sélection', () => {
-    const damaged = { ...frigate, disabledComponents: ['propulsion' as const, 'hull' as const] };
+    const damaged = {
+      ...frigate,
+      disabledComponents: ['propeller-shaft' as const, 'hull' as const],
+    };
     const first = attemptImpact(aProjectile(), damaged, failing(1), sequence(0, 0, 0, 0));
     const last = attemptImpact(aProjectile(), damaged, failing(1), sequence(0, 0, 0, 0.99));
     expect(first.disabled).toBe('sensors');
-    expect(last.disabled).toBe('armament');
-    expect(last.unit?.disabledComponents).toEqual(['propulsion', 'hull', 'armament']);
+    expect(last.disabled).toBe('weapon-system');
+    expect(last.unit?.disabledComponents).toEqual(['propeller-shaft', 'hull', 'weapon-system']);
   });
 
   it('ne change que les PV quand tous les composants sont déjà hors service', () => {

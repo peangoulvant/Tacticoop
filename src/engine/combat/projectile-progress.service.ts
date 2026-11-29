@@ -1,10 +1,10 @@
-import type { ComponentKind, GameConfig } from '../config/game.config';
+import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
 import { restoreRng, type Rng } from '../core/rng.service';
 import { removeIdentifiedContactsOf } from '../detection/side-contacts.service';
 import { hexDistance, type Hex } from '../map/hex.service';
 import { unitAt, type Unit } from '../units/unit.model';
-import { attemptImpact, isCompatible, type ImpactResult } from './impact.service';
+import { attemptImpact, impactEvents, isCompatible } from './impact.service';
 import type { Projectile } from './projectile.types';
 import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajectory.service';
 
@@ -161,35 +161,6 @@ function detectedEvent(state: MissionState, projectile: Projectile): GameEvent {
  * PARTIE IMPACT ET DESTRUCTION
  *
  *****************************/
-
-/**
- * Événement du journal du joueur pour un impact, ou aucun (AB-49) : toute tentative sur une unité
- * alliée, avec le composant mis hors service s'il y en a un ; seulement un impact réussi ou une
- * destruction sur un navire hostile, annoncé sans type ni classe ni composant (SF-05 §5) ; jamais
- * ce que fait l'IA à ses propres navires.
- */
-function impactEvents(
-  state: MissionState,
-  projectile: Projectile,
-  unit: Unit,
-  result: ImpactResult,
-  disabled: ComponentKind | null,
-): GameEvent[] {
-  const base = {
-    type: 'PROJECTILE_IMPACT' as const,
-    cycle: state.cycle,
-    projectileId: projectile.id,
-    weapon: projectile.weapon,
-    result,
-  };
-  if (unit.side === 'friend') {
-    const victim = { side: 'friend' as const, unitId: unit.id, shipClass: unit.shipClass };
-    return [{ ...base, victim, ...(disabled && { componentDisabled: disabled }) }];
-  }
-  return projectile.side === 'friend' && result !== 'missed'
-    ? [{ ...base, victim: { side: 'hostile' } }]
-    : [];
-}
 
 /** Retire une unité détruite, la consigne dans les pertes et efface les contacts du tireur sur elle (AB-49). */
 function destroyUnit(state: MissionState, unit: Unit, shooter: Unit['side']): MissionState {

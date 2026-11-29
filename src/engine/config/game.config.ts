@@ -55,10 +55,11 @@ export interface SpecialActionSpec {
 }
 
 /**
- * Composants suivis de chaque navire (G-09 §3.1, SF-05 §5) : propulsion, capteurs, armement et
+ * Composants suivis de chaque navire (G-09 §3.1, SF-05 §5) : propulsion (arbre de transmission),
+ * capteurs, armement (système d'armements) et
  * coque. L'état d'un composant est binaire : fonctionnel ou hors service.
  */
-export const COMPONENT_KINDS = ['propulsion', 'sensors', 'armament', 'hull'] as const;
+export const COMPONENT_KINDS = ['propeller-shaft', 'sensors', 'weapon-system', 'hull'] as const;
 export type ComponentKind = (typeof COMPONENT_KINDS)[number];
 
 /** Classes de frégate que l'ennemi peut aligner (AB-11). */
