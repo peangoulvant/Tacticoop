@@ -104,6 +104,8 @@ export function TacticalMap({
           cursor: 'grab',
           '&:active': { cursor: 'grabbing' },
           touchAction: 'none',
+          // Glisser la carte ne sélectionne pas le texte des cases (noms des contacts, légendes).
+          userSelect: 'none',
         }}
       >
         <svg
