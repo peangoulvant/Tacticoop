@@ -41,78 +41,159 @@ const hostileMissile = aProjectile({
   aimedHex: { col: 2, row: 4 },
 });
 
-describe('séquence : activation, réaction, progression des projectiles (G-06.6)', () => {
-  it('fait progresser un projectile lancé pendant l’activation dans la même séquence (AB-48)', () => {
-    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
-    // Une seconde unité reste à activer : le cycle ne se clôt pas, seule la séquence fait progresser.
+const sweepCommand: GameCommand = { type: 'SWEEP', unitId: 'fremm' };
+
+describe('progression après chaque action exécutée (G-06.6, AB-58)', () => {
+  /** Une FREMM alliée dont c'est l'activation, une seconde à activer (le cycle ne se clôt pas), un ennemi inactif. */
+  function start(patch: Partial<MissionState> = {}, fremm?: Unit): MissionState {
+    const mine = fremm ?? makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
     const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
+    const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 }));
+    return mission([mine, other, h], patch);
+  }
+  const inFlight = (): Partial<MissionState> => ({
+    projectiles: [aProjectile({ route: rowRoute(4, 0, 8) })],
+  });
+
+  it('un projectile lancé avance dès la progression de l’action de tir (AB-58)', () => {
     const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 9, row: 4 }));
-    const start = mission([fremm, other, h], {
+    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
+    const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
+    const base = mission([fremm, other, h], {
       friendContacts: [identified('C-1', { col: 9, row: 4 }, 'h')],
     });
     const fired = accepted(
-      run(start, {
-        type: 'FIRE',
-        unitId: 'fremm',
-        weapon: 'missile',
-        target: { contactId: 'C-1' },
-      }),
+      run(base, { type: 'FIRE', unitId: 'fremm', weapon: 'missile', target: { contactId: 'C-1' } }),
     );
-    expect(fired.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
+    expect(fired.state.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
+    // La fin de l'activation ne le fait pas avancer de nouveau (AB-58).
     const done = accepted(run(fired.state, endActivation));
     expect(done.state.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
   });
 
-  it('ne fait progresser les projectiles que sur une activation achevée, pas à un déplacement', () => {
-    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
-    const start = mission([fremm], { projectiles: [aProjectile({ route: rowRoute(4, 0, 8) })] });
-    const moved = accepted(
-      run(start, { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 6 } }),
-    );
-    expect(moved.state.projectiles[0]!.position).toEqual({ col: 0, row: 4 });
-  });
-
-  it('une fin d’activation sans réaction (aucun ennemi disponible) fait quand même progresser', () => {
-    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 12 % 9 });
-    const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 9, row: 8 }));
-    const start = mission([fremm, h, makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 })], {
-      projectiles: [aProjectile({ route: rowRoute(4, 0, 8) })],
-    });
-    const done = accepted(run(start, endActivation));
+  it.each([
+    ['un déplacement', { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 6 } }],
+    ['un balayage', sweepCommand],
+  ] as [string, GameCommand][])('%s fait progresser les projectiles en vol', (_name, command) => {
+    const done = accepted(run(start(inFlight()), command));
     expect(done.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
   });
 
-  it('la fin anticipée avec une activation en cours fait progresser à la séquence, puis à la clôture (AB-48, AB-57)', () => {
+  it('une réparation fait progresser les projectiles en vol', () => {
+    const damaged = {
+      ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }),
+      disabledComponents: ['hull' as const],
+    };
+    const done = accepted(
+      run(start(inFlight(), damaged), { type: 'REPAIR', unitId: 'fremm', component: 'hull' }),
+    );
+    expect(done.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
+  });
+
+  it('une action refusée est sans effet : elle ne rend aucun état, donc rien ne progresse', () => {
+    const refused = run(start(inFlight()), {
+      type: 'FIRE',
+      unitId: 'fremm',
+      weapon: 'missile',
+      target: { contactId: 'C-9' },
+    });
+    expect(refused).toMatchObject({ ok: false, error: { code: 'FIRE_REFUSED' } });
+  });
+
+  it('plusieurs actions d’une activation font progresser plusieurs fois', () => {
+    const swept = accepted(run(start(inFlight()), sweepCommand)).state;
+    const moved = accepted(
+      run(swept, { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 6 } }),
+    ).state;
+    expect(moved.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
+  });
+
+  it('la fin d’une activation ne fait pas progresser, même sans réaction ennemie', () => {
+    const done = accepted(run(start(inFlight()), endActivation));
+    expect(done.state.projectiles[0]!.position).toEqual({ col: 0, row: 4 });
+  });
+
+  it('la fin anticipée avec une activation en cours ne progresse qu’à la clôture (AB-57, AB-58)', () => {
     const fremm = {
       ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 }),
       activation: 'in_progress' as const,
       hasMoved: true,
     };
-    const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
-    const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 }));
-    const start = mission([fremm, other, h], {
-      projectiles: [aProjectile({ route: rowRoute(4, 0, 8), position: { col: 0, row: 4 } })],
-    });
-    const closed = accepted(run(start, { type: 'END_CYCLE_EARLY' }));
-    // Une progression de séquence (2 hexagones), une de clôture (2 de plus), puis le cycle suivant.
+    const closed = accepted(run(start(inFlight(), fremm), { type: 'END_CYCLE_EARLY' }));
+    // Une seule progression, celle de la clôture : pas de progression de fin d'activation.
     expect(closed.state.cycle).toBe(2);
-    expect(closed.state.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
+    expect(closed.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
   });
 
   it('la fin anticipée sans activation en cours fait quand même progresser à la clôture (AB-57)', () => {
-    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 });
-    const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 }));
-    const start = mission([fremm, h], {
-      projectiles: [aProjectile({ route: rowRoute(4, 0, 8) })],
-    });
-    const closed = accepted(run(start, { type: 'END_CYCLE_EARLY' }));
-    // Aucune séquence, mais la clôture fait progresser une fois : le projectile ne reste plus figé.
+    const closed = accepted(run(start(inFlight()), { type: 'END_CYCLE_EARLY' }));
     expect(closed.state.projectiles[0]!.position).toEqual({ col: 2, row: 4 });
+  });
+
+  it('les actions de la réaction ennemie font aussi progresser (mêmes règles pour les deux camps)', () => {
+    const h = makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 });
+    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 });
+    const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
+    const base = mission([fremm, other, h], inFlight());
+    const done = accepted(run(base, endActivation));
+    // L'ennemi balaie, puis se déplace : deux actions, deux progressions de 2 cases.
+    expect(done.state.projectiles[0]!.position.col).toBeGreaterThan(2);
   });
 });
 
-describe('fin de mission après une séquence (G-13.1, AB-48)', () => {
-  it('lutte navale : la destruction du dernier ennemi déclare la victoire, sans ouvrir de cycle', () => {
+describe('unité détruite en cours d’activation (G-06.2.7, AB-58)', () => {
+  /** Missile hostile à 2 cases de la FREMM : la progression qui suit son action le fait arriver. */
+  const incoming = (): Partial<MissionState> => ({ projectiles: [hostileMissile] });
+
+  it('son activation est achevée d’office : la réaction ennemie a lieu, la mission continue', () => {
+    const fremm = { ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }), hp: 10 };
+    const other = makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 });
+    const h = makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 });
+    const { state, events } = accepted(
+      run(mission([fremm, other, h], incoming()), sweepCommand, sureHit(40)),
+    );
+    expect(state.units.some((u) => u.id === 'fremm')).toBe(false);
+    expect(events.map((e) => e.type)).toContain('PROJECTILE_IMPACT');
+    // L'ennemi disponible a réagi, sans qu'il y ait eu de « Terminer l'activation ».
+    expect(state.units.find((u) => u.id === 'h')!.activation).toBe('activated');
+    expect(state.outcome).toBeNull();
+    expect(state.cycle).toBe(1);
+  });
+
+  it('sans autre unité à activer, le cycle se clôt', () => {
+    const fremm = { ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }), hp: 10 };
+    const other = {
+      ...makeUnit('b', 'friend', 'fremm', { col: 1, row: 8 }),
+      activation: 'activated' as const,
+    };
+    const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 }));
+    const { state } = accepted(
+      run(mission([fremm, other, h], incoming()), sweepCommand, sureHit(40)),
+    );
+    expect(state.cycle).toBe(2);
+  });
+
+  it('la dernière unité alliée détruite : défaite, sans réaction ennemie', () => {
+    const fremm = { ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }), hp: 10 };
+    const h = makeUnit('h', 'hostile', 'frigate_da', { col: 14, row: 0 });
+    const { state, events } = accepted(
+      run(mission([fremm, h], incoming()), sweepCommand, sureHit(40)),
+    );
+    expect(state.outcome).toBe('defeat');
+    expect(state.units.find((u) => u.id === 'h')!.activation).toBe('available');
+    expect(events.at(-1)).toEqual({ type: 'MISSION_LOST', cycle: 1, cause: 'all_units_destroyed' });
+  });
+});
+
+describe('fin de mission : contrôle à la fin de l’activation (G-13.1, AB-58)', () => {
+  /** Une action (balayage), dont la progression règle le sort du projectile, puis la fin d'activation. */
+  function actThenEnd(start: MissionState, config = sureHit(40)) {
+    const acted = accepted(run(start, sweepCommand, config));
+    const ended = accepted(run(acted.state, endActivation, config));
+    return { acted, ended };
+  }
+
+  it('lutte navale : la destruction du dernier ennemi n’interrompt pas l’activation, elle est déclarée à sa fin', () => {
     const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 });
     const last = {
       ...inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 3, row: 4 })),
@@ -127,15 +208,42 @@ describe('fin de mission après une séquence (G-13.1, AB-48)', () => {
         }),
       ],
     });
-    const { state, events } = accepted(run(start, endActivation, sureHit(40)));
-    expect(state.outcome).toBe('victory');
-    expect(state.outcomeCause).toBe('hostile_fleet_destroyed');
-    expect(state.cycle).toBe(1);
-    expect(events.map((e) => e.type)).toEqual(['PROJECTILE_IMPACT', 'MISSION_WON']);
-    expect(events.at(-1)).toMatchObject({ cause: 'hostile_fleet_destroyed' });
+    const { acted, ended } = actThenEnd(start);
+    expect(acted.state.outcome).toBeNull();
+    expect(acted.events.map((e) => e.type)).toContain('PROJECTILE_IMPACT');
+    expect(ended.state.outcome).toBe('victory');
+    expect(ended.state.outcomeCause).toBe('hostile_fleet_destroyed');
+    expect(ended.state.cycle).toBe(1);
+    expect(ended.events.map((e) => e.type)).toEqual(['MISSION_WON']);
   });
 
-  it('les commandes sont refusées après la fin, et les projectiles en vol restent gelés (AB-02)', () => {
+  it('l’unité peut encore agir après la destruction du dernier ennemi, avant la déclaration', () => {
+    const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 });
+    const last = {
+      ...inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 3, row: 4 })),
+      hp: 10,
+    };
+    const base = mission([fremm, last], {
+      projectiles: [
+        aProjectile({
+          position: { col: 1, row: 4 },
+          aimedHex: { col: 3, row: 4 },
+          route: rowRoute(4, 1, 3),
+        }),
+      ],
+    });
+    const moved = accepted(
+      run(
+        base,
+        { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 5 } },
+        sureHit(40),
+      ),
+    );
+    expect(moved.state.outcome).toBeNull();
+    expect(run(moved.state, sweepCommand, sureHit(40)).ok).toBe(true);
+  });
+
+  it('les commandes sont refusées après la déclaration, et les projectiles en vol restent gelés (AB-02)', () => {
     const fremm = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 7 });
     const last = {
       ...inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 3, row: 4 })),
@@ -158,41 +266,41 @@ describe('fin de mission après une séquence (G-13.1, AB-48)', () => {
         other,
       ],
     });
-    const { state } = accepted(run(start, endActivation, sureHit(40)));
-    expect(state.outcome).toBe('victory');
-    expect(state.projectiles.map((p) => p.id)).toEqual(['P-2']);
-    // Le second projectile a progressé avec la séquence qui a décidé de la fin, jamais après.
-    const frozen = state.projectiles[0]!.position;
-    const refused = run(state, { type: 'END_CYCLE_EARLY' });
+    const { ended } = actThenEnd(start);
+    expect(ended.state.outcome).toBe('victory');
+    expect(ended.state.projectiles.map((p) => p.id)).toEqual(['P-2']);
+    const frozen = ended.state.projectiles[0]!.position;
+    const refused = run(ended.state, { type: 'END_CYCLE_EARLY' });
     expect(refused).toMatchObject({ ok: false, error: { code: 'MISSION_ENDED' } });
-    expect(state.projectiles[0]!.position).toEqual(frozen);
+    expect(ended.state.projectiles[0]!.position).toEqual(frozen);
   });
 
   it('lutte navale : la destruction de la dernière unité alliée déclare la défaite', () => {
     const fremm = { ...makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }), hp: 10 };
     const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 12, row: 4 }));
-    const start = mission([fremm, h], { projectiles: [hostileMissile] });
-    const { state, events } = accepted(run(start, endActivation, sureHit(40)));
+    const { state, events } = accepted(
+      run(mission([fremm, h], { projectiles: [hostileMissile] }), sweepCommand, sureHit(40)),
+    );
     expect(state.outcome).toBe('defeat');
     expect(state.outcomeCause).toBe('all_units_destroyed');
     expect(state.units.map((u) => u.id)).toEqual(['h']);
     expect(events.at(-1)).toEqual({ type: 'MISSION_LOST', cycle: 1, cause: 'all_units_destroyed' });
   });
 
-  it('escorte : la destruction du porte-avions déclare la défaite', () => {
+  it('escorte : la destruction du porte-avions déclare la défaite à la fin de l’activation', () => {
     const carrier = { ...makeUnit('carrier', 'friend', 'carrier', { col: 2, row: 4 }), hp: 10 };
     const escortShip = makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 8 });
     const h = inactive(makeUnit('h', 'hostile', 'frigate_da', { col: 12, row: 0 }));
     const base = mission([carrier, escortShip, h], { projectiles: [hostileMissile] });
-    const start: MissionState = {
+    const escort: MissionState = {
       ...base,
       setup: { ...base.setup, mission: 'escort' },
       goal: { col: 15, row: 4 },
       carrierNavigation: { mode: 'continue', waypoint: null, orderUsed: false },
     };
-    const { state } = accepted(run(start, endActivation, sureHit(40)));
-    expect(state.outcome).toBe('defeat');
-    expect(state.outcomeCause).toBe('carrier_destroyed');
+    const { ended } = actThenEnd(escort);
+    expect(ended.state.outcome).toBe('defeat');
+    expect(ended.state.outcomeCause).toBe('carrier_destroyed');
   });
 
   it('une mission qui continue n’est pas déclarée terminée', () => {

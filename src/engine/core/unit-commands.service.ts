@@ -5,11 +5,14 @@
  * qu'à son camp (une commande du joueur sur une unité hostile répond « introuvable », sans
  * confirmer qu'elle existe), et le trajet se calcule sur ce que ce camp connaît (SF-02 §7).
  *
- * Ces fonctions ne clôturent jamais le cycle et ne déclenchent aucune réaction ennemie : c'est le
- * rôle de `mission-commands.service.ts`. Elles restent donc utilisables par `engine/ai/` sans
+ * Chaque action acceptée fait progresser tous les projectiles en vol, celui qu'elle vient de
+ * lancer compris (`acceptWithProgression`, AB-58) ; un refus ne fait rien progresser. Ces fonctions
+ * ne clôturent jamais le cycle et ne déclenchent aucune réaction ennemie : c'est le rôle de
+ * `mission-commands.service.ts`. Elles restent donc utilisables par `engine/ai/` sans
  * dépendance circulaire.
  */
 import * as labelEngine from '../../shared/engine.label';
+import { progressProjectiles } from '../combat/projectile-progress.service';
 import { planShot } from '../combat/shot-plan.service';
 import type { Projectile, ShotTarget } from '../combat/projectile.types';
 import {
@@ -104,6 +107,21 @@ function updateUnitInMission(
   };
 }
 
+/**
+ * Accepte une action exécutée : tous les missiles et torpilles en vol progressent aussitôt (AB-58),
+ * y compris celui que l'action vient de lancer. Les événements de l'action précèdent ceux de la
+ * progression (ordre chronologique, G-09.10.4). Le hasard est repris et rendu à la mission par
+ * `progressProjectiles` ; sans projectile en vol, la mission est rendue telle quelle.
+ */
+function acceptWithProgression(
+  mission: MissionState,
+  events: GameEvent[],
+  config: GameConfig,
+): CommandResult {
+  const progressed = progressProjectiles(mission, config);
+  return accept(progressed.state, [...events, ...progressed.events]);
+}
+
 /** Un déplacement par activation, exécuté après validation ; l'activation reste engagée (SF-03.3). */
 export function moveUnit(
   mission: MissionState,
@@ -145,7 +163,7 @@ export function moveUnit(
           },
         ]
       : [];
-  return accept(moved, events);
+  return acceptWithProgression(moved, events, config);
 }
 
 /**
@@ -170,7 +188,7 @@ export function sweep(
     ...recordSpecialAction(unit, 'sweep', mission.cycle),
     activation: 'in_progress',
   });
-  return accept(engaged, swept.events);
+  return acceptWithProgression(engaged, swept.events, config);
 }
 
 /**
@@ -261,9 +279,10 @@ export function fire(
     projectiles: [...engaged.projectiles, projectile],
     nextLaunchNumber: mission.nextLaunchNumber + 1,
   };
-  return accept(
+  return acceptWithProgression(
     launched,
     actor === 'friend' ? [shotFiredEvent(mission, unit, weapon, target)] : [],
+    config,
   );
 }
 
@@ -304,7 +323,7 @@ export function repair(
     shipClass: unit.shipClass,
     component,
   };
-  return accept(repaired, actor === 'friend' ? [event] : []);
+  return acceptWithProgression(repaired, actor === 'friend' ? [event] : [], config);
 }
 
 /**

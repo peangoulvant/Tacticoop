@@ -1,7 +1,7 @@
 # 4. Le déroulement d'un cycle
 
 L'enchaînement d'un cycle de jeu, avec la place de l'IA ennemie.  
-Code : `missions/cycle.service.ts`, `missions/outcome.service.ts`, `core/mission-commands.service.ts`.  
+Code : `missions/cycle.service.ts`, `missions/outcome.service.ts`, `core/mission-commands.service.ts`, `core/unit-commands.service.ts` (progression après chaque action).  
 
 ```mermaid
 ---
@@ -20,11 +20,13 @@ flowchart LR
         c3c["`**Les projectiles en vol progressent**<br>*impacts, destructions, des deux camps*`"]
         c4{"`**Résultat ?**<br>*la défaite prévaut*`"}
   end
-    debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*déplacement, balayage ou tir*`"]
-    act --> fin["`**Fin de son activation**`"]
-    fin --> reac["`**Une unité ennemie réagit**<br>*IA*`"]
-    reac --> proj["`**Les projectiles progressent**<br>*impacts, destructions*`"]
-    proj --> fini{"`**Mission terminée ?**<br>*défaite ou victoire*`"}
+    debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*jusqu'à trois actions : déplacement, balayage, tir ou réparation*`"]
+    act --> proj["`**Chaque action exécutée fait progresser les projectiles**<br>*impacts, destructions*`"]
+    proj --> fin["`**Fin de son activation**<br>*ou achevée d'office si l'unité est détruite*`"]
+    fin --> avant{"`**Mission terminée ?**<br>*contrôle avant la réaction*`"}
+    avant -- oui --> victoire
+    avant -- non --> reac["`**Une unité ennemie réagit**<br>*IA : chacune de ses actions fait aussi progresser*`"]
+    reac --> fini{"`**Mission terminée ?**<br>*défaite ou victoire*`"}
     fini -- oui --> victoire
     fini -- non --> reste{"`**Il reste des unités alliées à activer ?**`"}
     reste -- oui --> act
