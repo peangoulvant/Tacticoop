@@ -113,15 +113,22 @@ describe('choix du tir de l’IA (AB-50)', () => {
     expect(shotOf(m)).toBeNull();
   });
 
-  it('ne tire pas une seconde fois quand son action spéciale est consommée', () => {
+  it('tire encore après un balayage de la même activation : créneaux distincts (AB-58)', () => {
     const m = mission([identified('C-1', { col: 5, row: 4 }, 'f')]);
     const swept = sweep(m, { unitId: 'h' }, defaultConfig, 'hostile');
-    expect(swept.ok && shotOf(swept.state as MissionState)).toBeFalsy();
+    expect(swept.ok && shotOf(swept.state as MissionState)).toBeTruthy();
+  });
+
+  it('ne tire pas une seconde fois : le créneau tactique est consommé', () => {
+    const m = mission([identified('C-1', { col: 5, row: 4 }, 'f')]);
+    const shot = shotOf(m)!;
+    const fired = fire(m, { unitId: 'h', ...shot }, defaultConfig, 'hostile');
+    expect(fired.ok && shotOf(fired.state as MissionState)).toBeFalsy();
   });
 });
 
 describe('mêmes règles pour le joueur et l’IA', () => {
-  it('une action spéciale par activation : après un balayage, le tir est refusé aux deux camps', () => {
+  it('un créneau par catégorie : après un balayage le tir reste permis, après un tir un second est refusé, aux deux camps', () => {
     const base = mission([identified('C-1', { col: 5, row: 4 }, 'f')]);
     const m: MissionState = {
       ...base,
@@ -134,13 +141,21 @@ describe('mêmes règles pour le joueur et l’IA', () => {
     ] as const) {
       const swept = sweep(m, { unitId }, defaultConfig, actor);
       expect(swept.ok).toBe(true);
+      const command = { unitId, weapon: 'missile' as const, target: { contactId: 'C-1' } };
       const shot = fire(
         swept.ok ? (swept.state as MissionState) : m,
-        { unitId, weapon: 'missile', target: { contactId: 'C-1' } },
+        command,
         defaultConfig,
         actor,
       );
-      expect(shot).toMatchObject({ ok: false, error: { code: 'SPECIAL_ACTION_USED' } });
+      expect(shot.ok).toBe(true);
+      const second = fire(
+        shot.ok ? (shot.state as MissionState) : m,
+        command,
+        defaultConfig,
+        actor,
+      );
+      expect(second).toMatchObject({ ok: false, error: { code: 'SPECIAL_ACTION_USED' } });
     }
   });
 });
@@ -215,7 +230,9 @@ describe('tir pendant la réaction ennemie', () => {
     expect(after.projectiles).toHaveLength(1);
     expect(after.projectiles[0]).toMatchObject({ side: 'hostile', weapon: 'missile' });
     expect(after.units.find((u) => u.id === 'h')!.missiles).toBe(3);
-    expect(after.units.find((u) => u.id === 'h')!.specialActionUsed).toBe(true);
+    expect(after.units.find((u) => u.id === 'h')!.lastSpecialActionCycle).toEqual({
+      fire_missile: m.cycle,
+    });
   });
 });
 

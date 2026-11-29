@@ -44,6 +44,25 @@ export interface DetectorSpec {
 export const SPECIAL_ACTION_KINDS = ['sweep', 'fire_missile', 'fire_torpedo', 'repair'] as const;
 export type SpecialActionKind = (typeof SPECIAL_ACTION_KINDS)[number];
 
+/**
+ * Créneaux d'une activation occupés par les actions spéciales (AB-58). La mobilité (déplacement) a
+ * le sien, `hasMoved`, et n'est pas une action spéciale. Un créneau accepte une action par activation :
+ * le **balayage** occupe la détection ; les **tirs** et la **réparation** (puis le leurre) se
+ * partagent le créneau tactique, qui est donc exclusif entre l'attaque et la défense.
+ */
+export type ActionSlot = 'detection' | 'tactical';
+
+/**
+ * Créneau de chaque action spéciale. Une nouvelle action s'y ajoute avec son créneau : c'est tout ce
+ * qu'il faut pour qu'elle soit exclusive des autres actions du même créneau.
+ */
+export const ACTION_SLOT: Record<SpecialActionKind, ActionSlot> = {
+  sweep: 'detection',
+  fire_missile: 'tactical',
+  fire_torpedo: 'tactical',
+  repair: 'tactical',
+};
+
 /** Paramètres d'une action spéciale. */
 export interface SpecialActionSpec {
   /**

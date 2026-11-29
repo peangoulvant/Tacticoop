@@ -127,10 +127,20 @@ describe('refus du contenu illisible ou de version inconnue', () => {
 
   it('refuse une version inconnue, avec son numéro', () => {
     const result = parseTampered('escort', (save) => {
-      save.schemaVersion = 11;
+      save.schemaVersion = SAVE_SCHEMA_VERSION + 1;
     });
     expect(result).toMatchObject({ ok: false, code: SaveErrorCode.UNSUPPORTED_VERSION });
-    expect(result.ok ? '' : result.detail).toMatch(/version 11/);
+    expect(result.ok ? '' : result.detail).toMatch(
+      new RegExp(`version ${SAVE_SCHEMA_VERSION + 1}`),
+    );
+  });
+
+  it('refuse une sauvegarde de version 10, qui portait l’ancien drapeau d’action spéciale (AB-58)', () => {
+    const result = parseTampered('naval_combat', (save) => {
+      save.schemaVersion = 10;
+    });
+    expect(result).toMatchObject({ ok: false, code: SaveErrorCode.UNSUPPORTED_VERSION });
+    expect(result.ok ? '' : result.detail).toMatch(/version 10/);
   });
 
   it('refuse une sauvegarde sans version', () => {
@@ -546,7 +556,7 @@ describe('balayage (version 3) et délai de récupération (version 4)', () => {
   it("aller-retour d'une mission où un balayage a eu lieu", () => {
     const { state, events } = searchedMission();
     const result = parseSave(serializeSave(state, events, SAVED_AT));
-    expect(result).toMatchObject({ ok: true, save: { schemaVersion: 10 } });
+    expect(result).toMatchObject({ ok: true, save: { schemaVersion: SAVE_SCHEMA_VERSION } });
     expect(result.ok && result.save.state).toEqual(state);
     expect(events.some((e) => e.type === 'SWEEP_PERFORMED')).toBe(true);
     expect(state.friendContacts.some((c) => c.kind === 'identified')).toBe(true);
@@ -627,16 +637,6 @@ describe('balayage (version 3) et délai de récupération (version 4)', () => {
       'deux contacts identifiés pour un même navire',
       (s: TamperedSave) => (s.state.friendContacts = [identified(s), identified(s, { id: 'C-2' })]),
       /même navire/,
-    ],
-    [
-      'une action spéciale illisible',
-      (s: TamperedSave) => (s.state.units[1].specialActionUsed = 'oui'),
-      /action spéciale/,
-    ],
-    [
-      'une action spéciale absente',
-      (s: TamperedSave) => delete s.state.units[1].specialActionUsed,
-      /action spéciale/,
     ],
   ])('refuse %s', (_name, mutate, detail) => {
     expectInvalidData(parseTampered('naval_combat', mutate), detail);

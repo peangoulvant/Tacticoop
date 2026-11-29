@@ -149,8 +149,8 @@ export function moveUnit(
 }
 
 /**
- * Balayage (G-07.7, AB-25, AB-30) : résolu sur-le-champ, il consomme l'action spéciale de l'unité
- * même sans résultat, l'engage dans son activation et enregistre le cycle de l'usage : ce numéro
+ * Balayage (G-07.7, AB-25, AB-30) : résolu sur-le-champ, il consomme le créneau de détection de
+ * l'unité (AB-58) même sans résultat, l'engage dans son activation et enregistre le cycle de l'usage : ce numéro
  * déclenche le délai de récupération (AB-34) et le bruit de l'émission (AB-33). Un refus ne
  * consomme rien.
  */
@@ -169,7 +169,6 @@ export function sweep(
   const engaged = updateUnitInMission(swept.state, unitId, {
     ...recordSpecialAction(unit, 'sweep', mission.cycle),
     activation: 'in_progress',
-    specialActionUsed: true,
   });
   return accept(engaged, swept.events);
 }
@@ -224,8 +223,8 @@ function shotFiredEvent(
 }
 
 /**
- * Tir d'un missile ou d'une torpille (G-07.1, AB-44 à AB-47) : une action spéciale, consommée
- * même si le tir est manqué plus tard, avec un projectile créé et un stock de moins. Le tir est
+ * Tir d'un missile ou d'une torpille (G-07.1, AB-44 à AB-47) : il consomme le créneau tactique
+ * (AB-58), même si le tir est manqué plus tard, avec un projectile créé et un stock de moins. Le tir est
  * résolu plus tard, par la progression des projectiles après la séquence (G-06.6). Un refus ne
  * consomme rien : ni action, ni stock, ni numéro de lancement. Le tir de l'IA est silencieux : le
  * journal du joueur ne le voit pas (AB-41).
@@ -256,7 +255,6 @@ export function fire(
     ...recordSpecialAction(unit, kind, mission.cycle),
     ...stock,
     activation: 'in_progress',
-    specialActionUsed: true,
   });
   const launched: MissionState = {
     ...engaged,
@@ -271,7 +269,7 @@ export function fire(
 
 /**
  * Réparation (G-07, G-09 §3.1, AB-54) : remet en service, à coup sûr, le composant choisi, qui doit
- * être hors service. Elle consomme l'action spéciale de l'unité, l'engage dans son activation et
+ * être hors service. Elle consomme le créneau tactique de l'unité (AB-58), l'engage dans son activation et
  * lance le délai de récupération ; elle ne rend jamais de PV. Le journal du joueur ne voit que la
  * réparation de ses propres unités ; celle de l'IA est silencieuse (AB-41). Un refus ne consomme
  * rien.
@@ -298,7 +296,6 @@ export function repair(
     ...recordSpecialAction(unit, 'repair', mission.cycle),
     disabledComponents: unit.disabledComponents.filter((c) => c !== component),
     activation: 'in_progress',
-    specialActionUsed: true,
   });
   const event: GameEvent = {
     type: 'COMPONENT_REPAIRED',

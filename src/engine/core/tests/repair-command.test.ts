@@ -56,11 +56,10 @@ describe('réparation acceptée', () => {
     expect(unitOf(state).hp).toBe(70);
   });
 
-  it('consomme l’action spéciale, engage l’activation et lance la récupération', () => {
+  it('consomme le créneau tactique, engage l’activation et lance la récupération', () => {
     const { state } = accepted(mission(), repairSensors);
     expect(unitOf(state)).toMatchObject({
       activation: 'in_progress',
-      specialActionUsed: true,
       lastSpecialActionCycle: { repair: 1 },
     });
     expect(cooldownRemaining(unitOf(state), 'repair', 2, defaultConfig)).toBe(1);
@@ -133,7 +132,7 @@ describe('réparation refusée, sans rien consommer', () => {
   it('un composant en service : rien à réparer', () => {
     const state = mission(['hull']);
     expect(refusalCode(state, repairSensors)).toBe('COMPONENT_NOT_DISABLED');
-    expect(unitOf(state).specialActionUsed).toBe(false);
+    expect(unitOf(state).lastSpecialActionCycle).toEqual({});
   });
 
   it('une unité intacte : aucun composant hors service', () => {
@@ -152,7 +151,7 @@ describe('réparation refusée, sans rien consommer', () => {
     const reopen = (cycle: number): MissionState => ({
       ...state,
       cycle,
-      units: state.units.map((u) => ({ ...u, activation: 'available', specialActionUsed: false })),
+      units: state.units.map((u) => ({ ...u, activation: 'available' })),
     });
     const hull: GameCommand = { type: 'REPAIR', unitId: 'a', component: 'hull' };
     expect(refusalCode(reopen(2), hull)).toBe('ON_COOLDOWN');
@@ -168,7 +167,7 @@ describe('réparation refusée, sans rien consommer', () => {
     const next: MissionState = {
       ...state,
       cycle: 2,
-      units: state.units.map((u) => ({ ...u, activation: 'available', specialActionUsed: false })),
+      units: state.units.map((u) => ({ ...u, activation: 'available' })),
     };
     expect(run(next, { type: 'REPAIR', unitId: 'a', component: 'hull' }, instant).ok).toBe(true);
   });
@@ -198,5 +197,63 @@ describe('réparation refusée, sans rien consommer', () => {
     expect(refusalCode(withCarrier, { type: 'REPAIR', unitId: 'carrier', component: 'hull' })).toBe(
       'UNIT_NOT_ACTIVABLE',
     );
+  });
+});
+
+describe('créneaux : la réparation et les autres actions (AB-58)', () => {
+  const sweepCommand: GameCommand = { type: 'SWEEP', unitId: 'a' };
+  const moveCommand: GameCommand = {
+    type: 'MOVE_UNIT',
+    unitId: 'a',
+    destination: { col: 4, row: 4 },
+  };
+
+  it('une réparation puis un balayage dans la même activation : créneaux distincts', () => {
+    const repaired = accepted(mission(['hull']), { ...repairSensors, component: 'hull' }).state;
+    expect(run(repaired, sweepCommand).ok).toBe(true);
+  });
+
+  it('un balayage puis une réparation dans la même activation', () => {
+    const swept = accepted(mission(['hull']), sweepCommand).state;
+    expect(run(swept, { ...repairSensors, component: 'hull' }).ok).toBe(true);
+  });
+
+  it('une réparation puis un déplacement, et inversement : ordre libre', () => {
+    const repairedFirst = accepted(mission(['hull']), { ...repairSensors, component: 'hull' });
+    expect(run(repairedFirst.state, moveCommand).ok).toBe(true);
+    const movedFirst = accepted(mission(['hull']), moveCommand);
+    expect(run(movedFirst.state, { ...repairSensors, component: 'hull' }).ok).toBe(true);
+  });
+
+  it('la réparation de l’arbre de transmission rend le déplacement de nouveau possible', () => {
+    const state = mission(['propeller-shaft']);
+    expect(refusalCode(state, moveCommand)).toBe('PROPELLER_SHAFT_DISABLED');
+    const repaired = accepted(state, { ...repairSensors, component: 'propeller-shaft' }).state;
+    expect(run(repaired, moveCommand).ok).toBe(true);
+  });
+
+  it('la réparation des capteurs rend le balayage de nouveau possible', () => {
+    const state = mission(['sensors']);
+    expect(refusalCode(state, sweepCommand)).toBe('SENSORS_DISABLED');
+    expect(run(accepted(state, repairSensors).state, sweepCommand).ok).toBe(true);
+  });
+
+  it('le déplacement, le balayage et la réparation : trois actions dans une activation', () => {
+    const swept = accepted(mission(['hull']), sweepCommand).state;
+    const moved = accepted(swept, moveCommand).state;
+    const repaired = run(moved, { ...repairSensors, component: 'hull' });
+    expect(repaired.ok).toBe(true);
+  });
+
+  it('un refus ne prend aucun créneau : un tir refusé laisse la réparation possible', () => {
+    const state = mission(['hull']);
+    const noTarget: GameCommand = {
+      type: 'FIRE',
+      unitId: 'a',
+      weapon: 'missile',
+      target: { contactId: 'C-9' },
+    };
+    expect(run(state, noTarget).ok).toBe(false);
+    expect(run(state, { ...repairSensors, component: 'hull' }).ok).toBe(true);
   });
 });

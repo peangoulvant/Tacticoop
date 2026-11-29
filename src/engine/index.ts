@@ -21,6 +21,7 @@ export type {
 } from './core/game.types';
 export {
   defaultConfig,
+  ACTION_SLOT,
   FIRE_ACTION,
   COMPONENT_KINDS,
   PURCHASABLE_CLASSES,

@@ -1,4 +1,9 @@
-import type { GameConfig, SpecialActionKind } from '../config/game.config';
+import {
+  ACTION_SLOT,
+  SPECIAL_ACTION_KINDS,
+  type GameConfig,
+  type SpecialActionKind,
+} from '../config/game.config';
 import type { Unit } from './unit.model';
 
 /**
@@ -61,4 +66,20 @@ export function isOnCooldown(
  */
 export function usedActionDuringCycle(unit: Unit, kind: SpecialActionKind, cycle: number): boolean {
   return unit.lastSpecialActionCycle[kind] === cycle;
+}
+
+/**
+ * Le créneau de l'action `kind` est déjà pris pendant l'activation en cours (AB-58) : une action du
+ * même créneau a été faite pendant le cycle courant. Une unité n'est activée qu'une fois par cycle,
+ * « ce cycle » équivaut donc à « cette activation », et le créneau ne demande aucun état à lui :
+ * il se déduit du cycle de dernier usage de chaque action.
+ *
+ * Exemples : un tir de missile fait ce cycle prend le créneau tactique : la torpille et la
+ * réparation sont refusées, le balayage reste possible (autre créneau).
+ */
+export function isSlotUsed(unit: Unit, kind: SpecialActionKind, cycle: number): boolean {
+  return SPECIAL_ACTION_KINDS.some(
+    (other) =>
+      ACTION_SLOT[other] === ACTION_SLOT[kind] && usedActionDuringCycle(unit, other, cycle),
+  );
 }

@@ -125,10 +125,12 @@ describe('tir de missile sur un contact identifié', () => {
     // Le stock s'affiche dans la fiche de l'unité et dans le panneau des forces.
     expect(screen.getAllByLabelText(`Missiles ${stock - 1}`).length).toBeGreaterThan(0);
     expect(screen.queryAllByLabelText(`Missiles ${stock}`)).toHaveLength(0);
-    // Une seule action spéciale par activation : les deux tirs et le balayage sont désactivés.
-    for (const name of ['Tirer un missile', 'Tirer une torpille', 'Balayage']) {
+    // Le créneau tactique est pris : les deux tirs sont désactivés. Le balayage, qui relève du
+    // créneau de détection, reste possible (AB-58).
+    for (const name of ['Tirer un missile', 'Tirer une torpille']) {
       expect(screen.getByRole('button', { name })).toBeDisabled();
     }
+    expect(screen.getByRole('button', { name: 'Balayage' })).toBeEnabled();
     expect(projectilesOf()).toHaveLength(1);
   });
 

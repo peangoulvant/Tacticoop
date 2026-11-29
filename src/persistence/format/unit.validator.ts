@@ -45,11 +45,10 @@ function checkDisabledComponents(unit: Json): Problem {
   return valid ? null : `composants hors service invalides pour l’unité ${String(unit.id)}`;
 }
 
-/** État d'activation et drapeaux : activation connue, déplacement et action spéciale booléens. */
+/** État d'activation et drapeau : activation connue, déplacement booléen. */
 function checkActivationFlags(unit: Json): Problem {
   if (!isOneOf(engine.ACTIVATION_STATUSES, unit.activation)) return 'état d’activation inconnu';
-  if (typeof unit.hasMoved !== 'boolean') return 'état de déplacement illisible';
-  return typeof unit.specialActionUsed === 'boolean' ? null : 'état de l’action spéciale illisible';
+  return typeof unit.hasMoved === 'boolean' ? null : 'état de déplacement illisible';
 }
 
 function checkUnitState(unit: Json, map: engine.GameMap): Problem {
