@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 function panelOf(): HTMLElement {
-  return screen.getByText('Journal de bord').parentElement as HTMLElement;
+  return screen.getByRole('region', { name: 'Historique du journal de bord' });
 }
 
 describe('défilement du journal de bord', () => {

@@ -2,32 +2,42 @@ import { useEffect, useRef } from 'react';
 import { Box, Paper, Typography } from '@mui/material';
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
+import { LogbookTable } from './logbook-table.component';
 
 /**
- * Journal de bord : les événements du moteur, du plus ancien au plus récent, avec leur cycle. Les
- * textes viennent de `labels.eventLabel` ; ce composant ne décide de rien. Le défilement suit le
- * dernier message : à chaque événement ajouté, la barre descend tout en bas, même si le joueur
- * avait remonté dans l'historique.
+ * Journal de bord : les événements du moteur, du plus ancien au plus récent, en tableau. Les entrées
+ * viennent de `labels.logEntry` ; ce composant ne décide de rien. Le défilement suit le dernier
+ * message : à chaque événement ajouté, la barre descend tout en bas, même si le joueur avait remonté
+ * dans l'historique. Tout l'historique reste déroulable (SF-07 §4).
  */
 export function LogbookPanel({ events }: { events: engine.GameEvent[] }) {
-  const panel = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (panel.current) panel.current.scrollTop = panel.current.scrollHeight;
+    if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [events.length]);
 
   return (
-    <Paper ref={panel} sx={{ p: 1.5, height: '100%', overflow: 'auto', boxSizing: 'border-box' }}>
+    <Paper
+      sx={{
+        p: 1.5,
+        height: '100%',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <Typography variant="h6" sx={{ mb: 1 }}>
         Journal de bord
       </Typography>
-      {events.map((event, i) => (
-        <Box key={i} sx={{ display: 'flex', gap: 1.5 }}>
-          <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-            Cycle {event.cycle}
-          </Typography>
-          <Typography variant="body2">{labels.eventLabel(event)}</Typography>
-        </Box>
-      ))}
+      <Box
+        ref={scroller}
+        role="region"
+        aria-label="Historique du journal de bord"
+        tabIndex={0}
+        sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}
+      >
+        <LogbookTable entries={events.map(labels.logEntry)} />
+      </Box>
     </Paper>
   );
 }
