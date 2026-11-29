@@ -291,6 +291,18 @@ describe('fin de cycle', () => {
   });
 });
 
+describe("« Terminer l'activation » en haut de la fiche", () => {
+  it('est un petit bouton en tête de fiche, sans croix de fermeture ni bouton dans les commandes', async () => {
+    const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
+    expect(screen.queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument();
+    const end = screen.getByRole('button', { name: 'Terminer l’activation' });
+    expect(end).toBeEnabled();
+    await user.click(end);
+    expect(screen.getByRole('button', { name: /Frégate DA, Activée/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
+  });
+});
+
 describe("réaction de l'IA ennemie", () => {
   it('joue après l’activation du joueur sans laisser aucune trace dans l’interface ni le journal', async () => {
     const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));

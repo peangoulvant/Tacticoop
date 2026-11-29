@@ -3,13 +3,7 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import * as engine from '../../../engine';
 import * as labelEngine from '../../../shared/engine.label';
 import * as labels from '../../../shared/ui.label';
-import {
-  endActivation,
-  startFireDraft,
-  startMoveDraft,
-  startRepairDraft,
-  startSweepDraft,
-} from '../../commands';
+import { startFireDraft, startMoveDraft, startRepairDraft, startSweepDraft } from '../../commands';
 
 /** Commandes de la maquette encore sans règle d'exécution (hélicoptères reportés, leurre au lot 3). */
 const UNAVAILABLE_COMMANDS = ['Lancer hélicoptère', 'Déployer leurre'];
@@ -208,8 +202,8 @@ function SweepButton({ mission, unit }: { mission: engine.MissionState; unit: en
 }
 
 /**
- * Boutons de commande d'une unité alliée : Déplacement, Balayage, tirs, actions pas encore disponibles
- * et « Terminer l'activation ». Chaque bouton est activé ou désactivé selon ce que dit le moteur
+ * Boutons de commande d'une unité alliée : Déplacement, Balayage, tirs, réparation et actions pas encore
+ * disponibles (« Terminer l'activation » est en haut de la fiche, `UnitPanel`). Chaque bouton est activé ou désactivé selon ce que dit le moteur
  * (`moveBlocker`, `specialActionBlocker`, `orderBlocker`) : ce composant ne reconnaît aucune
  * règle de jeu, il affiche les motifs que le moteur donne (SF-03.9).
  */
@@ -246,13 +240,6 @@ export function UnitCommands({
             {label}
           </Button>
         ))}
-        <Button
-          variant="outlined"
-          disabled={ended || engine.orderBlocker(mission.units, unit) !== null}
-          onClick={() => endActivation(unit.id)}
-        >
-          Terminer l’activation
-        </Button>
       </Box>
       {[reason, ...ownReasons].map(
         (text) =>
