@@ -14,11 +14,14 @@
 import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
 import { playRemainingHostileActivations } from '../ai/turn.ai.service';
+import { chooseRepair } from '../ai/repair.ai.service';
 import { applyHullAttrition } from '../combat/hull-attrition.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { resolveWatch } from '../detection/watch-sensor.service';
 import type { Unit } from '../units/unit.model';
 import { moveCarrier } from '../units/carrier-movement.service';
+import { carrierOf } from '../units/carrier-orders.service';
+import { isOnCooldown, recordSpecialAction } from '../units/special-action.service';
 import { determineOutcome, type MissionResult } from './outcome.service';
 
 /**
@@ -53,36 +56,59 @@ export function endActivationsInProgress(units: readonly Unit[]): Unit[] {
   );
 }
 
-/**
- * Début d'un cycle : les unités activables redeviennent disponibles, leur déplacement et leur
- * action spéciale sont renouvelés. Le porte-avions, non activable, voit son arbre de transmission
- * réparé d'office, sans action du joueur ni récupération de PV (D-06) ; il navigue donc de nouveau
- * en fin de ce cycle. Une nouvelle panne suit la même règle.
- */
+/** Début d'un cycle : les unités activables redeviennent disponibles, leur déplacement et leur action spéciale sont renouvelés. */
 function reopen(unit: Unit): Unit {
-  if (unit.activation === 'not_activable') {
-    return {
-      ...unit,
-      disabledComponents: unit.disabledComponents.filter((c) => c !== 'propeller-shaft'),
-    };
-  }
-  return { ...unit, activation: 'available', hasMoved: false, specialActionUsed: false };
+  return unit.activation === 'not_activable'
+    ? unit
+    : { ...unit, activation: 'available', hasMoved: false, specialActionUsed: false };
+}
+
+/**
+ * Réparation automatique du porte-avions (D-06, AB-55) : n'ayant aucune action, il utilise la
+ * réparation comme les autres unités, avec le même délai de récupération, mais d'office, dès que
+ * l'action est disponible à l'ouverture d'un cycle. Un seul composant par réparation, choisi par
+ * `chooseRepair` : l'arbre de transmission d'abord, pour qu'il navigue de nouveau en fin de ce
+ * cycle. Sans panne, ou pendant la récupération, rien ne change. Exemple avec un délai d'un
+ * cycle : réparé à l'ouverture du cycle 4, une nouvelle panne au cycle 4 n'est réparée qu'à
+ * l'ouverture du cycle 6.
+ */
+function repairCarrier(mission: MissionState, config: GameConfig): Progress {
+  const carrier = carrierOf(mission.units);
+  const available = carrier && !isOnCooldown(carrier, 'repair', mission.cycle, config);
+  const component = available ? chooseRepair(carrier) : null;
+  if (!carrier || !component) return { state: mission, events: [] };
+  const repaired: Unit = {
+    ...recordSpecialAction(carrier, 'repair', mission.cycle),
+    disabledComponents: carrier.disabledComponents.filter((c) => c !== component),
+  };
+  return {
+    state: { ...mission, units: mission.units.map((u) => (u.id === carrier.id ? repaired : u)) },
+    events: [
+      {
+        type: 'COMPONENT_REPAIRED',
+        cycle: mission.cycle,
+        unitId: carrier.id,
+        shipClass: carrier.shipClass,
+        component,
+      },
+    ],
+  };
 }
 
 /**
  * Ouvre le cycle suivant. Les unités qui n'ont pas été activées perdent leur activation :
  * aucune n'est reportée (G-06.4.3). Le quota d'un ordre de navigation est renouvelé (G-06.5.6).
+ * Le porte-avions se répare ensuite si l'action est disponible (`repairCarrier`).
  */
-function startNextCycle(mission: MissionState): Progress {
+function startNextCycle(mission: MissionState, config: GameConfig): Progress {
   const cycle = mission.cycle + 1;
   const carrierNavigation = mission.carrierNavigation && {
     ...mission.carrierNavigation,
     orderUsed: false,
   };
-  return {
-    state: { ...mission, cycle, carrierNavigation, units: mission.units.map(reopen) },
-    events: [{ type: 'CYCLE_STARTED', cycle }],
-  };
+  const opened = { ...mission, cycle, carrierNavigation, units: mission.units.map(reopen) };
+  const repaired = repairCarrier(opened, config);
+  return { state: repaired.state, events: [{ type: 'CYCLE_STARTED', cycle }, ...repaired.events] };
 }
 
 /**
@@ -154,7 +180,9 @@ export function closeCycle(mission: MissionState, config: GameConfig): Progress 
   if (mission.outcome) return { state: mission, events: [] };
   const resolved = resolveCycleEnd(mission, config);
   const result = determineOutcome(resolved.state);
-  const next = result ? declareOutcome(resolved.state, result) : startNextCycle(resolved.state);
+  const next = result
+    ? declareOutcome(resolved.state, result)
+    : startNextCycle(resolved.state, config);
   return { state: next.state, events: [...resolved.events, ...next.events] };
 }
 

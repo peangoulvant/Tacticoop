@@ -29,3 +29,18 @@ describe('composant que l’IA répare en premier (AB-55)', () => {
     expect(chooseRepair(unitWith('hull', 'sensors'))).toBe('hull');
   });
 });
+
+describe('composant que le porte-avions répare en premier (AB-55)', () => {
+  const carrierWith = (...down: ComponentKind[]) => ({
+    ...makeUnit('c', 'friend', 'carrier', { col: 1, row: 1 }),
+    disabledComponents: down,
+  });
+
+  it('l’arbre de transmission avant la coque, puis capteurs et armements', () => {
+    expect(chooseRepair(carrierWith('hull', 'propeller-shaft'))).toBe('propeller-shaft');
+    expect(chooseRepair(carrierWith('weapon-system', 'sensors', 'hull'))).toBe('hull');
+    expect(chooseRepair(carrierWith('weapon-system', 'sensors'))).toBe('sensors');
+    expect(chooseRepair(carrierWith('weapon-system'))).toBe('weapon-system');
+    expect(chooseRepair(carrierWith())).toBeNull();
+  });
+});
