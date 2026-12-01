@@ -113,36 +113,42 @@ function SystemCard({ kind, disabled }: { kind: engine.ComponentKind; disabled: 
 }
 
 /**
- * Panneau « État des systèmes » de la fiche d'une unité alliée : une carte par composant (SF-03.6,
- * SF-05 §5), jamais montré pour un navire hostile. Lit `Unit.disabledComponents`, sans rien calculer.
+ * État des systèmes de la fiche d'une unité alliée : une carte par composant, en une ligne
+ * (SF-03.6, SF-05 §5), jamais montré pour un navire hostile. Groupe nommé « État des systèmes » pour
+ * les lecteurs d'écran, sans titre visible (la fiche est compacte). Lit `Unit.disabledComponents`,
+ * sans rien calculer.
  */
 export function SystemStatusPanel({ unit }: { unit: engine.Unit }) {
   return (
-    <Box sx={{ p: 1.25, border: 1, borderColor: 'divider', borderRadius: 3 }}>
-      <Typography
-        variant="overline"
-        sx={{ display: 'block', mb: 0.5, lineHeight: 1.8, color: 'text.secondary' }}
-      >
-        {labels.componentPanelTitle}
-      </Typography>
-      <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-        {engine.COMPONENT_KINDS.map((kind) => (
-          <SystemCard key={kind} kind={kind} disabled={engine.isDisabled(unit, kind)} />
-        ))}
-      </Box>
+    <Box
+      role="group"
+      aria-label={labels.componentPanelTitle}
+      sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}
+    >
+      {engine.COMPONENT_KINDS.map((kind) => (
+        <SystemCard key={kind} kind={kind} disabled={engine.isDisabled(unit, kind)} />
+      ))}
     </Box>
   );
 }
 
-/** Stocks actuels (missiles, torpilles, hélicoptères). */
-export function StockLine({ unit }: { unit: engine.Unit }) {
+/** Stocks actuels (missiles, torpilles, hélicoptères) : en ligne, ou en colonne (`vertical`) à côté des composants. */
+export function StockLine({ unit, vertical = false }: { unit: engine.Unit; vertical?: boolean }) {
   const stocks = [
     { label: 'Missiles', icon: assets.weaponIcon.missile, value: unit.missiles },
     { label: 'Torpilles', icon: assets.weaponIcon.torpedo, value: unit.torpedoes },
     { label: 'Hélicoptères', icon: assets.weaponIcon.helicopter, value: unit.helicopters },
   ].filter((s) => s.label !== 'Hélicoptères' || s.value > 0);
   return (
-    <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', color: 'text.secondary' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: vertical ? 'column' : 'row',
+        gap: vertical ? 1 : 1.5,
+        flexWrap: vertical ? 'nowrap' : 'wrap',
+        color: 'text.secondary',
+      }}
+    >
       {stocks.map((s) => (
         <Box
           key={s.label}

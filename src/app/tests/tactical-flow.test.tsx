@@ -121,7 +121,7 @@ describe('état des composants (SF-03.6, AB-54)', () => {
     // La fiche d'unité et la carte de la frégate affichent chacune l'état ; le sous-marin intact
     // (carte seule) ajoute un composant en service.
     // Le panneau de la fiche dit l'état en toutes lettres : « OK » ou « HS ».
-    expect(screen.getByText('État des systèmes')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'État des systèmes' })).toBeVisible();
     expect(screen.getAllByText('HS')).toHaveLength(2);
     expect(screen.getAllByText('OK')).toHaveLength(2);
     expect(screen.getAllByLabelText('Capteurs de détections hors service')).toHaveLength(2);
@@ -253,7 +253,9 @@ describe('balayage', () => {
     expect(screen.queryByText(DRAFT_TEXT)).not.toBeInTheDocument();
     // Action consommée même sans résultat : bouton désactivé avec son motif.
     expect(screen.getByRole('button', { name: 'Balayage' })).toBeDisabled();
-    expect(screen.getByText(/Le créneau de cette action a déjà été utilisé/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Le balayage a déjà été fait pendant cette activation/),
+    ).toBeInTheDocument();
   });
 });
 

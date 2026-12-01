@@ -1,4 +1,4 @@
-import { Box, IconButton, Paper, Stack, Typography } from '@mui/material';
+import { Box, Divider, IconButton, Paper, Stack, Typography } from '@mui/material';
 import LastPageIcon from '@mui/icons-material/LastPage';
 import * as engine from '../../../engine';
 import * as assets from '../../../shared/assets.config';
@@ -36,31 +36,47 @@ function EndActivationButton({
   );
 }
 
+/** Nom, état d'activation et « Terminer l'activation », sur une ligne. */
 function UnitHeader({ mission, unit }: { mission: engine.MissionState; unit: engine.Unit }) {
   return (
-    <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-      <Box>
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-          <Typography variant="h6" component="h2">
-            {engine.defaultConfig.ships[unit.shipClass].label}
-          </Typography>
-          <ActivationBadge status={unit.activation} />
-        </Stack>
-        <Box
-          component="img"
-          src={assets.shipIcon[unit.shipClass]}
-          alt=""
-          sx={{
-            display: 'block',
-            width: 160,
-            height: 44,
-            objectFit: 'contain',
-            objectPosition: 'left',
-            mt: 0.5,
-          }}
-        />
-      </Box>
+    <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Typography variant="h6" component="h2">
+          {engine.defaultConfig.ships[unit.shipClass].label}
+        </Typography>
+        <ActivationBadge status={unit.activation} />
+      </Stack>
       <EndActivationButton mission={mission} unit={unit} />
+    </Stack>
+  );
+}
+
+/** Silhouette du navire et barre de PV, côte à côte. */
+function UnitIdentity({ unit }: { unit: engine.Unit }) {
+  return (
+    <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+      <Box
+        component="img"
+        src={assets.shipIcon[unit.shipClass]}
+        alt=""
+        sx={{ width: 132, height: 40, objectFit: 'contain', objectPosition: 'left', flexShrink: 0 }}
+      />
+      <Box sx={{ flex: 1 }}>
+        <HpBar unit={unit} />
+      </Box>
+    </Stack>
+  );
+}
+
+/** Composants à gauche, stocks en colonne à droite, séparés par un trait vertical. */
+function UnitStatus({ unit }: { unit: engine.Unit }) {
+  return (
+    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+      <Box sx={{ flex: 1 }}>
+        <SystemStatusPanel unit={unit} />
+      </Box>
+      <Divider orientation="vertical" flexItem />
+      <StockLine unit={unit} vertical />
     </Stack>
   );
 }
@@ -76,16 +92,18 @@ export function UnitPanel({ mission }: { mission: engine.MissionState }) {
       {unit ? (
         <Stack spacing={1.5}>
           <UnitHeader mission={mission} unit={unit} />
-          <HpBar unit={unit} />
-          <SystemStatusPanel unit={unit} />
-          <StockLine unit={unit} />
-          <Typography variant="body2">
-            Déplacement maximal : {unit.movement} hexagone{unit.movement > 1 ? 's' : ''} — position
-            ({unit.position.col}, {unit.position.row})
-          </Typography>
+          <UnitIdentity unit={unit} />
+          <UnitStatus unit={unit} />
           {unit.shipClass === 'carrier' ? (
-            <CarrierPanel mission={mission} />
+            <>
+              <Typography variant="body2">
+                Déplacement maximal : {unit.movement} hexagone{unit.movement > 1 ? 's' : ''} —
+                position ({unit.position.col}, {unit.position.row})
+              </Typography>
+              <CarrierPanel mission={mission} />
+            </>
           ) : (
+            // Le déplacement maximal se lit dans le sous-titre du groupe Mobilité.
             <UnitCommands mission={mission} unit={unit} />
           )}
         </Stack>

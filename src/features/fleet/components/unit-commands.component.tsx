@@ -1,12 +1,34 @@
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import * as engine from '../../../engine';
 import * as labelEngine from '../../../shared/engine.label';
 import * as labels from '../../../shared/ui.label';
 import { startFireDraft, startMoveDraft, startRepairDraft, startSweepDraft } from '../../commands';
+import { useFireDraftStore } from '../../../store/fire-draft.store';
+import { useRepairDraftStore } from '../../../store/repair-draft.store';
+import { CommandGroup } from './command-group.component';
 
-/** Commandes de la maquette encore sans règle d'exécution (hélicoptères reportés, leurre au lot 3). */
-const UNAVAILABLE_COMMANDS = ['Lancer hélicoptère', 'Déployer leurre'];
+/**
+ * Place réservée aux commandes sans règle d'exécution (AB-58) : le déploiement d'hélicoptère, dans
+ * l'attaque, et le leurre, dans la défense (lot 3). Visibles mais désactivées.
+ */
+function ReservedCommand({ label }: { label: string }) {
+  return (
+    <Button variant="outlined" disabled title="Non disponible dans cette version">
+      {label}
+    </Button>
+  );
+}
+
+/** Texte d'un motif d'impossibilité d'action : un créneau pris se dit par groupe (AB-58), le reste vient du moteur. */
+function blockerText(
+  blocker: keyof typeof engine.SPECIAL_ACTION_BLOCKER_MESSAGES,
+  kind: engine.SpecialActionKind,
+): string {
+  return blocker === 'SPECIAL_ACTION_USED'
+    ? labels.slotUsedText[engine.ACTION_SLOT[kind]]
+    : engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker];
+}
 
 /** Motif d'indisponibilité à afficher sous les boutons (SF-03.9), ou `null`. */
 function unavailabilityReason(mission: engine.MissionState, unit: engine.Unit): string | null {
@@ -47,7 +69,7 @@ function sweepOwnReason(mission: engine.MissionState, unit: engine.Unit): string
     blocker !== 'SENSORS_DISABLED'
   )
     return null;
-  return `${labels.sweepText.unavailable} : ${engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]}`;
+  return `${labels.sweepText.unavailable} : ${blockerText(blocker, 'sweep')}`;
 }
 
 /** Motif d'un tir qui tient au matériel de l'unité : stock vide ou système d'armements hors service. */
@@ -89,7 +111,7 @@ function FireButton({
   const disabled = mission.outcome !== null || blocker !== null;
   const reason =
     blocker === 'SPECIAL_ACTION_USED'
-      ? engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]
+      ? blockerText(blocker, engine.FIRE_ACTION[weapon])
       : (fireEquipmentReason(blocker) ?? unavailabilityReason(mission, unit));
   return (
     <Button
@@ -140,7 +162,7 @@ function RepairButton({ mission, unit }: { mission: engine.MissionState; unit: e
 /** Motif propre à la réparation, dit dans l'info-bulle : rien n'est hors service, ou action déjà utilisée. */
 function repairOwnReason(blocker: engine.SpecialActionBlocker | null): string | null {
   return blocker === 'NOTHING_TO_REPAIR' || blocker === 'SPECIAL_ACTION_USED'
-    ? engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker]
+    ? blockerText(blocker, 'repair')
     : null;
 }
 
@@ -202,10 +224,30 @@ function SweepButton({ mission, unit }: { mission: engine.MissionState; unit: en
 }
 
 /**
- * Boutons de commande d'une unité alliée : Déplacement, Balayage, tirs, réparation et actions pas encore
- * disponibles (« Terminer l'activation » est en haut de la fiche, `UnitPanel`). Chaque bouton est activé ou désactivé selon ce que dit le moteur
- * (`moveBlocker`, `specialActionBlocker`, `orderBlocker`) : ce composant ne reconnaît aucune
- * règle de jeu, il affiche les motifs que le moteur donne (SF-03.9).
+ * Mode Tactique retenu pour cette activation : « attack » ou « defense » quand une action de ce
+ * mode est faite ce cycle ou en préparation (brouillon de tir, de réparation), sinon `null`. Sert
+ * seulement à mettre le mode en évidence : l'exclusion est une règle du moteur (AB-58).
+ */
+function useTacticalMode(
+  mission: engine.MissionState,
+  unit: engine.Unit,
+): 'attack' | 'defense' | null {
+  const firing = useFireDraftStore((s) => s.unitId) === unit.id;
+  const repairing = useRepairDraftStore((s) => s.unitId) === unit.id;
+  const used = (kind: engine.SpecialActionKind) =>
+    engine.usedActionDuringCycle(unit, kind, mission.cycle);
+  if (firing || engine.WEAPON_KINDS.some((weapon) => used(engine.FIRE_ACTION[weapon])))
+    return 'attack';
+  return repairing || used('repair') ? 'defense' : null;
+}
+
+/**
+ * Boutons de commande d'une unité alliée, rangés par catégorie (AB-58) : Mobilité (Déplacement),
+ * Détection (Balayage) et Tactique, où l'attaque (tirs, hélicoptère) et la défense (réparation,
+ * leurre) s'excluent dans une même activation (« Terminer l'activation » est en haut de la fiche,
+ * `UnitPanel`). Chaque bouton est activé ou désactivé selon ce que dit le moteur (`moveBlocker`,
+ * `specialActionBlocker`, `orderBlocker`) ; la mention « Fait » d'un groupe vient du moteur
+ * (`hasMoved`, `isSlotUsed`) : ce composant ne reconnaît aucune règle de jeu (SF-03.9).
  */
 export function UnitCommands({
   mission,
@@ -220,27 +262,61 @@ export function UnitCommands({
     ...engine.WEAPON_KINDS.map((weapon) => fireOwnReason(mission, unit, weapon)),
   ];
   const ended = mission.outcome !== null;
+  const group = labels.commandGroupText;
+  const mode = useTacticalMode(mission, unit);
   return (
-    <>
-      <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: '1fr 1fr' }}>
-        <Button
-          variant="outlined"
-          disabled={ended || engine.moveBlocker(mission.units, unit) !== null}
-          onClick={() => startMoveDraft(unit.id)}
+    <Stack spacing={1.25}>
+      <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
+        <CommandGroup
+          title={group.mobility}
+          subtitle={labels.mobilitySubtitle(unit.movement)}
+          done={unit.hasMoved}
         >
-          Déplacement
-        </Button>
-        <SweepButton mission={mission} unit={unit} />
-        {engine.WEAPON_KINDS.map((weapon) => (
-          <FireButton key={weapon} mission={mission} unit={unit} weapon={weapon} />
-        ))}
-        <RepairButton mission={mission} unit={unit} />
-        {UNAVAILABLE_COMMANDS.map((label) => (
-          <Button key={label} variant="outlined" disabled title="Non disponible dans cette version">
-            {label}
+          <Button
+            variant="outlined"
+            fullWidth
+            disabled={ended || engine.moveBlocker(mission.units, unit) !== null}
+            onClick={() => startMoveDraft(unit.id)}
+          >
+            Déplacement
           </Button>
-        ))}
+        </CommandGroup>
+        <CommandGroup
+          title={group.detection}
+          subtitle={group.detectionSubtitle}
+          done={engine.isSlotUsed(unit, 'sweep', mission.cycle)}
+        >
+          <SweepButton mission={mission} unit={unit} />
+        </CommandGroup>
       </Box>
+      <CommandGroup
+        title={group.tactical}
+        hint={group.tacticalHint}
+        done={engine.isSlotUsed(unit, 'fire_missile', mission.cycle)}
+      >
+        <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
+          <CommandGroup
+            title={group.attack}
+            nested
+            selected={mode === 'attack'}
+            dimmed={mode === 'defense'}
+          >
+            {engine.WEAPON_KINDS.map((weapon) => (
+              <FireButton key={weapon} mission={mission} unit={unit} weapon={weapon} />
+            ))}
+            <ReservedCommand label="Lancer hélicoptère" />
+          </CommandGroup>
+          <CommandGroup
+            title={group.defense}
+            nested
+            selected={mode === 'defense'}
+            dimmed={mode === 'attack'}
+          >
+            <RepairButton mission={mission} unit={unit} />
+            <ReservedCommand label="Déployer leurre" />
+          </CommandGroup>
+        </Box>
+      </CommandGroup>
       {[reason, ...ownReasons].map(
         (text) =>
           text && (
@@ -249,6 +325,6 @@ export function UnitCommands({
             </Typography>
           ),
       )}
-    </>
+    </Stack>
   );
 }
