@@ -260,15 +260,29 @@ function neutralise(acc: Progress, projectile: Projectile): Progress {
  *****************************/
 
 /**
- * Le missile est détruit par une défense active : il disparaît. Le joueur apprend l'interception de
- * son propre missile par la neutralisation, sans savoir quel bâtiment l'a tentée ; celle d'un
- * missile hostile par un bâtiment allié est déjà annoncée (G-09 §5, AB-59).
+ * Le missile est détruit par une défense active : il disparaît. Le joueur qui perd son propre missile
+ * en est averti par « signal perdu », avec la classe du lanceur mais sans savoir quel bâtiment l'a
+ * tenté ; l'interception d'un missile hostile par un bâtiment allié est déjà annoncée (G-09 §5, AB-59).
  */
 function interceptedProgress(acc: Progress, missile: Projectile): Progress {
-  const neutralised = missile.side === 'friend' ? neutralisedEvents(acc.state, missile) : [];
+  const launcher = acc.state.units.find((u) => u.id === missile.launcherId);
+  const loss = acc.state.losses.find((l) => l.unitId === missile.launcherId);
+  const shipClass = launcher?.shipClass ?? loss?.shipClass;
+  const lost: GameEvent[] =
+    missile.side === 'friend' && shipClass
+      ? [
+          {
+            type: 'PROJECTILE_SIGNAL_LOST',
+            cycle: acc.state.cycle,
+            projectileId: missile.id,
+            weapon: missile.weapon,
+            shipClass,
+          },
+        ]
+      : [];
   return {
     state: withProjectile(acc.state, missile.id, null),
-    events: [...acc.events, ...neutralised],
+    events: [...acc.events, ...lost],
   };
 }
 

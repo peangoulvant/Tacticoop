@@ -313,8 +313,19 @@ describe('refus d’un combat incohérent', () => {
       projectileId: 'P-4',
       intercepted: true,
     };
-    const result = parseSave(serializeSave(combatMission(), [attempted], SAVED_AT));
-    expect(result.ok && result.save.events).toEqual([attempted]);
+    const lost: engine.GameEvent = {
+      type: 'PROJECTILE_SIGNAL_LOST',
+      cycle: 2,
+      projectileId: 'P-4',
+      weapon: 'missile',
+      shipClass: 'fremm',
+    };
+    const result = parseSave(serializeSave(combatMission(), [attempted, lost], SAVED_AT));
+    expect(result.ok && result.save.events).toEqual([attempted, lost]);
+    expectInvalid(
+      parseTampered((s) => (s.events[0].shipClass = 'yacht'), [structuredClone(lost)]),
+      /événement/,
+    );
     const tamper = (mutate: (e: Tampered) => void) =>
       parseTampered((s) => mutate(s.events[0]), [structuredClone(attempted)]);
     expectInvalid(

@@ -542,6 +542,12 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
     unit: null,
     action: neutralisedLabel[event.weapon],
   }),
+  PROJECTILE_SIGNAL_LOST: (event) => ({
+    category: 'impact',
+    tone: 'unfavorable',
+    unit: shipLabelOf(event.shipClass),
+    action: `signal perdu pour le ${weaponLabel[event.weapon]} lancé, ${weaponLabel[event.weapon]} probablement neutralisé`,
+  }),
   INTERCEPTION_ATTEMPTED: (event) => ({
     category: 'fire',
     tone: event.intercepted ? 'favorable' : 'neutral',

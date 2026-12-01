@@ -109,6 +109,11 @@ function isImpact(e: Json): boolean {
   );
 }
 
+/** Signal perdu d'un projectile allié : le projectile et la classe de son lanceur (AB-59). */
+function isSignalLost(e: Json): boolean {
+  return isProjectileEvent(e) && isShipClass(e.shipClass);
+}
+
 /** Tentative d'interception d'un missile par un bâtiment allié (AB-59). */
 function isInterception(e: Json): boolean {
   return (
@@ -171,6 +176,7 @@ const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> =
   PROJECTILE_DETECTED: (e) => isProjectileEvent(e) && isHex(e.position),
   PROJECTILE_IMPACT: isImpact,
   PROJECTILE_NEUTRALISED: isProjectileEvent,
+  PROJECTILE_SIGNAL_LOST: isSignalLost,
   INTERCEPTION_ATTEMPTED: isInterception,
   COMPONENT_REPAIRED: isRepair,
   HULL_DAMAGED: isHullDamage,

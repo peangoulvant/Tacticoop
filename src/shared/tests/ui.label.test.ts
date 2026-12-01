@@ -213,6 +213,20 @@ describe('texte du journal de chaque événement (D-11)', () => {
     );
   });
 
+  it('annonce un signal perdu pour un projectile allié intercepté (AB-59)', () => {
+    expect(
+      eventLabel({
+        type: 'PROJECTILE_SIGNAL_LOST',
+        cycle: 2,
+        projectileId: 'P-4',
+        weapon: 'missile',
+        shipClass: 'fremm',
+      }),
+    ).toBe(
+      'FREMM multimission : signal perdu pour le missile lancé, missile probablement neutralisé',
+    );
+  });
+
   it('annonce la réparation d’un composant et la perte de PV de la coque (AB-54)', () => {
     expect(
       eventLabel({

@@ -207,20 +207,28 @@ describe('défense active automatique (G-09 §5, AB-59)', () => {
     expect(order).toEqual(['a', 'b']);
   });
 
-  it('s’applique aussi au camp hostile, sans annoncer la tentative ; le tir ami est dit neutralisé', () => {
+  it('s’applique aussi au camp hostile, sans annoncer la tentative ; le tir ami est annoncé « signal perdu » avec la classe du lanceur', () => {
     const friendMissile = aProjectile({
+      launcherId: 'shooter',
       position: { col: 4, row: 4 },
       aimedHex: { col: 12, row: 4 },
       route: rowRoute(4, 4, 12),
     });
     const defender = ship('h', 'hostile', 8);
-    const lost = progressProjectiles(mission([defender], [friendMissile]), intercepts);
+    const shooter = ship('shooter', 'friend', 0, {}, 0);
+    const lost = progressProjectiles(mission([defender, shooter], [friendMissile]), intercepts);
     expect(unitOf(lost.state, 'h').defenseAmmo).toBe(5);
     expect(lost.state.projectiles).toEqual([]);
     expect(lost.events).toEqual([
-      { type: 'PROJECTILE_NEUTRALISED', cycle: 1, projectileId: 'P-1', weapon: 'missile' },
+      {
+        type: 'PROJECTILE_SIGNAL_LOST',
+        cycle: 1,
+        projectileId: 'P-1',
+        weapon: 'missile',
+        shipClass: 'frigate_da',
+      },
     ]);
-    const missed = progressProjectiles(mission([defender], [friendMissile]), fails);
+    const missed = progressProjectiles(mission([defender, shooter], [friendMissile]), fails);
     expect(unitOf(missed.state, 'h').defenseAmmo).toBe(5);
     expect(eventTypes(missed.events)).toEqual([]);
   });
