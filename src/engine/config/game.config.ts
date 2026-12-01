@@ -21,6 +21,8 @@ export interface ShipSpec {
   missiles: number;
   torpedoes: number;
   helicopters: number;
+  /** Munitions de la défense active automatique (G-09.9.7), stock indépendant des armes (AB-59). */
+  defenseAmmo: number;
   /** Capteurs de détection (G-08.4) ; `null` pour une unité qui ne détecte pas (porte-avions, D-04). */
   detection: DetectorSpec | null;
 }
@@ -179,6 +181,17 @@ export interface CombatConfig {
    * n'est pas réparée (G-09 §3.1, AB-54). Exemple : 10 PV par cycle, un navire de 80 PV tient 8 cycles.
    */
   hullDisabledHpLoss: number;
+  activeDefense: ActiveDefenseSpec;
+}
+
+/** Défense active automatique antimissile (G-09 §5, AB-59), valeurs provisoires. */
+export interface ActiveDefenseSpec {
+  /** Probabilité qu'une tentative d'interception détruise le missile (G-09.9.4). */
+  interceptionProbability: number;
+  /** Distance maximale, en hexagones, entre le bâtiment et le missile pour tenter de l'intercepter. */
+  protectionRange: number;
+  /** Tentatives d'un même bâtiment par cycle, une seule par missile (G-09.9.10, G-09.9.11). */
+  maxEngagementsPerCycle: number;
 }
 
 /** Paramètres communs de la veille (AB-20, AB-22, AB-33). */
@@ -339,6 +352,7 @@ export const defaultConfig: GameConfig = {
     suspectZoneImpactPenalty: 0.25,
     projectileDetectionRange: 3,
     hullDisabledHpLoss: 10,
+    activeDefense: { interceptionProbability: 0.5, protectionRange: 3, maxEngagementsPerCycle: 2 },
   },
   detection: {
     zoneSize: 7,
@@ -367,6 +381,7 @@ export const defaultConfig: GameConfig = {
       missiles: 4,
       torpedoes: 4,
       helicopters: 1,
+      defenseAmmo: 4,
       detection: DETECTOR,
     },
     frigate_da: {
@@ -379,6 +394,7 @@ export const defaultConfig: GameConfig = {
       missiles: 6,
       torpedoes: 2,
       helicopters: 1,
+      defenseAmmo: 6,
       detection: DETECTOR,
     },
     frigate_asm: {
@@ -391,6 +407,7 @@ export const defaultConfig: GameConfig = {
       missiles: 2,
       torpedoes: 6,
       helicopters: 2,
+      defenseAmmo: 2,
       detection: DETECTOR,
     },
     submarine: {
@@ -403,6 +420,7 @@ export const defaultConfig: GameConfig = {
       missiles: 0,
       torpedoes: 4,
       helicopters: 0,
+      defenseAmmo: 0,
       detection: DETECTOR,
     },
     carrier: {
@@ -415,6 +433,7 @@ export const defaultConfig: GameConfig = {
       missiles: 0,
       torpedoes: 0,
       helicopters: 0,
+      defenseAmmo: 0,
       detection: null,
     },
   },

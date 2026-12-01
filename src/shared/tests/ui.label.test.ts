@@ -197,6 +197,22 @@ describe('texte du journal de chaque événement (D-11)', () => {
     );
   });
 
+  it('annonce une tentative d’interception, réussie ou non (AB-59)', () => {
+    const attempt = {
+      type: 'INTERCEPTION_ATTEMPTED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'frigate_da',
+      projectileId: 'P-4',
+    } as const;
+    expect(eventLabel({ ...attempt, intercepted: true })).toBe(
+      'Frégate DA : défense antimissile : missile P-4 intercepté',
+    );
+    expect(eventLabel({ ...attempt, intercepted: false })).toBe(
+      'Frégate DA : défense antimissile : missile P-4 non intercepté',
+    );
+  });
+
   it('annonce la réparation d’un composant et la perte de PV de la coque (AB-54)', () => {
     expect(
       eventLabel({

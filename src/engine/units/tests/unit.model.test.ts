@@ -34,6 +34,17 @@ describe('createUnit — dotations', () => {
     });
     expect(unit).toMatchObject({ missiles: 1, torpedoes: 4, helicopters: 2 });
   });
+
+  it('ne réduit pas les munitions de défense active avec les stocks limités (AB-59)', () => {
+    const unit = createUnit('u', 'friend', 'frigate_da', position, defaultConfig, {
+      ammoFactor: 0.7,
+      movementCap: null,
+    });
+    expect(unit).toMatchObject({
+      defenseAmmo: 6,
+      defenseAttempts: { cycle: 0, projectileIds: [] },
+    });
+  });
 });
 
 describe('unitAt', () => {

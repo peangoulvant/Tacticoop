@@ -41,6 +41,13 @@ export interface Unit {
   torpedoes: number;
   /** Hélicoptères embarqués (un seul utilisable à la fois : règle de D-03, non gérée ici). */
   helicopters: number;
+  /** Munitions restantes de la défense active automatique (G-09.9.7, AB-59). */
+  defenseAmmo: number;
+  /**
+   * Tentatives d'interception du cycle `cycle`, une par missile au plus (G-09.9.11) et plafonnées
+   * par `maxEngagementsPerCycle` (G-09.9.10) ; une entrée d'un cycle passé ne compte plus.
+   */
+  defenseAttempts: { cycle: number; projectileIds: string[] };
   activation: ActivationStatus;
   /**
    * Composants hors service (G-09 §3.1, AB-54), sans doublon ; vide pour une unité intacte. Un
@@ -104,6 +111,8 @@ export function createUnit(
     missiles: Math.floor(spec.missiles * modifiers.ammoFactor),
     torpedoes: Math.floor(spec.torpedoes * modifiers.ammoFactor),
     helicopters: spec.helicopters,
+    defenseAmmo: spec.defenseAmmo,
+    defenseAttempts: { cycle: 0, projectileIds: [] },
     disabledComponents: [],
     activation: initialActivation(side, spec.category),
     hasMoved: false,

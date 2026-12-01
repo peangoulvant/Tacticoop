@@ -109,6 +109,18 @@ function isImpact(e: Json): boolean {
   );
 }
 
+/** Tentative d'interception d'un missile par un bâtiment allié (AB-59). */
+function isInterception(e: Json): boolean {
+  return (
+    isPositive(e.cycle) &&
+    typeof e.unitId === 'string' &&
+    isShipClass(e.shipClass) &&
+    typeof e.projectileId === 'string' &&
+    /^P-[1-9]\d*$/.test(e.projectileId) &&
+    typeof e.intercepted === 'boolean'
+  );
+}
+
 /** Réparation d'un composant d'une unité alliée (AB-54). */
 function isRepair(e: Json): boolean {
   return (
@@ -159,6 +171,7 @@ const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> =
   PROJECTILE_DETECTED: (e) => isProjectileEvent(e) && isHex(e.position),
   PROJECTILE_IMPACT: isImpact,
   PROJECTILE_NEUTRALISED: isProjectileEvent,
+  INTERCEPTION_ATTEMPTED: isInterception,
   COMPONENT_REPAIRED: isRepair,
   HULL_DAMAGED: isHullDamage,
   MISSION_WON: (e) => isPositive(e.cycle) && isOneOf(engine.VICTORY_CAUSES, e.cause),

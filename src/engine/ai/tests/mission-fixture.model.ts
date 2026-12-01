@@ -9,12 +9,19 @@ import type { Terrain } from '../../map/terrain.model';
 import { initialSetup, type MissionKind } from '../../missions/setup.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
 
-/** Unité d'essai à sa dotation de départ, sans contrainte. */
+/**
+ * Unité d'essai à sa dotation de départ, sans contrainte, **sans munitions de défense active**
+ * (AB-59) : les tests de tir et de progression ne subissent pas d'interception à leur insu. Un
+ * test de la défense active les rend avec `defenseAmmo`.
+ */
 export function makeUnit(id: string, side: Side, shipClass: ShipClass, position: Hex): Unit {
-  return createUnit(id, side, shipClass, position, defaultConfig, {
-    ammoFactor: 1,
-    movementCap: null,
-  });
+  return {
+    ...createUnit(id, side, shipClass, position, defaultConfig, {
+      ammoFactor: 1,
+      movementCap: null,
+    }),
+    defenseAmmo: 0,
+  };
 }
 
 /** Carte lue ligne par ligne : « # » est de la montagne, tout le reste de la mer. */

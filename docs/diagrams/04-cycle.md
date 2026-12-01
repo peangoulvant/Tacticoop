@@ -17,11 +17,11 @@ flowchart LR
         c2["`**Le porte-avions navigue**`"]
         c3["`**Veille des deux camps**<br>*nouveaux contacts*`"]
         c3b["`**Coques hors service**<br>*perte de PV, des deux camps*`"]
-        c3c["`**Les projectiles en vol progressent**<br>*impacts, destructions, des deux camps*`"]
+        c3c["`**Les projectiles en vol progressent**<br>*interceptions, impacts, destructions, des deux camps*`"]
         c4{"`**Résultat ?**<br>*la défaite prévaut*`"}
   end
     debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*jusqu'à trois actions : déplacement, balayage, tir ou réparation*`"]
-    act --> proj["`**Chaque action exécutée fait progresser les projectiles**<br>*impacts, destructions*`"]
+    act --> proj["`**Chaque action exécutée fait progresser les projectiles**<br>*interceptions, impacts, destructions*`"]
     proj --> fin["`**Fin de son activation**<br>*ou achevée d'office si l'unité est détruite*`"]
     fin --> avant{"`**Mission terminée ?**<br>*contrôle avant la réaction*`"}
     avant -- oui --> victoire

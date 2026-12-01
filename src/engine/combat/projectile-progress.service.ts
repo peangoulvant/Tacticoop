@@ -4,6 +4,7 @@ import { restoreRng, type Rng } from '../core/rng.service';
 import { removeIdentifiedContactsOf } from '../detection/side-contacts.service';
 import { hexDistance, type Hex } from '../map/hex.service';
 import { unitAt, type Unit } from '../units/unit.model';
+import { interceptMissile } from './active-defense.service';
 import { attemptImpact, impactEvents, isCompatible } from './impact.service';
 import type { Projectile } from './projectile.types';
 import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajectory.service';
@@ -17,6 +18,7 @@ import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajector
  *   progressProjectiles ──► progressProjectile (un projectile, `progression` pas)
  *                               ├─ nextStep : où va-t-il ? (trajectoire de l'arme)
  *                               ├─ detectionUpdate : l'adversaire l'identifie-t-il ? (AB-49)
+ *                               ├─ interceptMissile : défense active automatique (AB-59)
  *                               └─ resolveImpactOnArrival : impact éventuel (torpille : en chemin ;
  *                                  missile : à la case visée seulement)
  */
@@ -257,6 +259,19 @@ function neutralise(acc: Progress, projectile: Projectile): Progress {
  *
  *****************************/
 
+/**
+ * Le missile est détruit par une défense active : il disparaît. Le joueur apprend l'interception de
+ * son propre missile par la neutralisation, sans savoir quel bâtiment l'a tentée ; celle d'un
+ * missile hostile par un bâtiment allié est déjà annoncée (G-09 §5, AB-59).
+ */
+function interceptedProgress(acc: Progress, missile: Projectile): Progress {
+  const neutralised = missile.side === 'friend' ? neutralisedEvents(acc.state, missile) : [];
+  return {
+    state: withProjectile(acc.state, missile.id, null),
+    events: [...acc.events, ...neutralised],
+  };
+}
+
 /** Un pas de projectile ; `null` pour `projectile` quand sa course est terminée. */
 function stepProjectile(
   acc: Progress,
@@ -267,12 +282,14 @@ function stepProjectile(
   const step = nextStep(acc.state, projectile, config);
   if (!step) return { acc: neutralise(acc, projectile), projectile: null };
   const seen = detectionUpdate(acc.state, step, config);
-  const entered = resolveImpactOnArrival(
-    { state: acc.state, events: [...acc.events, ...seen.events] },
-    seen.projectile,
-    config,
-    rng,
-  );
+  const defense = interceptMissile(acc.state, seen.projectile, config, rng);
+  const defended: Progress = {
+    state: defense.state,
+    events: [...acc.events, ...seen.events, ...defense.events],
+  };
+  if (defense.intercepted)
+    return { acc: interceptedProgress(defended, seen.projectile), projectile: null };
+  const entered = resolveImpactOnArrival(defended, seen.projectile, config, rng);
   if (!entered.projectile) {
     return { acc: withoutProjectile(entered.acc, projectile.id), projectile: null };
   }
