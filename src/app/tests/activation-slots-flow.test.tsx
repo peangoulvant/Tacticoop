@@ -110,16 +110,16 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     ).toBeDisabled();
   });
 
-  it('ne montre aucune mention « Fait » avant la première action', async () => {
+  it('ne montre aucune coche « Fait » avant la première action', async () => {
     await startAndSelect(mission(['hull']));
-    expect(screen.queryByText('Fait')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('img', { name: 'Fait' })).toHaveLength(0);
   });
 
   it('après une réparation : le groupe Tactique est « Fait », les tirs sont désactivés, le balayage reste possible', async () => {
     const user = await startAndSelect(mission(['hull']));
     await repairHull(user);
-    expect(within(group('Tactique')).getByText('Fait')).toBeInTheDocument();
-    expect(within(group('Détection')).queryByText('Fait')).not.toBeInTheDocument();
+    expect(within(group('Tactique')).getByRole('img', { name: 'Fait' })).toBeInTheDocument();
+    expect(within(group('Détection')).queryByRole('img', { name: 'Fait' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tirer un missile' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Tirer une torpille' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Réparer' })).toBeDisabled();
@@ -140,8 +140,8 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     await repairHull(user);
     await user.click(screen.getByRole('button', { name: 'Balayage' }));
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
-    expect(within(group('Détection')).getByText('Fait')).toBeInTheDocument();
-    expect(within(group('Tactique')).getByText('Fait')).toBeInTheDocument();
+    expect(within(group('Détection')).getByRole('img', { name: 'Fait' })).toBeInTheDocument();
+    expect(within(group('Tactique')).getByRole('img', { name: 'Fait' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Balayage' })).toBeDisabled();
     expect(
       screen.getByText(/Le balayage a déjà été fait pendant cette activation/),
@@ -162,8 +162,8 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
         .getState()
         .dispatch({ type: 'MOVE_UNIT', unitId: unit.id, destination: destination! });
     });
-    expect(within(group('Mobilité')).getByText('Fait')).toBeInTheDocument();
-    expect(within(group('Tactique')).queryByText('Fait')).not.toBeInTheDocument();
+    expect(within(group('Mobilité')).getByRole('img', { name: 'Fait' })).toBeInTheDocument();
+    expect(within(group('Tactique')).queryByRole('img', { name: 'Fait' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Réparer' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Réparer' }));
     expect(screen.getByText(/réparation, choisissez le composant/)).toBeInTheDocument();

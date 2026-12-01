@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import CheckIcon from '@mui/icons-material/Check';
 import { Box, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { palette } from '../../../app/theme.config';
@@ -18,7 +19,7 @@ function groupSx(selected: boolean, dimmed: boolean) {
   };
 }
 
-/** En-tête d'un groupe : titre, mention « Fait » du créneau pris, consigne en pastille. */
+/** En-tête d'un groupe : titre, coche verte (nommée « Fait ») du créneau pris, consigne en pastille. */
 function GroupHeader({
   id,
   title,
@@ -51,9 +52,10 @@ function GroupHeader({
         {title}
       </Typography>
       {done && (
-        <Typography variant="caption" color="success.main">
-          {labels.commandGroupText.done}
-        </Typography>
+        <CheckIcon
+          titleAccess={labels.commandGroupText.done}
+          sx={{ fontSize: 18, color: palette.good }}
+        />
       )}
       {hint && (
         <Typography
@@ -75,7 +77,7 @@ function GroupHeader({
 
 /**
  * Groupe de commandes de la fiche d'unité (AB-58). Un groupe principal (Mobilité, Détection,
- * Tactique) est une carte : titre, mention « Fait » quand son créneau est pris, sous-titre ou
+ * Tactique) est une carte : titre, coche verte quand son créneau est pris, sous-titre ou
  * consigne (`hint`, en pastille). Un sous-groupe (`nested` : Attaque, Défense) est un panneau au
  * titre centré ; celui du mode retenu (`selected`) est cerclé de blanc et marqué `aria-current`, et
  * l'autre s'estompe (`dimmed`). Le groupe est exposé aux lecteurs d'écran comme un groupe nommé par
