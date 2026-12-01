@@ -97,7 +97,7 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     expect(attack.getByRole('button', { name: 'Tirer un missile' })).toBeInTheDocument();
     expect(attack.getByRole('button', { name: 'Tirer une torpille' })).toBeInTheDocument();
     expect(within(group('Défense')).getByRole('button', { name: 'Réparer' })).toBeInTheDocument();
-    expect(screen.getByText(/Une seule action Tactique par activation/)).toBeInTheDocument();
+    expect(screen.getByText('Choisir 1 mode par activation')).toBeInTheDocument();
   });
 
   it('garde visibles et désactivés l’hélicoptère (attaque) et le leurre (défense)', async () => {
@@ -182,5 +182,22 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     );
     expect(screen.getByText(/Sélectionnez une unité sur la carte/)).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Tactique' })).not.toBeInTheDocument();
+  });
+
+  it('met en évidence le mode retenu : Défense après une réparation, l’autre mode estompé', async () => {
+    const user = await startAndSelect(mission(['hull']));
+    expect(group('Attaque')).not.toHaveAttribute('aria-current');
+    expect(group('Défense')).not.toHaveAttribute('aria-current');
+    await repairHull(user);
+    expect(group('Défense')).toHaveAttribute('aria-current', 'true');
+    expect(group('Attaque')).not.toHaveAttribute('aria-current');
+  });
+
+  it('met en évidence le mode en préparation : Attaque dès l’ouverture d’un brouillon de tir', async () => {
+    const user = await startAndSelect(mission(['hull']));
+    await user.click(screen.getByRole('button', { name: 'Tirer un missile' }));
+    expect(group('Attaque')).toHaveAttribute('aria-current', 'true');
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(group('Attaque')).not.toHaveAttribute('aria-current');
   });
 });

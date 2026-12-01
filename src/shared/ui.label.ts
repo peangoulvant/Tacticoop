@@ -235,7 +235,14 @@ export const commandGroupText = {
   defense: 'Défense',
   done: 'Fait',
   tacticalRule: 'Une seule action Tactique par activation : attaque ou défense.',
+  tacticalHint: 'Choisir 1 mode par activation',
+  detectionSubtitle: 'Rechercher des contacts dans la zone',
 };
+
+/** Sous-titre du groupe Mobilité : le déplacement maximal de l'unité (contraintes comprises). */
+export function mobilitySubtitle(movement: number): string {
+  return `Déplacer le navire (max. ${movement} hexagone${movement > 1 ? 's' : ''})`;
+}
 
 /**
  * Motif affiché quand le créneau d'une action est déjà pris pendant l'activation : un texte par

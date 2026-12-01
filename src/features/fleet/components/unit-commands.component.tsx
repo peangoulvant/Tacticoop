@@ -4,6 +4,8 @@ import * as engine from '../../../engine';
 import * as labelEngine from '../../../shared/engine.label';
 import * as labels from '../../../shared/ui.label';
 import { startFireDraft, startMoveDraft, startRepairDraft, startSweepDraft } from '../../commands';
+import { useFireDraftStore } from '../../../store/fire-draft.store';
+import { useRepairDraftStore } from '../../../store/repair-draft.store';
 import { CommandGroup } from './command-group.component';
 
 /**
@@ -222,6 +224,24 @@ function SweepButton({ mission, unit }: { mission: engine.MissionState; unit: en
 }
 
 /**
+ * Mode Tactique retenu pour cette activation : « attack » ou « defense » quand une action de ce
+ * mode est faite ce cycle ou en préparation (brouillon de tir, de réparation), sinon `null`. Sert
+ * seulement à mettre le mode en évidence : l'exclusion est une règle du moteur (AB-58).
+ */
+function useTacticalMode(
+  mission: engine.MissionState,
+  unit: engine.Unit,
+): 'attack' | 'defense' | null {
+  const firing = useFireDraftStore((s) => s.unitId) === unit.id;
+  const repairing = useRepairDraftStore((s) => s.unitId) === unit.id;
+  const used = (kind: engine.SpecialActionKind) =>
+    engine.usedActionDuringCycle(unit, kind, mission.cycle);
+  if (firing || engine.WEAPON_KINDS.some((weapon) => used(engine.FIRE_ACTION[weapon])))
+    return 'attack';
+  return repairing || used('repair') ? 'defense' : null;
+}
+
+/**
  * Boutons de commande d'une unité alliée, rangés par catégorie (AB-58) : Mobilité (Déplacement),
  * Détection (Balayage) et Tactique, où l'attaque (tirs, hélicoptère) et la défense (réparation,
  * leurre) s'excluent dans une même activation (« Terminer l'activation » est en haut de la fiche,
@@ -243,41 +263,59 @@ export function UnitCommands({
   ];
   const ended = mission.outcome !== null;
   const group = labels.commandGroupText;
+  const mode = useTacticalMode(mission, unit);
   return (
     <Stack spacing={1.25}>
-      <CommandGroup title={group.mobility} done={unit.hasMoved}>
-        <Button
-          variant="outlined"
-          disabled={ended || engine.moveBlocker(mission.units, unit) !== null}
-          onClick={() => startMoveDraft(unit.id)}
+      <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
+        <CommandGroup
+          title={group.mobility}
+          subtitle={labels.mobilitySubtitle(unit.movement)}
+          done={unit.hasMoved}
         >
-          Déplacement
-        </Button>
-      </CommandGroup>
-      <CommandGroup title={group.detection} done={engine.isSlotUsed(unit, 'sweep', mission.cycle)}>
-        <SweepButton mission={mission} unit={unit} />
-      </CommandGroup>
+          <Button
+            variant="outlined"
+            fullWidth
+            disabled={ended || engine.moveBlocker(mission.units, unit) !== null}
+            onClick={() => startMoveDraft(unit.id)}
+          >
+            Déplacement
+          </Button>
+        </CommandGroup>
+        <CommandGroup
+          title={group.detection}
+          subtitle={group.detectionSubtitle}
+          done={engine.isSlotUsed(unit, 'sweep', mission.cycle)}
+        >
+          <SweepButton mission={mission} unit={unit} />
+        </CommandGroup>
+      </Box>
       <CommandGroup
         title={group.tactical}
+        hint={group.tacticalHint}
         done={engine.isSlotUsed(unit, 'fire_missile', mission.cycle)}
       >
-        <Typography variant="caption" color="text.secondary">
-          {group.tacticalRule}
-        </Typography>
-        <CommandGroup title={group.attack} nested>
-          <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: '1fr 1fr' }}>
+        <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
+          <CommandGroup
+            title={group.attack}
+            nested
+            selected={mode === 'attack'}
+            dimmed={mode === 'defense'}
+          >
             {engine.WEAPON_KINDS.map((weapon) => (
               <FireButton key={weapon} mission={mission} unit={unit} weapon={weapon} />
             ))}
             <ReservedCommand label="Lancer hélicoptère" />
-          </Box>
-        </CommandGroup>
-        <CommandGroup title={group.defense} nested>
-          <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: '1fr 1fr' }}>
+          </CommandGroup>
+          <CommandGroup
+            title={group.defense}
+            nested
+            selected={mode === 'defense'}
+            dimmed={mode === 'attack'}
+          >
             <RepairButton mission={mission} unit={unit} />
             <ReservedCommand label="Déployer leurre" />
-          </Box>
-        </CommandGroup>
+          </CommandGroup>
+        </Box>
       </CommandGroup>
       {[reason, ...ownReasons].map(
         (text) =>

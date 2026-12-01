@@ -49,7 +49,12 @@ export type {
   ShipSpec,
   SpecialActionKind,
 } from './config/game.config';
-export { availableFromCycle, cooldownRemaining, isSlotUsed } from './units/special-action.service';
+export {
+  availableFromCycle,
+  cooldownRemaining,
+  isSlotUsed,
+  usedActionDuringCycle,
+} from './units/special-action.service';
 export {
   CONSTRAINTS,
   DIFFICULTIES,
