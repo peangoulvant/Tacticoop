@@ -206,7 +206,7 @@ describe('texte du journal de chaque événement (D-11)', () => {
       projectileId: 'P-4',
     } as const;
     expect(eventLabel({ ...attempt, intercepted: true })).toBe(
-      'Frégate DA : défense antimissile : missile P-4 intercepté',
+      'Un missile ennemi a été neutralisé par Frégate DA',
     );
     expect(eventLabel({ ...attempt, intercepted: false })).toBe(
       'Frégate DA : défense antimissile : missile P-4 non intercepté',
@@ -223,7 +223,7 @@ describe('texte du journal de chaque événement (D-11)', () => {
         shipClass: 'fremm',
       }),
     ).toBe(
-      'FREMM multimission : signal perdu pour le missile lancé, missile probablement neutralisé',
+      "FREMM multimission : signal perdu, le missile a probablement été neutralisé par l'adversaire ou l'impact a échoué",
     );
   });
 

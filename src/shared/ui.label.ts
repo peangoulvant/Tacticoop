@@ -546,16 +546,22 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
     category: 'impact',
     tone: 'unfavorable',
     unit: shipLabelOf(event.shipClass),
-    action: `signal perdu pour le ${weaponLabel[event.weapon]} lancé, ${weaponLabel[event.weapon]} probablement neutralisé`,
+    action: `signal perdu, le ${weaponLabel[event.weapon]} a probablement été neutralisé par l'adversaire ou l'impact a échoué`,
   }),
-  INTERCEPTION_ATTEMPTED: (event) => ({
-    category: 'fire',
-    tone: event.intercepted ? 'favorable' : 'neutral',
-    unit: shipLabelOf(event.shipClass),
-    action: event.intercepted
-      ? `défense antimissile : missile ${event.projectileId} intercepté`
-      : `défense antimissile : missile ${event.projectileId} non intercepté`,
-  }),
+  INTERCEPTION_ATTEMPTED: (event) =>
+    event.intercepted
+      ? {
+          category: 'fire',
+          tone: 'favorable',
+          unit: null,
+          action: `Un missile ennemi a été neutralisé par ${shipLabelOf(event.shipClass)}`,
+        }
+      : {
+          category: 'fire',
+          tone: 'neutral',
+          unit: shipLabelOf(event.shipClass),
+          action: `défense antimissile : missile ${event.projectileId} non intercepté`,
+        },
   COMPONENT_REPAIRED: (event) => ({
     category: 'systems',
     tone: 'favorable',
