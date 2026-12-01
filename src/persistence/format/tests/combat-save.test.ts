@@ -304,6 +304,61 @@ describe('refus d’un combat incohérent', () => {
     );
   });
 
+  it('fait l’aller-retour des tentatives d’interception, et refuse leurs altérations (AB-59)', () => {
+    const attempted: engine.GameEvent = {
+      type: 'INTERCEPTION_ATTEMPTED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'frigate_da',
+      projectileId: 'P-4',
+      intercepted: true,
+    };
+    const lost: engine.GameEvent = {
+      type: 'PROJECTILE_SIGNAL_LOST',
+      cycle: 2,
+      projectileId: 'P-4',
+      weapon: 'missile',
+      shipClass: 'fremm',
+    };
+    const result = parseSave(serializeSave(combatMission(), [attempted, lost], SAVED_AT));
+    expect(result.ok && result.save.events).toEqual([attempted, lost]);
+    expectInvalid(
+      parseTampered((s) => (s.events[0].shipClass = 'yacht'), [structuredClone(lost)]),
+      /événement/,
+    );
+    const tamper = (mutate: (e: Tampered) => void) =>
+      parseTampered((s) => mutate(s.events[0]), [structuredClone(attempted)]);
+    expectInvalid(
+      tamper((e) => (e.intercepted = 'oui')),
+      /événement/,
+    );
+    expectInvalid(
+      tamper((e) => (e.projectileId = 'missile')),
+      /événement/,
+    );
+  });
+
+  it('refuse des munitions de défense ou des tentatives d’interception altérées (AB-59)', () => {
+    expectInvalid(
+      parseTampered((s) => (s.state.units[0].defenseAmmo = -1)),
+      /valeurs numériques/,
+    );
+    expectInvalid(
+      parseTampered((s) => (s.state.units[0].defenseAttempts = { cycle: 1, projectileIds: ['x'] })),
+      /interception/,
+    );
+    expectInvalid(
+      parseTampered(
+        (s) => (s.state.units[0].defenseAttempts = { cycle: 1, projectileIds: ['P-1', 'P-1'] }),
+      ),
+      /interception/,
+    );
+    expectInvalid(
+      parseTampered((s) => delete s.state.units[0].defenseAttempts),
+      /interception/,
+    );
+  });
+
   it('refuse un événement de combat altéré', () => {
     const bad: engine.GameEvent = {
       type: 'PROJECTILE_IMPACT',

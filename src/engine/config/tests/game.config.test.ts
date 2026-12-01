@@ -32,6 +32,24 @@ describe('defaultConfig', () => {
     expect(defaultConfig.ships[shipClass]).toMatchObject(expected);
   });
 
+  it.each([
+    ['fremm', 4],
+    ['frigate_da', 6],
+    ['frigate_asm', 2],
+    ['submarine', 0],
+    ['carrier', 0],
+  ] as const)('donne à %s %i munitions de défense active (AB-59)', (shipClass, ammo) => {
+    expect(defaultConfig.ships[shipClass].defenseAmmo).toBe(ammo);
+  });
+
+  it('paramètre la défense active automatique (AB-59)', () => {
+    expect(defaultConfig.combat.activeDefense).toEqual({
+      interceptionProbability: 0.5,
+      protectionRange: 3,
+      maxEngagementsPerCycle: 2,
+    });
+  });
+
   it('définit les scénarios arbitrés (AB-11 à AB-14)', () => {
     const { navalCombat, escort } = defaultConfig.missions;
     expect(navalCombat).toMatchObject({

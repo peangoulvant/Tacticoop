@@ -175,6 +175,29 @@ export type GameEvent =
    * s'il est connu : un tir manqué et une absence de cible ne se distinguent pas (AB-49).
    */
   | { type: 'PROJECTILE_NEUTRALISED'; cycle: number; projectileId: string; weapon: WeaponKind }
+  /**
+   * Signal perdu pour un projectile allié détruit par la défense active adverse (AB-59) : le joueur
+   * ignore la cause, d'où « probablement neutralisé ». Il nomme la classe du lanceur, jamais le défenseur.
+   */
+  | {
+      type: 'PROJECTILE_SIGNAL_LOST';
+      cycle: number;
+      projectileId: string;
+      weapon: WeaponKind;
+      shipClass: ShipClass;
+    }
+  /**
+   * Tentative d'interception d'un missile hostile par la défense active d'un bâtiment allié
+   * (AB-59). Les tentatives des bâtiments hostiles ne sont jamais annoncées.
+   */
+  | {
+      type: 'INTERCEPTION_ATTEMPTED';
+      cycle: number;
+      unitId: string;
+      shipClass: ShipClass;
+      projectileId: string;
+      intercepted: boolean;
+    }
   /** Composant d'une unité alliée réparé (AB-54) ; jamais annoncé pour un navire hostile. */
   | {
       type: 'COMPONENT_REPAIRED';

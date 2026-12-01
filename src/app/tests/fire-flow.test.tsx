@@ -62,8 +62,9 @@ function mission(
     units: [
       { ...frigate!, position: FRIGATE },
       { ...submarine!, position: options.submarineAt ?? { col: 4, row: 9 } },
-      { ...hostile!, position: options.hostileAt ?? HOSTILE_AT },
-      ...others.map((u, i) => ({ ...u, position: farAway[i]! })),
+      // Sans munitions de défense active : ce parcours teste le tir, pas l'interception (AB-59).
+      { ...hostile!, defenseAmmo: 0, position: options.hostileAt ?? HOSTILE_AT },
+      ...others.map((u, i) => ({ ...u, defenseAmmo: 0, position: farAway[i]! })),
     ],
     friendContacts,
     nextContactNumber: friendContacts.length + 1,

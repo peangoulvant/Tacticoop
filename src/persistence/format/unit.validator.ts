@@ -22,7 +22,14 @@ function checkUnitIdentity(unit: Json): Problem {
   return isShipClass(unit.shipClass) ? null : `classe de bâtiment inconnue pour l’unité ${unit.id}`;
 }
 
-const UNIT_COUNTERS = ['hp', 'movement', 'missiles', 'torpedoes', 'helicopters'] as const;
+const UNIT_COUNTERS = [
+  'hp',
+  'movement',
+  'missiles',
+  'torpedoes',
+  'helicopters',
+  'defenseAmmo',
+] as const;
 
 /** Cycle du dernier usage de chaque action spéciale : une action connue, un cycle positif (AB-34). */
 function checkSpecialActionCycles(unit: Json): Problem {
@@ -33,6 +40,18 @@ function checkSpecialActionCycles(unit: Json): Problem {
     ([kind, cycle]) => isOneOf(engine.SPECIAL_ACTION_KINDS, kind) && isPositive(cycle),
   );
   return valid ? null : `usages d’actions spéciales invalides pour l’unité ${String(unit.id)}`;
+}
+
+/** Tentatives d'interception du cycle : un cycle positif ou nul et des identifiants de projectile (AB-59). */
+function checkDefenseAttempts(unit: Json): Problem {
+  const attempts = unit.defenseAttempts;
+  const valid =
+    isRecord(attempts) &&
+    isCount(attempts.cycle) &&
+    Array.isArray(attempts.projectileIds) &&
+    attempts.projectileIds.every((id) => typeof id === 'string' && /^P-[1-9]\d*$/.test(id)) &&
+    new Set(attempts.projectileIds).size === attempts.projectileIds.length;
+  return valid ? null : `tentatives d’interception invalides pour l’unité ${String(unit.id)}`;
 }
 
 /** Composants hors service : une liste de composants connus, sans doublon (AB-54). */
@@ -57,7 +76,10 @@ function checkUnitState(unit: Json, map: engine.GameMap): Problem {
     return `valeurs numériques invalides pour l’unité ${String(unit.id)}`;
   }
   return (
-    checkActivationFlags(unit) ?? checkSpecialActionCycles(unit) ?? checkDisabledComponents(unit)
+    checkActivationFlags(unit) ??
+    checkSpecialActionCycles(unit) ??
+    checkDisabledComponents(unit) ??
+    checkDefenseAttempts(unit)
   );
 }
 

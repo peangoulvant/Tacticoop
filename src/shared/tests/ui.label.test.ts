@@ -197,6 +197,36 @@ describe('texte du journal de chaque événement (D-11)', () => {
     );
   });
 
+  it('annonce une tentative d’interception, réussie ou non (AB-59)', () => {
+    const attempt = {
+      type: 'INTERCEPTION_ATTEMPTED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'frigate_da',
+      projectileId: 'P-4',
+    } as const;
+    expect(eventLabel({ ...attempt, intercepted: true })).toBe(
+      'Un missile ennemi a été neutralisé par Frégate DA',
+    );
+    expect(eventLabel({ ...attempt, intercepted: false })).toBe(
+      'Frégate DA : défense antimissile : missile P-4 non intercepté',
+    );
+  });
+
+  it('annonce un signal perdu pour un projectile allié intercepté (AB-59)', () => {
+    expect(
+      eventLabel({
+        type: 'PROJECTILE_SIGNAL_LOST',
+        cycle: 2,
+        projectileId: 'P-4',
+        weapon: 'missile',
+        shipClass: 'fremm',
+      }),
+    ).toBe(
+      "FREMM multimission : signal perdu, le missile a probablement été neutralisé par l'adversaire ou l'impact a échoué",
+    );
+  });
+
   it('annonce la réparation d’un composant et la perte de PV de la coque (AB-54)', () => {
     expect(
       eventLabel({

@@ -10,10 +10,11 @@ import { checkMissionState } from './save.validator';
  * version 5 ajoute les contacts du camp hostile (AB-35) ; la version 6 rend les unités hostiles
  * activables par l'IA (AB-39) ; la version 7 ajoute les projectiles et les pertes (AB-44 à AB-49) ; la version 8 ajoute la case et l'auteur de chaque perte, pour l'épave (AB-52) ; la version 11
  * retire le drapeau d'action spéciale des unités : les créneaux de l'activation se déduisent du cycle du dernier
- * usage de chaque action (AB-58). Toute autre version est refusée (les versions 9 et 10 portent les
- * composants hors service, AB-54, et l'ancien drapeau) : aucune migration n'existe en V1 (AB-08).
+ * usage de chaque action (AB-58) ; la version 12 ajoute les munitions de la défense active
+ * automatique, ses tentatives par cycle et l'événement de signal perdu (AB-59). Toute autre version est refusée (les versions 9
+ * et 10 portent les composants hors service, AB-54, et l'ancien drapeau) : aucune migration n'existe en V1 (AB-08).
  */
-export const SAVE_SCHEMA_VERSION = 11;
+export const SAVE_SCHEMA_VERSION = 12;
 
 /** Pourquoi une sauvegarde est refusée (diagnostic ; aucun message n'est affiché au joueur, voir AB-08). */
 export const SaveErrorCode = {
