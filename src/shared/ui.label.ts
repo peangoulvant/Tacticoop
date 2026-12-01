@@ -222,6 +222,32 @@ export function sweepResultLabel(identified: number): string {
 
 /*****************************
  *
+ * PARTIE CATÉGORIES D'ACTIONS
+ *
+ *****************************/
+
+/** Titres des groupes de commandes de la fiche d'unité (AB-58) et mention d'un créneau déjà pris. */
+export const commandGroupText = {
+  mobility: 'Mobilité',
+  detection: 'Détection',
+  tactical: 'Tactique',
+  attack: 'Attaque',
+  defense: 'Défense',
+  done: 'Fait',
+  tacticalRule: 'Une seule action Tactique par activation : attaque ou défense.',
+};
+
+/**
+ * Motif affiché quand le créneau d'une action est déjà pris pendant l'activation : un texte par
+ * créneau, plus clair que le message générique du moteur (le code de refus est le même, AB-58).
+ */
+export const slotUsedText: Record<engine.ActionSlot, string> = {
+  detection: 'Le balayage a déjà été fait pendant cette activation.',
+  tactical: commandGroupText.tacticalRule,
+};
+
+/*****************************
+ *
  * PARTIE RÉPARATION
  *
  *****************************/

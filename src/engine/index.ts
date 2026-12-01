@@ -28,7 +28,7 @@ export {
   SPECIAL_ACTION_KINDS,
   WEAPON_KINDS,
 } from './config/game.config';
-export type { ComponentKind, WeaponKind } from './config/game.config';
+export type { ActionSlot, ComponentKind, WeaponKind } from './config/game.config';
 export type {
   FireRefusal,
   Loss,
@@ -49,7 +49,7 @@ export type {
   ShipSpec,
   SpecialActionKind,
 } from './config/game.config';
-export { availableFromCycle, cooldownRemaining } from './units/special-action.service';
+export { availableFromCycle, cooldownRemaining, isSlotUsed } from './units/special-action.service';
 export {
   CONSTRAINTS,
   DIFFICULTIES,
