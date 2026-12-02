@@ -35,11 +35,16 @@ export interface Decoy {
  */
 export type DecoySource = { shipClass: ShipClass } | { targetType: ContactTargetType } | null;
 
-/** Leurre tel qu'un camp le connaît : jamais ses projectiles testés, son déployeur exact ni son expiration. */
+/** Leurre tel qu'un camp le connaît : jamais ses projectiles testés ni son déployeur exact. */
 export interface ObservedDecoy {
   id: string;
   side: Side;
   weapon: WeaponKind;
   position: Hex;
   source: DecoySource;
+  /**
+   * Cycles d'existence restants si rien ne se passe, le cycle courant compris : 3 le cycle du
+   * déploiement, 1 le dernier cycle (le leurre disparaît à sa clôture).
+   */
+  cyclesLeft: number;
 }

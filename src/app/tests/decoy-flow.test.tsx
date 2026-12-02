@@ -229,6 +229,8 @@ describe('fiche d’un leurre (AB-60)', () => {
     expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
     expect(screen.getByLabelText('Statut')).toHaveTextContent('ACTIVE');
     expect(screen.getByLabelText('Source')).toHaveTextContent('Frégate DA');
+    expect(screen.getByLabelText('Source')).toHaveAttribute('data-tone', 'friend');
+    expect(screen.getByLabelText('Durée restante')).toHaveTextContent('3 cycles');
     expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
   });
 
@@ -243,6 +245,9 @@ describe('fiche d’un leurre (AB-60)', () => {
     await startAndSelect(state);
     select('D-h-1');
     expect(screen.getByLabelText('Source')).toHaveTextContent('Inconnue');
+    // La source d'un leurre hostile est en rouge ; au dernier cycle il reste « 1 cycle ».
+    expect(screen.getByLabelText('Source')).toHaveAttribute('data-tone', 'hostile');
+    expect(screen.getByLabelText('Statut')).toHaveAttribute('data-tone', 'friend');
     act(() =>
       useGameStore.getState().restore(
         {
@@ -262,6 +267,21 @@ describe('fiche d’un leurre (AB-60)', () => {
       ),
     );
     expect(screen.getByLabelText('Source')).toHaveTextContent('Sous-marin hostile');
+  });
+
+  it('dit « 1 cycle » au dernier cycle du leurre, « 2 cycles » le cycle précédent', async () => {
+    await startAndSelect(mission({}, { cycle: 3, decoys: [owned({ lastCycle: 3 })] }));
+    select('D-friend-frigate_da-1-1');
+    expect(screen.getByLabelText('Durée restante')).toHaveTextContent('1 cycle');
+    expect(screen.getByLabelText('Durée restante')).not.toHaveTextContent('1 cycles');
+    act(() =>
+      useGameStore
+        .getState()
+        .restore(mission({}, { cycle: 2, decoys: [owned({ lastCycle: 3 })] }), [
+          { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 2 },
+        ]),
+    );
+    expect(screen.getByLabelText('Durée restante')).toHaveTextContent('2 cycles');
   });
 
   it('alterne entre le navire et son leurre avec les flèches, sans activer l’unité depuis la vue leurre', async () => {

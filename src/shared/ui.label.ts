@@ -336,9 +336,15 @@ export const decoyPanelText = {
   active: 'ACTIVE',
   source: 'Source',
   unknownSource: 'Inconnue',
+  remaining: 'Durée restante',
   previousView: 'Vue précédente',
   nextView: 'Vue suivante',
 };
+
+/** Cycles d'existence restants d'un leurre. Exemple : « 3 cycles », « 1 cycle ». */
+export function decoyCyclesLabel(cycles: number): string {
+  return `${cycles} cycle${cycles > 1 ? 's' : ''}`;
+}
 
 /** Titre de la fiche d'un leurre. Exemple : « Leurre antitorpille ». */
 export function decoyTitle(weapon: engine.WeaponKind): string {

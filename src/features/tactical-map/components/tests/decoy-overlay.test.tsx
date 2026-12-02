@@ -19,6 +19,7 @@ describe('leurres sur la carte', () => {
         weapon: 'missile',
         position: { col: 3, row: 2 },
         source: { shipClass: 'fremm' },
+        cyclesLeft: 3,
       },
       {
         id: 'D-b-2',
@@ -26,6 +27,7 @@ describe('leurres sur la carte', () => {
         weapon: 'torpedo',
         position: { col: 9, row: 6 },
         source: null,
+        cyclesLeft: 3,
       },
     ];
     render(
@@ -40,6 +42,36 @@ describe('leurres sur la carte', () => {
     expect(screen.getByText('leurre antitorpille ennemi')).toBeInTheDocument();
   });
 
+  it('teinte en rouge l’illustration d’un leurre hostile, pas celle d’un leurre allié', () => {
+    const decoys: engine.ObservedDecoy[] = [
+      {
+        id: 'D-a-1',
+        side: 'friend',
+        weapon: 'missile',
+        position: { col: 3, row: 2 },
+        source: null,
+        cyclesLeft: 3,
+      },
+      {
+        id: 'D-b-2',
+        side: 'hostile',
+        weapon: 'missile',
+        position: { col: 9, row: 6 },
+        source: null,
+        cyclesLeft: 1,
+      },
+    ];
+    const { container } = render(
+      <svg>
+        <DecoyLayer decoys={decoys} occupiedHexes={[]} selectedId={null} />
+      </svg>,
+    );
+    const imageOf = (id: string) => screen.getByTestId(`decoy-${id}`).querySelector('image');
+    expect(imageOf('D-a-1')).not.toHaveAttribute('filter');
+    expect(imageOf('D-b-2')).toHaveAttribute('filter', 'url(#decoy-hostile-tint)');
+    expect(container.querySelector('filter#decoy-hostile-tint')).not.toBeNull();
+  });
+
   it('cerne le leurre sélectionné, et pose un leurre à part quand la case est partagée', () => {
     const decoys: engine.ObservedDecoy[] = [
       {
@@ -48,6 +80,7 @@ describe('leurres sur la carte', () => {
         weapon: 'missile',
         position: { col: 3, row: 2 },
         source: null,
+        cyclesLeft: 3,
       },
       {
         id: 'D-a-2',
@@ -55,6 +88,7 @@ describe('leurres sur la carte', () => {
         weapon: 'torpedo',
         position: { col: 3, row: 2 },
         source: null,
+        cyclesLeft: 3,
       },
     ];
     render(

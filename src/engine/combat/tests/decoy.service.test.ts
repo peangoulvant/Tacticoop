@@ -307,6 +307,7 @@ describe('ce qu’un camp connaît des leurres (AB-60)', () => {
         weapon: 'missile',
         position: { col: 15, row: 4 },
         source: { shipClass: 'fremm' },
+        cyclesLeft: 3,
       },
     ]);
   });
@@ -324,10 +325,35 @@ describe('ce qu’un camp connaît des leurres (AB-60)', () => {
         weapon: 'missile',
         position: { col: 7, row: 4 },
         source: null,
+        cyclesLeft: 3,
       },
     ]);
     const far = mission([decoy('D-h-1', 'hostile', 8)], [], units);
     expect(observedDecoys(far, 'friend', defaultConfig)).toEqual([]);
+  });
+});
+
+describe('cycles restants d’un leurre (AB-60)', () => {
+  const units = [makeUnit('a', 'friend', 'fremm', { col: 4, row: 4 })];
+
+  it('compte le cycle courant : 3 le cycle du déploiement, 1 le dernier cycle', () => {
+    const placed = deployedDecoy(units[0]!, 'missile', { col: 6, row: 4 }, 4, defaultConfig);
+    const left = (cycle: number) =>
+      observedDecoys(mission([placed], [], units, cycle), 'friend', defaultConfig)[0]?.cyclesLeft;
+    expect([left(4), left(5), left(6)]).toEqual([3, 2, 1]);
+  });
+
+  it('suit la durée paramétrée', () => {
+    const placed = deployedDecoy(
+      units[0]!,
+      'missile',
+      { col: 6, row: 4 },
+      1,
+      withDecoys({ lifetimeCycles: 5 }),
+    );
+    expect(
+      observedDecoys(mission([placed], [], units, 1), 'friend', defaultConfig)[0]?.cyclesLeft,
+    ).toBe(5);
   });
 });
 

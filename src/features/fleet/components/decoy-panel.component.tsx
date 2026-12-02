@@ -1,4 +1,5 @@
 import { Box, IconButton, Stack, Typography } from '@mui/material';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LastPageIcon from '@mui/icons-material/LastPage';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
@@ -15,22 +16,27 @@ import { ViewArrows } from './view-arrows.component';
 
 /**
  * Carte d'information de la fiche d'un leurre : icône, intitulé et valeur. Même style que les
- * cartes de composants de la fiche d'un navire ; verte quand la valeur est une bonne nouvelle.
+ * cartes de composants de la fiche d'un navire ; verte par défaut, rouge pour ce qui vient d'une
+ * unité hostile.
  */
 function InfoCard({
   icon: Icon,
   title,
   children,
   color,
+  tone = 'friend',
 }: {
   icon: SvgIconComponent;
   title: string;
   children: ReactNode;
   color: string;
+  /** Camp de l'information : `hostile` pour ce qui vient de l'adversaire (carte rouge). */
+  tone?: engine.Side;
 }) {
   return (
     <Box
       aria-label={title}
+      data-tone={tone}
       sx={{
         display: 'flex',
         flexDirection: 'column',
@@ -58,7 +64,8 @@ function InfoCard({
 }
 
 /**
- * Fiche d'un leurre sélectionné (AB-60) : son illustration, son statut et sa source. « Terminer
+ * Fiche d'un leurre sélectionné (AB-60) : son illustration, son statut, sa source (en rouge pour
+ * un leurre hostile) et les cycles qu'il lui reste. « Terminer
  * l'activation » reste affiché pour garder la mise en page de la fiche d'un navire, mais désactivé :
  * un leurre n'a pas d'activation. Les flèches alternent avec le navire de la case.
  */
@@ -70,6 +77,7 @@ export function DecoyPanel({
   views: readonly PanelView[];
 }) {
   const text = labels.decoyPanelText;
+  const hostile = decoy.side === 'hostile';
   return (
     <Stack spacing={1.5}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
@@ -101,9 +109,19 @@ export function DecoyPanel({
             {text.active}
           </Typography>
         </InfoCard>
-        <InfoCard icon={PersonSearchIcon} title={text.source} color={palette.good}>
+        <InfoCard
+          icon={PersonSearchIcon}
+          title={text.source}
+          color={hostile ? palette.projectileHostile : palette.good}
+          tone={decoy.side}
+        >
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {labels.decoySourceLabel(decoy.source)}
+          </Typography>
+        </InfoCard>
+        <InfoCard icon={AccessTimeIcon} title={text.remaining} color={palette.good}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {labels.decoyCyclesLabel(decoy.cyclesLeft)}
           </Typography>
         </InfoCard>
       </Stack>

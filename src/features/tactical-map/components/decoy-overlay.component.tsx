@@ -9,7 +9,7 @@ import { HEX_POINTS, hexCenter } from '../services/hex-geometry.service';
  * Leurres sur la carte (AB-60) : ceux que le joueur connaît (`observeFriend`), ses leurres toujours,
  * ceux de l'adversaire seulement à portée de détection. Chacun est l'illustration de son type
  * (`decoyIcon`) sur une pastille pointillée à la couleur de son camp, cerclée de blanc quand il est
- * sélectionné. Un leurre n'est pas une unité : il partage la case d'un navire ; il est alors réduit et
+ * sélectionné ; l'illustration d'un leurre hostile est teintée en rouge (`HOSTILE_TINT`). Un leurre n'est pas une unité : il partage la case d'un navire ; il est alors réduit et
  * posé en bas à droite de la case, au-dessus du navire, et plusieurs leurres d'une case s'alignent.
  */
 
@@ -20,6 +20,20 @@ import { HEX_POINTS, hexCenter } from '../services/hex-geometry.service';
  */
 const ALONE = { radius: 6.2, icon: 10.6 };
 const SHARED = { radius: 3.9, icon: 6.8, spread: 8, x: 4.6, y: 6.2 };
+
+/** Filtre qui teinte en rouge hostile une illustration blanche, en gardant sa forme (son opacité). */
+const HOSTILE_TINT = 'decoy-hostile-tint';
+
+function HostileTintFilter() {
+  return (
+    <defs>
+      <filter id={HOSTILE_TINT} colorInterpolationFilters="sRGB">
+        <feFlood floodColor={palette.projectileHostile} result="tint" />
+        <feComposite in="tint" in2="SourceAlpha" operator="in" />
+      </filter>
+    </defs>
+  );
+}
 
 /** Taille et position d'un leurre dans sa case. */
 function layoutOf(
@@ -78,6 +92,7 @@ function DecoyMarker({
         width={layout.icon}
         height={layout.icon}
         preserveAspectRatio="xMidYMid meet"
+        filter={decoy.side === 'hostile' ? `url(#${HOSTILE_TINT})` : undefined}
       />
     </g>
   );
@@ -96,6 +111,7 @@ export function DecoyLayer({
 }) {
   return (
     <>
+      <HostileTintFilter />
       {decoys.map((decoy) => (
         <DecoyMarker
           key={decoy.id}

@@ -158,8 +158,9 @@ function sourceOf(decoy: Decoy, side: Side, contacts: readonly Contact[]): Decoy
 /**
  * Leurres que `side` connaît : les siens, toujours ; ceux de l'adversaire dès qu'ils sont à
  * `projectileDetectionRange` hexagones d'une de ses unités, sans tirage (même règle que les
- * projectiles, AB-49). Ni les projectiles déjà testés, ni le déployeur exact, ni l'expiration ne
- * sont exposés ; la source est celle que `side` connaît (`sourceOf`).
+ * projectiles, AB-49). Ni les projectiles déjà testés ni le déployeur exact ne sont exposés ; la
+ * source est celle que `side` connaît (`sourceOf`), et les cycles restants se lisent comme ceux d'un
+ * projectile à sa position : ce que la règle de durée (3 cycles) donne à qui voit le leurre.
  */
 export function observedDecoys(
   mission: MissionState,
@@ -180,5 +181,6 @@ export function observedDecoys(
       weapon: d.weapon,
       position: d.position,
       source: sourceOf(d, side, contacts),
+      cyclesLeft: d.lastCycle - mission.cycle + 1,
     }));
 }

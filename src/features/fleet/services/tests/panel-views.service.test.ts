@@ -5,7 +5,7 @@ import { neighbourView, panelViewsAt } from '../panel-views.service';
 const HERE = { col: 4, row: 4 };
 const unit = { id: 'u', position: HERE } as engine.Unit;
 function decoy(id: string, position = HERE): engine.ObservedDecoy {
-  return { id, weapon: 'torpedo', side: 'friend', position, source: null };
+  return { id, weapon: 'torpedo', side: 'friend', position, source: null, cyclesLeft: 3 };
 }
 
 describe('vues de la fiche d’une case (AB-60)', () => {
