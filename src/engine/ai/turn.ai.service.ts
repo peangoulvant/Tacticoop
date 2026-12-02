@@ -1,10 +1,11 @@
 /*
- * Tour de l'IA (AB-35, AB-39, AB-58) : une unité ennemie est activée et joue, dans cet ordre : (1) la
- * réparation d'un composant qui l'empêche d'attaquer ou de se déplacer, (2) le balayage si la
- * politique le veut, (3) le déplacement vers son objectif ou son contact, (4) le tir si elle le peut
- * (AB-50), sinon (5) la réparation d'un autre composant ; puis elle termine son activation. Elle
+ * Tour de l'IA (AB-35, AB-39, AB-58, AB-60) : une unité ennemie est activée et joue, dans cet ordre :
+ * (1) la réparation d'un composant qui l'empêche d'attaquer ou de se déplacer, (2) le balayage si la
+ * politique le veut, (3) le déplacement vers son objectif ou son contact, (4) un leurre si un
+ * projectile adverse identifié la menace, (5) le tir si elle le peut (AB-50), sinon (6) la réparation
+ * d'un autre composant ; puis elle termine son activation. Elle
  * utilise les mêmes commandes que le joueur (`unit-commands.service.ts`), dans les mêmes créneaux :
- * l'attaque et la défense (réparation) s'excluent dans une même activation.
+ * l'attaque et la défense (réparation, leurre) s'excluent dans une même activation.
  * Ses propres actions ne produisent aucun événement (AB-41, SF-06 §5), mais chacune fait progresser
  * les projectiles (AB-58) : les événements de cette progression (projectile hostile détecté,
  * impact subi, tir ami résolu) sont conservés et rendus avec l'état, pour le journal du joueur
@@ -16,8 +17,16 @@
 import type { GameConfig } from '../config/game.config';
 import type { CommandResult, MissionState, Progress } from '../core/game.types';
 import { restoreRng } from '../core/rng.service';
-import { finishActivation, fire, moveUnit, repair, sweep } from '../core/unit-commands.service';
+import {
+  deployDecoy,
+  finishActivation,
+  fire,
+  moveUnit,
+  repair,
+  sweep,
+} from '../core/unit-commands.service';
 import { observeHostile } from '../detection/observation.service';
+import { chooseDecoy } from './decoy.ai.service';
 import { chooseShot } from './engagement.ai.service';
 import { intentOf } from './objective.ai.service';
 import { chooseBlockingRepair, chooseRepair } from './repair.ai.service';
@@ -84,6 +93,20 @@ function moveTowardIntent(current: Progress, unitId: string, config: GameConfig)
 }
 
 /**
+ * Déploie un leurre si un projectile adverse identifié la menace (AB-60, `PROPOSÉ`) : le créneau
+ * tactique est alors pris, et l'unité ne tire pas dans cette activation. Sans leurre disponible
+ * (stock, délai de récupération), la commande est refusée et l'unité tire normalement.
+ */
+function deployDecoyIfThreatened(current: Progress, unitId: string, config: GameConfig): Progress {
+  const observation = observeHostile(current.state, config);
+  const unit = observation.units.find((u) => u.id === unitId);
+  const decoy = unit && chooseDecoy(observation, unit, config);
+  return decoy
+    ? after(deployDecoy(current.state, { unitId, ...decoy }, config, 'hostile'), current)
+    : current;
+}
+
+/**
  * Tire, après son déplacement, sur le contact identifié le plus proche si un tir est permis
  * (AB-50, `PROPOSÉ`). La portée se mesure depuis la position courante, comme pour le joueur.
  */
@@ -110,7 +133,7 @@ function repairIfNeeded(current: Progress, unitId: string, config: GameConfig): 
 
 /**
  * Réaction ennemie à une activation alliée achevée (AB-39) : une unité disponible, choisie selon
- * AB-38, joue son activation entière (balayage, déplacement, tir, réparation) ; sans unité
+ * AB-38, joue son activation entière (balayage, déplacement, leurre, tir, réparation) ; sans unité
  * disponible, la réaction est passée sans effet (`mission` est alors rendue telle quelle, sans
  * événement). Une unité détruite en cours d'activation (par la progression d'une de ses actions)
  * n'a plus d'actions : les suivantes sont sans effet et son activation est achevée d'office.
@@ -122,7 +145,8 @@ export function reactToFriendActivation(mission: MissionState, config: GameConfi
   const repaired = repairBlockingFirst(start, unit.id, config);
   const swept = sweepIfWanted(repaired, unit.id, config);
   const moved = moveTowardIntent(swept, unit.id, config);
-  const engaged = repairIfNeeded(fireIfPossible(moved, unit.id, config), unit.id, config);
+  const defended = deployDecoyIfThreatened(moved, unit.id, config);
+  const engaged = repairIfNeeded(fireIfPossible(defended, unit.id, config), unit.id, config);
   return after(finishActivation(engaged.state, { unitId: unit.id }, config, 'hostile'), engaged);
 }
 

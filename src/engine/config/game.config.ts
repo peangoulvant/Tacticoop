@@ -23,6 +23,11 @@ export interface ShipSpec {
   helicopters: number;
   /** Munitions de la défense active automatique (G-09.9.7), stock indépendant des armes (AB-59). */
   defenseAmmo: number;
+  /**
+   * Leurres embarqués (G-09 §4, AB-60), par type de projectile qu'ils détournent : stocks
+   * indépendants entre eux et de ceux des armes et de la défense active.
+   */
+  decoys: Record<WeaponKind, number>;
   /** Capteurs de détection (G-08.4) ; `null` pour une unité qui ne détecte pas (porte-avions, D-04). */
   detection: DetectorSpec | null;
 }
@@ -40,16 +45,22 @@ export interface DetectorSpec {
 }
 
 /**
- * Actions spéciales d'une unité (G-07) : balayage, tirs et réparation (AB-44, AB-54). Le leurre
- * viendra s'ajouter ici, avec son délai de récupération.
+ * Actions spéciales d'une unité (G-07) : balayage, tirs, réparation et déploiement d'un leurre
+ * (AB-44, AB-54, AB-60), chacune avec son délai de récupération.
  */
-export const SPECIAL_ACTION_KINDS = ['sweep', 'fire_missile', 'fire_torpedo', 'repair'] as const;
+export const SPECIAL_ACTION_KINDS = [
+  'sweep',
+  'fire_missile',
+  'fire_torpedo',
+  'repair',
+  'deploy_decoy',
+] as const;
 export type SpecialActionKind = (typeof SPECIAL_ACTION_KINDS)[number];
 
 /**
  * Créneaux d'une activation occupés par les actions spéciales (AB-58). La mobilité (déplacement) a
  * le sien, `hasMoved`, et n'est pas une action spéciale. Un créneau accepte une action par activation :
- * le **balayage** occupe la détection ; les **tirs** et la **réparation** (puis le leurre) se
+ * le **balayage** occupe la détection ; les **tirs**, la **réparation** et le **leurre** se
  * partagent le créneau tactique, qui est donc exclusif entre l'attaque et la défense.
  */
 export type ActionSlot = 'detection' | 'tactical';
@@ -63,6 +74,7 @@ export const ACTION_SLOT: Record<SpecialActionKind, ActionSlot> = {
   fire_missile: 'tactical',
   fire_torpedo: 'tactical',
   repair: 'tactical',
+  deploy_decoy: 'tactical',
 };
 
 /** Paramètres d'une action spéciale. */
@@ -182,16 +194,30 @@ export interface CombatConfig {
    */
   hullDisabledHpLoss: number;
   activeDefense: ActiveDefenseSpec;
+  decoys: DecoySpec;
 }
 
-/** Défense active automatique antimissile (G-09 §5, AB-59), valeurs provisoires. */
+/** Leurres (G-09 §4, AB-60), valeurs provisoires. */
+export interface DecoySpec {
+  /** Distance maximale, en hexagones, entre le bâtiment et l'hexagone d'eau où il déploie un leurre (au moins 1). */
+  deployRange: number;
+  /** Rayon d'effet autour du leurre, en hexagones ; 0 : le seul hexagone qu'il occupe. */
+  effectRadius: number;
+  /** Cycles d'existence, celui du déploiement compris. Exemple : 3, déployé au cycle 4, retiré à la clôture du cycle 6. */
+  lifetimeCycles: number;
+  /** Probabilité qu'un test de diversion détourne le projectile (un seul test par projectile et par leurre). */
+  diversionProbability: number;
+}
+/**
+ * Défense active automatique antimissile (G-09 §5, AB-59), valeurs provisoires. Aucun plafond de
+ * tentatives par cycle (AB-60) : seuls le stock de munitions et l'unique tentative par missile et par
+ * cycle (G-09.9.11) les limitent.
+ */
 export interface ActiveDefenseSpec {
   /** Probabilité qu'une tentative d'interception détruise le missile (G-09.9.4). */
   interceptionProbability: number;
   /** Distance maximale, en hexagones, entre le bâtiment et le missile pour tenter de l'intercepter. */
   protectionRange: number;
-  /** Tentatives d'un même bâtiment par cycle, une seule par missile (G-09.9.10, G-09.9.11). */
-  maxEngagementsPerCycle: number;
 }
 
 /** Paramètres communs de la veille (AB-20, AB-22, AB-33). */
@@ -352,7 +378,8 @@ export const defaultConfig: GameConfig = {
     suspectZoneImpactPenalty: 0.25,
     projectileDetectionRange: 3,
     hullDisabledHpLoss: 10,
-    activeDefense: { interceptionProbability: 0.5, protectionRange: 3, maxEngagementsPerCycle: 2 },
+    activeDefense: { interceptionProbability: 0.5, protectionRange: 3 },
+    decoys: { deployRange: 2, effectRadius: 0, lifetimeCycles: 3, diversionProbability: 0.6 },
   },
   detection: {
     zoneSize: 7,
@@ -367,6 +394,7 @@ export const defaultConfig: GameConfig = {
     fire_missile: { cooldownCycles: 0 },
     fire_torpedo: { cooldownCycles: 0 },
     repair: { cooldownCycles: 1 },
+    deploy_decoy: { cooldownCycles: 1 },
   },
   budget: { normal: 100, limitedMeans: 70 },
   constraints: { maxCount: 2, ammoFactor: 0.7, badWeatherMaxMovement: 2, sensorsFactor: 0.8 },
@@ -382,6 +410,7 @@ export const defaultConfig: GameConfig = {
       torpedoes: 4,
       helicopters: 1,
       defenseAmmo: 4,
+      decoys: { missile: 3, torpedo: 3 },
       detection: DETECTOR,
     },
     frigate_da: {
@@ -395,6 +424,7 @@ export const defaultConfig: GameConfig = {
       torpedoes: 2,
       helicopters: 1,
       defenseAmmo: 6,
+      decoys: { missile: 4, torpedo: 1 },
       detection: DETECTOR,
     },
     frigate_asm: {
@@ -408,6 +438,7 @@ export const defaultConfig: GameConfig = {
       torpedoes: 6,
       helicopters: 2,
       defenseAmmo: 2,
+      decoys: { missile: 1, torpedo: 4 },
       detection: DETECTOR,
     },
     submarine: {
@@ -421,6 +452,7 @@ export const defaultConfig: GameConfig = {
       torpedoes: 4,
       helicopters: 0,
       defenseAmmo: 0,
+      decoys: { missile: 0, torpedo: 3 },
       detection: DETECTOR,
     },
     carrier: {
@@ -434,6 +466,7 @@ export const defaultConfig: GameConfig = {
       torpedoes: 0,
       helicopters: 0,
       defenseAmmo: 0,
+      decoys: { missile: 0, torpedo: 0 },
       detection: null,
     },
   },

@@ -22,6 +22,7 @@ import { reactToFriendActivation } from '../ai/turn.ai.service';
 import { accept, reject } from './results.service';
 import {
   blockerRejection,
+  deployDecoy,
   finishActivation,
   fire,
   moveUnit,
@@ -91,8 +92,8 @@ const endActivation: Handler<'END_ACTIVATION'> = (mission, command, config) => {
   return completeFriendActivation(finished.state as MissionState, config, finished.events);
 };
 
-/** Les commandes d'action d'une unité (déplacement, balayage, tir, réparation). */
-type ActionCommandType = 'MOVE_UNIT' | 'SWEEP' | 'FIRE' | 'REPAIR';
+/** Les commandes d'action d'une unité (déplacement, balayage, tir, réparation, leurre). */
+type ActionCommandType = 'MOVE_UNIT' | 'SWEEP' | 'FIRE' | 'REPAIR' | 'DEPLOY_DECOY';
 
 /**
  * Commande d'action du joueur. Si la progression des projectiles qui la suit détruit l'unité qui
@@ -105,7 +106,7 @@ function endsIfActorDestroyed<T extends ActionCommandType>(action: Handler<T>): 
     if (!result.ok) return result;
     // Les commandes d'unité renvoient toujours une mission en cours.
     const after = result.state as MissionState;
-    // Les quatre commandes d'action portent toutes l'identifiant de l'unité qui agit.
+    // Les commandes d'action portent toutes l'identifiant de l'unité qui agit.
     const { unitId } = command as CommandOf<ActionCommandType>;
     const alive = after.units.some((unit) => unit.id === unitId);
     return alive ? result : completeFriendActivation(after, config, result.events);
@@ -216,6 +217,7 @@ const handlers: { [T in MissionCommand['type']]: Handler<T> } = {
   SWEEP: endsIfActorDestroyed(sweep),
   FIRE: endsIfActorDestroyed(fire),
   REPAIR: endsIfActorDestroyed(repair),
+  DEPLOY_DECOY: endsIfActorDestroyed(deployDecoy),
   END_CYCLE_EARLY: endCycleEarly,
   ORDER_CARRIER: orderCarrier,
   CLOSE_CYCLE: closeCycleWithoutOrder,

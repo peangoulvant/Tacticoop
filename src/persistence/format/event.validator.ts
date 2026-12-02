@@ -114,6 +114,22 @@ function isSignalLost(e: Json): boolean {
   return isProjectileEvent(e) && isShipClass(e.shipClass);
 }
 
+/** Déploiement d'un leurre allié : le bâtiment, le type de leurre et l'hexagone (AB-60). */
+function isDecoyDeployed(e: Json): boolean {
+  return (
+    isPositive(e.cycle) &&
+    typeof e.unitId === 'string' &&
+    isShipClass(e.shipClass) &&
+    isOneOf(engine.WEAPON_KINDS, e.weapon) &&
+    isHex(e.hex)
+  );
+}
+
+/** Projectile ennemi détourné par un leurre allié (AB-60). */
+function isDecoyDiverted(e: Json): boolean {
+  return isProjectileEvent(e) && isShipClass(e.shipClass);
+}
+
 /** Tentative d'interception d'un missile par un bâtiment allié (AB-59). */
 function isInterception(e: Json): boolean {
   return (
@@ -176,6 +192,8 @@ const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> =
   PROJECTILE_DETECTED: (e) => isProjectileEvent(e) && isHex(e.position),
   PROJECTILE_IMPACT: isImpact,
   PROJECTILE_NEUTRALISED: isProjectileEvent,
+  DECOY_DEPLOYED: isDecoyDeployed,
+  DECOY_DIVERTED: isDecoyDiverted,
   PROJECTILE_SIGNAL_LOST: isSignalLost,
   INTERCEPTION_ATTEMPTED: isInterception,
   COMPONENT_REPAIRED: isRepair,

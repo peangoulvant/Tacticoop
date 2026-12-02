@@ -1,6 +1,6 @@
 /*
  * Commandes d'unité partagées par le joueur et par l'IA (AB-35) : déplacement, balayage, tir,
- * réparation et fin d'activation. L'IA joue avec exactement les mêmes fonctions, donc les mêmes refus, les mêmes
+ * réparation, déploiement d'un leurre et fin d'activation. L'IA joue avec exactement les mêmes fonctions, donc les mêmes refus, les mêmes
  * limites et le même délai de récupération. Seul change le **camp acteur** : une unité n'obéit
  * qu'à son camp (une commande du joueur sur une unité hostile répond « introuvable », sans
  * confirmer qu'elle existe), et le trajet se calcule sur ce que ce camp connaît (SF-02 §7).
@@ -12,6 +12,7 @@
  * dépendance circulaire.
  */
 import * as labelEngine from '../../shared/engine.label';
+import { deployedDecoy, isDeployableHex } from '../combat/decoy.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { planShot } from '../combat/shot-plan.service';
 import type { Projectile, ShotTarget } from '../combat/projectile.types';
@@ -324,6 +325,50 @@ export function repair(
     component,
   };
   return acceptWithProgression(repaired, actor === 'friend' ? [event] : [], config);
+}
+
+/**
+ * Déploiement d'un leurre (G-09 §4, AB-60) : pose un leurre du type choisi sur un hexagone d'eau à
+ * portée de déploiement. Il consomme le créneau tactique (AB-58), un leurre du stock correspondant et
+ * lance le délai de récupération commun aux deux types ; aucun composant n'est exigé. Un refus ne
+ * consomme rien. Le déploiement hostile est silencieux (AB-41).
+ */
+export function deployDecoy(
+  mission: MissionState,
+  { unitId, weapon, hex }: { unitId: string; weapon: WeaponKind; hex: Hex },
+  config: GameConfig,
+  actor: Side = 'friend',
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, actor);
+  if ('rejection' in found) return found.rejection;
+  const { unit } = found;
+  const blocker = specialActionBlocker(mission.units, unit, 'deploy_decoy', mission.cycle, config);
+  if (blocker) return blockerRejection(blocker);
+  if (unit.decoys[weapon] <= 0) {
+    return reject('NO_DECOY', labelEngine.commandRefusalMessages.NO_DECOY);
+  }
+  if (!isDeployableHex(mission.map, unit, hex, config)) {
+    return reject('DECOY_HEX_REFUSED', labelEngine.commandRefusalMessages.DECOY_HEX_REFUSED);
+  }
+  // `recordSpecialAction` rend une copie complète de l'unité : le stock s'écrit donc après elle.
+  const engaged = updateUnitInMission(mission, unitId, {
+    ...recordSpecialAction(unit, 'deploy_decoy', mission.cycle),
+    decoys: { ...unit.decoys, [weapon]: unit.decoys[weapon] - 1 },
+    activation: 'in_progress',
+  });
+  const placed: MissionState = {
+    ...engaged,
+    decoys: [...engaged.decoys, deployedDecoy(unit, weapon, hex, mission.cycle, config)],
+  };
+  const event: GameEvent = {
+    type: 'DECOY_DEPLOYED',
+    cycle: mission.cycle,
+    unitId,
+    shipClass: unit.shipClass,
+    weapon,
+    hex,
+  };
+  return acceptWithProgression(placed, actor === 'friend' ? [event] : [], config);
 }
 
 /**

@@ -75,6 +75,9 @@ export const commandRefusalMessages = {
   NAVIGATION_QUOTA_USED: 'Un ordre de navigation a déjà été donné ce cycle.',
   NOT_AT_CYCLE_END: 'Le cycle ne peut être clôturé qu’après la dernière activation.',
   COMPONENT_NOT_DISABLED: 'Ce composant n’est pas hors service : rien à réparer.',
+  NO_DECOY: 'Cette unité n’a plus de leurre de ce type.',
+  DECOY_HEX_REFUSED:
+    'Un leurre se déploie sur un hexagone d’eau, à portée de déploiement du bâtiment.',
   MISSION_ENDED: 'La mission est terminée.',
 };
 

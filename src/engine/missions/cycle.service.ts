@@ -4,7 +4,8 @@
  *
  *   activations des unités ──► clôture : `closeCycle`
  *                                  1. `resolveCycleEnd`  (ennemis, porte-avions, veille, coques,
- *                                                        progression des projectiles)
+ *                                                        progression des projectiles,
+ *                                                        expiration des leurres)
  *                                  2. `determineOutcome` (défaite ou victoire ?)
  *                                  3. fin de mission, ou `startNextCycle`
  *
@@ -17,6 +18,7 @@ import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
 import { playRemainingHostileActivations } from '../ai/turn.ai.service';
 import { chooseRepair } from '../ai/repair.ai.service';
+import { expireDecoys } from '../combat/decoy.service';
 import { applyHullWear } from '../combat/hull-wear.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { resolveWatch } from '../detection/watch-sensor.service';
@@ -142,7 +144,7 @@ export function resolveCycleEnd(mission: MissionState, config: GameConfig): Prog
   const worn = applyHullWear(sensed.state, config);
   const flown = progressProjectiles(worn.state, config);
   return {
-    state: flown.state,
+    state: expireDecoys(flown.state),
     events: [...played.events, ...moved.events, ...sensed.events, ...worn.events, ...flown.events],
   };
 }

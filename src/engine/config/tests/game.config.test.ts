@@ -46,7 +46,25 @@ describe('defaultConfig', () => {
     expect(defaultConfig.combat.activeDefense).toEqual({
       interceptionProbability: 0.5,
       protectionRange: 3,
-      maxEngagementsPerCycle: 2,
+    });
+  });
+
+  it.each([
+    ['fremm', { missile: 3, torpedo: 3 }],
+    ['frigate_da', { missile: 4, torpedo: 1 }],
+    ['frigate_asm', { missile: 1, torpedo: 4 }],
+    ['submarine', { missile: 0, torpedo: 3 }],
+    ['carrier', { missile: 0, torpedo: 0 }],
+  ] as const)('donne à %s ses stocks de leurres par type (AB-60)', (shipClass, decoys) => {
+    expect(defaultConfig.ships[shipClass].decoys).toEqual(decoys);
+  });
+
+  it('paramètre les leurres (AB-60)', () => {
+    expect(defaultConfig.combat.decoys).toEqual({
+      deployRange: 2,
+      effectRadius: 0,
+      lifetimeCycles: 3,
+      diversionProbability: 0.6,
     });
   });
 
@@ -168,12 +186,13 @@ describe('defaultConfig', () => {
     expect(defaultConfig.ships.carrier.detection).toBeNull();
   });
 
-  it('définit les délais de récupération : balayage et réparation d’un cycle (AB-34, AB-54)', () => {
+  it('définit les délais de récupération : balayage, réparation et leurre d’un cycle (AB-34, AB-54, AB-60)', () => {
     expect(defaultConfig.specialActions).toEqual({
       sweep: { cooldownCycles: 1 },
       fire_missile: { cooldownCycles: 0 },
       fire_torpedo: { cooldownCycles: 0 },
       repair: { cooldownCycles: 1 },
+      deploy_decoy: { cooldownCycles: 1 },
     });
   });
 

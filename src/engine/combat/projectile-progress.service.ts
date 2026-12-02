@@ -5,6 +5,7 @@ import { removeIdentifiedContactsOf } from '../detection/side-contacts.service';
 import { hexDistance, type Hex } from '../map/hex.service';
 import { unitAt, type Unit } from '../units/unit.model';
 import { interceptMissile } from './active-defense.service';
+import { divertByDecoys } from './decoy.service';
 import { attemptImpact, impactEvents, isCompatible } from './impact.service';
 import type { Projectile } from './projectile.types';
 import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajectory.service';
@@ -18,7 +19,8 @@ import { headingOf, isWaterHex, stepAlong, torpedoTrajectory } from './trajector
  *   progressProjectiles ──► progressProjectile (un projectile, `progression` pas)
  *                               ├─ nextStep : où va-t-il ? (trajectoire de l'arme)
  *                               ├─ detectionUpdate : l'adversaire l'identifie-t-il ? (AB-49)
- *                               ├─ interceptMissile : défense active automatique (AB-59)
+ *                               ├─ divertByDecoys puis interceptMissile : leurres, puis défense
+ *                               │  active automatique (AB-59, AB-60, G-09.9.12)
  *                               └─ resolveImpactOnArrival : impact éventuel (torpille : en chemin ;
  *                                  missile : à la case visée seulement)
  */
@@ -260,30 +262,54 @@ function neutralise(acc: Progress, projectile: Projectile): Progress {
  *****************************/
 
 /**
- * Le missile est détruit par une défense active : il disparaît. Le joueur qui perd son propre missile
- * en est averti par « signal perdu », avec la classe du lanceur mais sans savoir quel bâtiment l'a
- * tenté ; l'interception d'un missile hostile par un bâtiment allié est déjà annoncée (G-09 §5, AB-59).
+ * Le projectile est détruit sans impact par un leurre ou une défense active : il disparaît. Le
+ * joueur qui perd son propre projectile en est averti par « signal perdu », avec la classe du
+ * lanceur mais sans savoir ce qui l'a détruit ; la destruction d'un projectile hostile par un
+ * moyen allié est déjà annoncée par ce moyen (G-09 §4 et §5, AB-59, AB-60).
  */
-function interceptedProgress(acc: Progress, missile: Projectile): Progress {
-  const launcher = acc.state.units.find((u) => u.id === missile.launcherId);
-  const loss = acc.state.losses.find((l) => l.unitId === missile.launcherId);
+function destroyedProgress(acc: Progress, projectile: Projectile): Progress {
+  const launcher = acc.state.units.find((u) => u.id === projectile.launcherId);
+  const loss = acc.state.losses.find((l) => l.unitId === projectile.launcherId);
   const shipClass = launcher?.shipClass ?? loss?.shipClass;
   const lost: GameEvent[] =
-    missile.side === 'friend' && shipClass
+    projectile.side === 'friend' && shipClass
       ? [
           {
             type: 'PROJECTILE_SIGNAL_LOST',
             cycle: acc.state.cycle,
-            projectileId: missile.id,
-            weapon: missile.weapon,
+            projectileId: projectile.id,
+            weapon: projectile.weapon,
             shipClass,
           },
         ]
       : [];
   return {
-    state: withProjectile(acc.state, missile.id, null),
+    state: withProjectile(acc.state, projectile.id, null),
     events: [...acc.events, ...lost],
   };
+}
+
+/**
+ * Contre-mesures sur le projectile qui vient d'entrer sur une case : les leurres d'abord, puis la
+ * défense active (G-09.9.12). `null` pour `projectile` si l'une d'elles le détruit.
+ */
+function resolveCountermeasures(
+  acc: Progress,
+  projectile: Projectile,
+  config: GameConfig,
+  rng: Rng,
+): { acc: Progress; projectile: Projectile | null } {
+  const decoy = divertByDecoys(acc.state, projectile, config, rng);
+  const afterDecoys: Progress = { state: decoy.state, events: [...acc.events, ...decoy.events] };
+  if (decoy.diverted) return { acc: destroyedProgress(afterDecoys, projectile), projectile: null };
+  const defense = interceptMissile(afterDecoys.state, projectile, config, rng);
+  const afterDefense: Progress = {
+    state: defense.state,
+    events: [...afterDecoys.events, ...defense.events],
+  };
+  return defense.intercepted
+    ? { acc: destroyedProgress(afterDefense, projectile), projectile: null }
+    : { acc: afterDefense, projectile };
 }
 
 /** Un pas de projectile ; `null` pour `projectile` quand sa course est terminée. */
@@ -296,14 +322,14 @@ function stepProjectile(
   const step = nextStep(acc.state, projectile, config);
   if (!step) return { acc: neutralise(acc, projectile), projectile: null };
   const seen = detectionUpdate(acc.state, step, config);
-  const defense = interceptMissile(acc.state, seen.projectile, config, rng);
-  const defended: Progress = {
-    state: defense.state,
-    events: [...acc.events, ...seen.events, ...defense.events],
-  };
-  if (defense.intercepted)
-    return { acc: interceptedProgress(defended, seen.projectile), projectile: null };
-  const entered = resolveImpactOnArrival(defended, seen.projectile, config, rng);
+  const countered = resolveCountermeasures(
+    { state: acc.state, events: [...acc.events, ...seen.events] },
+    seen.projectile,
+    config,
+    rng,
+  );
+  if (!countered.projectile) return { acc: countered.acc, projectile: null };
+  const entered = resolveImpactOnArrival(countered.acc, countered.projectile, config, rng);
   if (!entered.projectile) {
     return { acc: withoutProjectile(entered.acc, projectile.id), projectile: null };
   }

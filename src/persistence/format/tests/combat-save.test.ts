@@ -359,6 +359,95 @@ describe('refus d’un combat incohérent', () => {
     );
   });
 
+  it('fait l’aller-retour des leurres en place et refuse leurs altérations (AB-60)', () => {
+    const decoy: engine.Decoy = {
+      id: 'D-friend-fremm-1-2',
+      side: 'friend',
+      weapon: 'torpedo',
+      shipClass: 'fremm',
+      position: { col: 4, row: 4 },
+      lastCycle: 4,
+      testedProjectileIds: ['P-3'],
+    };
+    const state = { ...combatMission(), decoys: [decoy] };
+    const result = parseSave(serializeSave(state, [], SAVED_AT));
+    expect(result.ok && result.save.state.decoys).toEqual([decoy]);
+    const tamper = (mutate: (d: Tampered) => void) =>
+      parseSave(
+        JSON.stringify(
+          (() => {
+            const save = JSON.parse(serializeSave(state, [], SAVED_AT));
+            mutate(save.state.decoys[0]);
+            return save;
+          })(),
+        ),
+      );
+    expectInvalid(
+      tamper((d) => (d.weapon = 'canon')),
+      /leurre/,
+    );
+    expectInvalid(
+      tamper((d) => (d.position = { col: 99, row: 0 })),
+      /leurre/,
+    );
+    expectInvalid(
+      tamper((d) => (d.testedProjectileIds = ['x'])),
+      /testés/,
+    );
+    expectInvalid(
+      tamper((d) => (d.testedProjectileIds = ['P-3', 'P-3'])),
+      /testés/,
+    );
+    expectInvalid(
+      tamper((d) => (d.lastCycle = 0)),
+      /leurre/,
+    );
+    expectInvalid(
+      parseTampered((s) => (s.state.decoys = [s.state.decoys[0] ?? decoy, decoy, decoy])),
+      /leurre/,
+    );
+    expectInvalid(
+      parseTampered((s) => delete s.state.decoys),
+      /leurres illisibles/,
+    );
+  });
+
+  it('refuse des stocks de leurres altérés et fait l’aller-retour des événements de leurre (AB-60)', () => {
+    expectInvalid(
+      parseTampered((s) => (s.state.units[0].decoys = { missile: -1, torpedo: 0 })),
+      /stocks de leurres/,
+    );
+    expectInvalid(
+      parseTampered((s) => delete s.state.units[0].decoys),
+      /stocks de leurres/,
+    );
+    const deployed: engine.GameEvent = {
+      type: 'DECOY_DEPLOYED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'fremm',
+      weapon: 'missile',
+      hex: { col: 3, row: 3 },
+    };
+    const diverted: engine.GameEvent = {
+      type: 'DECOY_DIVERTED',
+      cycle: 2,
+      projectileId: 'P-4',
+      weapon: 'torpedo',
+      shipClass: 'fremm',
+    };
+    const result = parseSave(serializeSave(combatMission(), [deployed, diverted], SAVED_AT));
+    expect(result.ok && result.save.events).toEqual([deployed, diverted]);
+    expectInvalid(
+      parseTampered((s) => (s.events[0].weapon = 'canon'), [structuredClone(deployed)]),
+      /événement/,
+    );
+    expectInvalid(
+      parseTampered((s) => (s.events[0].projectileId = 'x'), [structuredClone(diverted)]),
+      /événement/,
+    );
+  });
+
   it('refuse un événement de combat altéré', () => {
     const bad: engine.GameEvent = {
       type: 'PROJECTILE_IMPACT',

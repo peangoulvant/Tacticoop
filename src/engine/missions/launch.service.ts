@@ -1,6 +1,7 @@
 import type { GameConfig, ShipClass } from '../config/game.config';
 import { PURCHASABLE_CLASSES } from '../config/game.config';
 import { createRng, type Rng } from '../core/rng.service';
+import type { Decoy } from '../combat/decoy.types';
 import type { Loss, Projectile } from '../combat/projectile.types';
 import type { Contact } from '../detection/contact.types';
 import {
@@ -27,6 +28,7 @@ export interface LaunchedMission extends ScenarioMap {
   hostileContacts: Contact[];
   nextHostileContactNumber: number;
   projectiles: Projectile[];
+  decoys: Decoy[];
   nextLaunchNumber: number;
   losses: Loss[];
   /** État du générateur après les tirages du lancement (AB-24). */
@@ -119,6 +121,7 @@ export function launchMission(
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: rng.state(),

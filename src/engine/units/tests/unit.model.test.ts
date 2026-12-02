@@ -35,6 +35,16 @@ describe('createUnit — dotations', () => {
     expect(unit).toMatchObject({ missiles: 1, torpedoes: 4, helicopters: 2 });
   });
 
+  it('donne les leurres de la fiche de la classe, sans les réduire, et sans partager l’objet (AB-60)', () => {
+    const unit = createUnit('u', 'friend', 'frigate_da', position, defaultConfig, {
+      ammoFactor: 0.7,
+      movementCap: null,
+    });
+    expect(unit.decoys).toEqual({ missile: 4, torpedo: 1 });
+    unit.decoys.missile = 0;
+    expect(defaultConfig.ships.frigate_da.decoys.missile).toBe(4);
+  });
+
   it('ne réduit pas les munitions de défense active avec les stocks limités (AB-59)', () => {
     const unit = createUnit('u', 'friend', 'frigate_da', position, defaultConfig, {
       ammoFactor: 0.7,

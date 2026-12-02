@@ -38,6 +38,7 @@ function escort(): MissionState {
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: 1,

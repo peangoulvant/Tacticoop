@@ -10,9 +10,10 @@ import { initialSetup, type MissionKind } from '../../missions/setup.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
 
 /**
- * Unité d'essai à sa dotation de départ, sans contrainte, **sans munitions de défense active**
- * (AB-59) : les tests de tir et de progression ne subissent pas d'interception à leur insu. Un
- * test de la défense active les rend avec `defenseAmmo`.
+ * Unité d'essai à sa dotation de départ, sans contrainte, **sans munitions de défense active ni
+ * leurres** (AB-59, AB-60) : les tests de tir et de progression ne subissent ni interception ni
+ * diversion à leur insu, et l'IA ne déploie pas de leurre. Un test de ces mécanismes les rend avec
+ * `defenseAmmo` ou `decoys`.
  */
 export function makeUnit(id: string, side: Side, shipClass: ShipClass, position: Hex): Unit {
   return {
@@ -21,6 +22,7 @@ export function makeUnit(id: string, side: Side, shipClass: ShipClass, position:
       movementCap: null,
     }),
     defenseAmmo: 0,
+    decoys: { missile: 0, torpedo: 0 },
   };
 }
 
@@ -69,6 +71,7 @@ export function missionOf({
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: 7,

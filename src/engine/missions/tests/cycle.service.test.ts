@@ -42,6 +42,7 @@ function escort(carrierAt: Hex): MissionState {
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: 1,
@@ -54,6 +55,25 @@ describe('résolution des phases de fin de cycle', () => {
     const { state, events } = resolveCycleEnd(escort({ col: 7, row: 4 }), defaultConfig);
     expect(state.units.find((u) => u.id === 'carrier')!.position).toEqual({ col: 8, row: 4 });
     expect(state.outcome).toBeNull();
+    expect(events.map((e) => e.type)).toEqual(['CARRIER_MOVED']);
+  });
+});
+
+describe('expiration des leurres à la clôture (AB-60)', () => {
+  const decoy = (id: string, lastCycle: number) => ({
+    id,
+    side: 'friend' as const,
+    weapon: 'missile' as const,
+    shipClass: 'fremm' as const,
+    position: { col: 2, row: 2 },
+    lastCycle,
+    testedProjectileIds: [],
+  });
+
+  it('retire les leurres dont le dernier cycle est celui qui se clôt, sans rien annoncer', () => {
+    const start = { ...escort({ col: 7, row: 4 }), decoys: [decoy('D-a-3', 3), decoy('D-a-4', 4)] };
+    const { state, events } = resolveCycleEnd(start, defaultConfig);
+    expect(state.decoys.map((d) => d.id)).toEqual(['D-a-4']);
     expect(events.map((e) => e.type)).toEqual(['CARRIER_MOVED']);
   });
 });

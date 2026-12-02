@@ -542,6 +542,18 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
     unit: null,
     action: neutralisedLabel[event.weapon],
   }),
+  DECOY_DEPLOYED: (event) => ({
+    category: 'systems',
+    tone: 'neutral',
+    unit: shipLabelOf(event.shipClass),
+    action: `leurre ${decoyKindLabel[event.weapon]} déployé en ${hexLabel(event.hex)}`,
+  }),
+  DECOY_DIVERTED: (event) => ({
+    category: 'fire',
+    tone: 'favorable',
+    unit: null,
+    action: `${divertedLabel[event.weapon]} par un leurre de ${shipLabelOf(event.shipClass)}`,
+  }),
   PROJECTILE_SIGNAL_LOST: (event) => ({
     category: 'impact',
     tone: 'unfavorable',
@@ -621,6 +633,18 @@ const weaponLabel: Record<engine.WeaponKind, string> = {
 const neutralisedLabel: Record<engine.WeaponKind, string> = {
   missile: 'Un missile est resté sans effet',
   torpedo: 'Une torpille est restée sans effet',
+};
+
+/** Type de leurre selon le projectile qu'il détourne, pour le journal (AB-60). */
+const decoyKindLabel: Record<engine.WeaponKind, string> = {
+  missile: 'antimissile',
+  torpedo: 'antitorpille',
+};
+
+/** Projectile adverse détourné par un leurre allié, phrase du journal accordée à l'arme (AB-60). */
+const divertedLabel: Record<engine.WeaponKind, string> = {
+  missile: 'Un missile ennemi a été dévié',
+  torpedo: 'Une torpille ennemie a été déviée',
 };
 
 /** Cause d'une victoire, affichée avec le résultat (G-13.2 Q2). */

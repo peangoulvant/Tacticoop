@@ -3,6 +3,7 @@ import type {
   GameConfig,
   ShipClass,
   SpecialActionKind,
+  WeaponKind,
 } from '../config/game.config';
 import { sameHex, type Hex } from '../map/hex.service';
 import type { NavalCategory } from '../map/terrain.model';
@@ -43,9 +44,11 @@ export interface Unit {
   helicopters: number;
   /** Munitions restantes de la défense active automatique (G-09.9.7, AB-59). */
   defenseAmmo: number;
+  /** Leurres restants, par type de projectile qu'ils détournent (G-09 §4, AB-60). */
+  decoys: Record<WeaponKind, number>;
   /**
-   * Tentatives d'interception du cycle `cycle`, une par missile au plus (G-09.9.11) et plafonnées
-   * par `maxEngagementsPerCycle` (G-09.9.10) ; une entrée d'un cycle passé ne compte plus.
+   * Tentatives d'interception du cycle `cycle`, une par missile au plus (G-09.9.11) ; une entrée
+   * d'un cycle passé ne compte plus.
    */
   defenseAttempts: { cycle: number; projectileIds: string[] };
   activation: ActivationStatus;
@@ -112,6 +115,7 @@ export function createUnit(
     torpedoes: Math.floor(spec.torpedoes * modifiers.ammoFactor),
     helicopters: spec.helicopters,
     defenseAmmo: spec.defenseAmmo,
+    decoys: { ...spec.decoys },
     defenseAttempts: { cycle: 0, projectileIds: [] },
     disabledComponents: [],
     activation: initialActivation(side, spec.category),

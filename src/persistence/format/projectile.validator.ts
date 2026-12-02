@@ -1,4 +1,5 @@
 import * as engine from '../../engine';
+import { checkDecoys } from './decoy.validator';
 import {
   firstProblem,
   isCount,
@@ -150,7 +151,7 @@ function checkProjectiles(state: Json, map: engine.GameMap): Problem {
   return numbers.every((n) => n < nextLaunchNumber) ? null : 'compteur de lancement incohérent';
 }
 
-/** Projectiles en vol et pertes. */
+/** Projectiles en vol, leurres et pertes. */
 export function checkCombat(state: Json, map: engine.GameMap): Problem {
-  return checkProjectiles(state, map) ?? checkLosses(state, map);
+  return checkProjectiles(state, map) ?? checkDecoys(state, map) ?? checkLosses(state, map);
 }
