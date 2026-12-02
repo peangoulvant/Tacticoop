@@ -6,12 +6,14 @@ import { useGameStore } from '../../../store/game.store';
 import {
   ActionResultToast,
   EndCycleButton,
+  DecoyBar,
   FireBar,
   MissionResultBanner,
   MoveBar,
   NewGameButton,
   RepairBar,
   SweepBar,
+  useDecoyDraft,
   useFireDraft,
   useMoveDraft,
   useRepairDraft,
@@ -119,6 +121,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
   const sweep = useSweepDraft(mission);
   const fire = useFireDraft(mission);
   const repair = useRepairDraft(mission);
+  const decoy = useDecoyDraft(mission);
   const carrierDraft = useCarrierOrderDraft(mission);
   const carrierRoute = useCarrierRouteView(mission, carrierDraft);
   const sideRef = useRef<HTMLDivElement>(null);
@@ -151,12 +154,14 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
           move={move}
           sweep={sweep}
           fire={fire}
+          decoy={decoy}
           carrierRoute={carrierRoute}
         />
         <MoveBar move={move} />
         <SweepBar sweep={sweep} />
         <FireBar fire={fire} />
         <RepairBar repair={repair} />
+        <DecoyBar decoy={decoy} />
         <CarrierOrderBar mission={mission} draft={carrierDraft} />
         <MissionResultBanner mission={mission} />
       </Paper>

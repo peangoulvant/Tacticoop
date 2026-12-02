@@ -286,6 +286,59 @@ export function repairResultLabel(component: engine.ComponentKind): string {
 
 /*****************************
  *
+ * PARTIE LEURRE
+ *
+ *****************************/
+
+/** Textes de l'action « Déployer leurre » (AB-60). */
+export const decoyText = {
+  button: 'Déployer leurre',
+  title:
+    'Pose un leurre sur un hexagone d’eau proche : il détourne les projectiles ennemis de son type',
+  type: 'Type de leurre',
+  confirm: 'Confirmer le leurre',
+  cancel: 'Annuler',
+  unavailable: 'Leurre indisponible',
+  noStock: 'Plus aucun leurre en stock.',
+  chooseHex: 'Choisissez un hexagone surligné sur la carte.',
+};
+
+/** Consigne de la barre de confirmation d'un leurre en préparation. */
+export function decoyDraftLabel(unitLabel: string): string {
+  return `${unitLabel} : leurre, choisissez le type puis un hexagone d’eau sur la carte.`;
+}
+
+/** Option de type de leurre, avec le stock restant. Exemple : « Antimissile (3 en stock) ». */
+export function decoyOptionLabel(weapon: engine.WeaponKind, stock: number): string {
+  const kind = decoyKindLabel[weapon];
+  return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} (${stock} en stock)`;
+}
+
+/** Info-bulle du bouton pendant la récupération du leurre : le cycle où il redevient possible. */
+export function decoyCooldownLabel(availableFrom: number): string {
+  return `${decoyText.unavailable} : en récupération, de nouveau possible au cycle ${availableFrom}.`;
+}
+
+/** Retour explicite d'un déploiement, affiché 4 secondes. Exemple : « Leurre antimissile déployé ». */
+export function decoyResultLabel(weapon: engine.WeaponKind): string {
+  return `Leurre ${decoyKindLabel[weapon]} déployé`;
+}
+
+/** Légende d'un leurre sur la carte, selon son camp et son type. */
+export function decoyCaption(decoy: engine.ObservedDecoy): string {
+  const camp = decoy.side === 'friend' ? 'allié' : 'ennemi';
+  return `leurre ${decoyKindLabel[decoy.weapon]} ${camp}`;
+}
+
+/** Stocks défensifs de la fiche d'unité (SF-05 §4) : leurres par type et munitions de défense automatique. */
+export const defenseStockLabel = {
+  missileDecoys: 'Leurres antimissile',
+  torpedoDecoys: 'Leurres antitorpille',
+  defenseAmmo: 'Défense automatique',
+};
+
+/*****************************
+ *
  * PARTIE TIR
  *
  *****************************/
@@ -435,7 +488,7 @@ function shipLabelOf(shipClass: engine.ShipClass): string {
 }
 
 /** Coordonnées d'une case au format du journal : « (3, 7) ». */
-function hexLabel(hex: engine.Hex): string {
+export function hexLabel(hex: engine.Hex): string {
   return `(${hex.col}, ${hex.row})`;
 }
 
@@ -635,8 +688,8 @@ const neutralisedLabel: Record<engine.WeaponKind, string> = {
   torpedo: 'Une torpille est restée sans effet',
 };
 
-/** Type de leurre selon le projectile qu'il détourne, pour le journal (AB-60). */
-const decoyKindLabel: Record<engine.WeaponKind, string> = {
+/** Type de leurre selon le projectile qu'il détourne (AB-60). */
+export const decoyKindLabel: Record<engine.WeaponKind, string> = {
   missile: 'antimissile',
   torpedo: 'antitorpille',
 };

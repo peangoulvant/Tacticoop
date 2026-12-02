@@ -2,16 +2,18 @@ import { useMemo } from 'react';
 import { Box } from '@mui/material';
 import * as engine from '../../../engine';
 import { useCarrierOrderDraftStore } from '../../../store/carrier-order-draft.store';
+import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { useSelectionStore } from '../../../store/selection.store';
 import type { CarrierRouteView } from '../../fleet';
-import type { FireDraft, MoveDraft, SweepDraft } from '../../commands';
+import type { DecoyDraft, FireDraft, MoveDraft, SweepDraft } from '../../commands';
 import { FinishFlag, TerrainLayer, UnitToken } from './map-layers.component';
 import { HexCaption, ZoomControls } from './map-controls.component';
 import { HEX_POINTS, hexCenter, mapViewBox } from '../services/hex-geometry.service';
 import { CarrierRouteOverlay } from './carrier-route-overlay.component';
 import { ContactOverlay } from './contact-overlay.component';
+import { DecoyDraftOverlay, DecoyLayer } from './decoy-overlay.component';
 import { FireOverlay } from './fire-overlay.component';
 import { MoveOverlay } from './move-overlay.component';
 import { ProjectileOverlay, ProjectileRouteOverlay } from './projectile-overlay.component';
@@ -30,17 +32,19 @@ export function TacticalMap({
   move,
   sweep,
   fire,
+  decoy,
   carrierRoute,
 }: {
   mission: engine.MissionState;
   move: MoveDraft | null;
   sweep: SweepDraft | null;
   fire: FireDraft | null;
+  decoy: DecoyDraft | null;
   carrierRoute: CarrierRouteView | null;
 }) {
   // La carte n'affiche que ce que le joueur connaît : jamais une unité hostile non détectée.
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
-  const { map, units, start, goal, contacts, projectiles, wrecks } = observation;
+  const { map, units, start, goal, contacts, projectiles, decoys, wrecks } = observation;
   const {
     selectedUnitId,
     selectedProjectileId,
@@ -61,8 +65,10 @@ export function TacticalMap({
   const previewDestination = useMoveDraftStore((s) => s.previewDestination);
   const previewWaypoint = useCarrierOrderDraftStore((s) => s.previewWaypoint);
   const chooseFireTarget = useFireDraftStore((s) => s.chooseTarget);
+  const chooseDecoyHex = useDecoyDraftStore((s) => s.chooseHex);
 
-  // Pendant un tir, une case visable choisit la cible. Sinon une case occupée choisit l'unité ou le
+  // Pendant un tir, une case visable choisit la cible ; pendant un leurre, un hexagone possible
+  // (même occupé) choisit le déploiement. Sinon une case occupée choisit l'unité ou le
   // projectile allié qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
   // destination du déplacement ou le point de passage en préparation ; sans rien en préparation,
   // elle désélectionne.
@@ -82,6 +88,7 @@ export function TacticalMap({
     selectHex(hex);
     const target = fire?.candidates.find((c) => c.hexes.some((h) => engine.sameHex(h, hex)));
     if (target) chooseFireTarget(target.contactId, target.kind === 'suspect' ? hex : null);
+    else if (decoy?.hexes.some((h) => engine.sameHex(h, hex))) chooseDecoyHex(hex);
     else selectAt(hex);
   };
   const { containerRef, viewport, view, zoomBy, resetView, pointerHandlers } = useMapView(
@@ -122,6 +129,8 @@ export function TacticalMap({
               <ContactOverlay contacts={contacts} />
               <SweepOverlay sweep={sweep} />
               <FireOverlay fire={fire} />
+              <DecoyDraftOverlay decoy={decoy} />
+              <DecoyLayer decoys={decoys} />
               <MoveOverlay move={move} />
               <CarrierRouteOverlay view={carrierRoute} />
               {selected && (
@@ -153,6 +162,7 @@ export function TacticalMap({
         unit={units.find((u) => selectedHex && engine.sameHex(u.position, selectedHex))}
         contacts={contacts}
         projectiles={projectiles}
+        decoys={decoys}
         wrecks={wrecks}
       />
     </Box>

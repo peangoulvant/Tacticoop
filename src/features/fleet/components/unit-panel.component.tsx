@@ -76,7 +76,7 @@ function UnitStatus({ unit }: { unit: engine.Unit }) {
         <SystemStatusPanel unit={unit} />
       </Box>
       <Divider orientation="vertical" flexItem />
-      <StockLine unit={unit} vertical />
+      <StockLine unit={unit} vertical defense />
     </Stack>
   );
 }

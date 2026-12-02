@@ -3,6 +3,7 @@ import * as labels from '../../../shared/ui.label';
 import { cancelAllDrafts } from '../../../store/cancel-drafts.service';
 import { dispatchAndCloseDrafts } from '../../../store/dispatch-and-close-drafts.service';
 import { useGameStore } from '../../../store/game.store';
+import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { useRepairDraftStore } from '../../../store/repair-draft.store';
@@ -97,6 +98,26 @@ export function confirmRepair(unitId: string, component: engine.ComponentKind): 
     .some((event) => event.type === 'COMPONENT_REPAIRED');
   if (repaired)
     useActionResultStore.getState().show(labels.repairResultLabel(component), 'success');
+}
+
+/** Prépare un déploiement de leurre ; un seul brouillon à la fois, les autres sont abandonnés. */
+export function startDecoyDraft(unitId: string): void {
+  cancelAllDrafts();
+  useDecoyDraftStore.getState().startDraft(unitId);
+}
+
+/**
+ * Confirme le déploiement du leurre : le moteur le pose, un leurre du stock est consommé et l'action
+ * est consommée ; le retour explicite est affiché (AB-60).
+ */
+export function confirmDecoy(unitId: string, weapon: engine.WeaponKind, hex: engine.Hex): void {
+  const before = useGameStore.getState().events.length;
+  dispatchAndCloseDrafts({ type: 'DEPLOY_DECOY', unitId, weapon, hex });
+  const deployed = useGameStore
+    .getState()
+    .events.slice(before)
+    .some((event) => event.type === 'DECOY_DEPLOYED');
+  if (deployed) useActionResultStore.getState().show(labels.decoyResultLabel(weapon), 'success');
 }
 
 /**

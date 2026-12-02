@@ -37,6 +37,7 @@ export type {
   ProjectileStatus,
   ShotTarget,
 } from './combat/projectile.types';
+export { deployableHexes } from './combat/decoy.service';
 export { isWaterHex } from './combat/trajectory.service';
 export type { Decoy, ObservedDecoy } from './combat/decoy.types';
 export type { ObservedWreck } from './combat/wreck-observation.service';

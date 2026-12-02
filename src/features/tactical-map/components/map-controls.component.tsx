@@ -40,6 +40,7 @@ export function HexCaption({
   unit,
   contacts,
   projectiles,
+  decoys,
   wrecks,
 }: {
   map: engine.GameMap;
@@ -47,6 +48,7 @@ export function HexCaption({
   unit?: engine.Unit;
   contacts: readonly engine.ObservedContact[];
   projectiles: readonly engine.ObservedProjectile[];
+  decoys: readonly engine.ObservedDecoy[];
   wrecks: readonly engine.ObservedWreck[];
 }) {
   const text = hex
@@ -63,11 +65,17 @@ export function HexCaption({
         .map((p) => ` — ${labels.projectileCaption(p)}`)
         .join('')
     : '';
+  const decoyCaptions = hex
+    ? decoys
+        .filter((d) => engine.sameHex(d.position, hex))
+        .map((d) => ` — ${labels.decoyCaption(d)}`)
+        .join('')
+    : '';
   const wreck = wrecks.find((w) => hex && engine.sameHex(w.position, hex));
   const remains = wreck ? ` — ${labels.wreckCaption(wreck.side)}` : '';
   return (
     <Typography variant="caption" sx={{ ...overlay, left: 8, bottom: 8, px: 1, py: 0.25 }}>
-      {`${text}${ship}${suspects}${shots}${remains} · ${map.width}×${map.height}`}
+      {`${text}${ship}${suspects}${shots}${decoyCaptions}${remains} · ${map.width}×${map.height}`}
     </Typography>
   );
 }
