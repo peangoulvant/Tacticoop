@@ -64,6 +64,7 @@ describe('déploiement accepté', () => {
     expect(state.decoys).toEqual([
       {
         id: 'D-a-1',
+        ownerId: 'a',
         side: 'friend',
         weapon: 'missile',
         shipClass: 'fremm',

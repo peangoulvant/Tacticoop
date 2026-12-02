@@ -3,14 +3,21 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import * as engine from '../../../engine';
 import * as labelEngine from '../../../shared/engine.label';
 import * as labels from '../../../shared/ui.label';
-import { startFireDraft, startMoveDraft, startRepairDraft, startSweepDraft } from '../../commands';
+import {
+  startDecoyDraft,
+  startFireDraft,
+  startMoveDraft,
+  startRepairDraft,
+  startSweepDraft,
+} from '../../commands';
+import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useRepairDraftStore } from '../../../store/repair-draft.store';
 import { CommandGroup } from './command-group.component';
 
 /**
- * Place réservée aux commandes sans règle d'exécution (AB-58) : le déploiement d'hélicoptère, dans
- * l'attaque, et le leurre, dans la défense (lot 3). Visibles mais désactivées.
+ * Place réservée à la commande sans règle d'exécution (AB-58) : le déploiement d'hélicoptère, dans
+ * l'attaque. Visible mais désactivée.
  */
 function ReservedCommand({ label }: { label: string }) {
   return (
@@ -159,6 +166,56 @@ function RepairButton({ mission, unit }: { mission: engine.MissionState; unit: e
   );
 }
 
+/**
+ * Bouton « Déployer leurre » : ouvre le brouillon ; désactivé avec son motif sinon (créneau pris,
+ * récupération, plus aucun leurre, AB-60). Comme la réparation, il passe en orange pendant la
+ * récupération et affiche l'horloge avec les cycles restants.
+ */
+function DecoyButton({ mission, unit }: { mission: engine.MissionState; unit: engine.Unit }) {
+  const blocker = actionBlocker(mission, unit, 'deploy_decoy');
+  const empty = engine.WEAPON_KINDS.every((weapon) => unit.decoys[weapon] <= 0);
+  const disabled = mission.outcome !== null || blocker !== null || empty;
+  const cooling = blocker === 'ON_COOLDOWN';
+  const remaining = engine.cooldownRemaining(
+    unit,
+    'deploy_decoy',
+    mission.cycle,
+    engine.defaultConfig,
+  );
+  const from = engine.availableFromCycle(unit, 'deploy_decoy', engine.defaultConfig);
+  const reason = decoyReason(mission, unit, blocker, empty, from);
+  return (
+    <Button
+      variant="outlined"
+      disabled={disabled}
+      title={disabled && reason ? reason : labels.decoyText.title}
+      onClick={() => startDecoyDraft(unit.id)}
+      sx={{
+        position: 'relative',
+        ...(cooling && {
+          '&.Mui-disabled': { color: 'warning.main', borderColor: 'warning.main' },
+        }),
+      }}
+    >
+      {cooling && <CooldownBadge cycles={remaining} />}
+      {labels.decoyText.button}
+    </Button>
+  );
+}
+
+/** Motif dit dans l'info-bulle du bouton « Déployer leurre » : récupération, créneau pris ou stock vide. */
+function decoyReason(
+  mission: engine.MissionState,
+  unit: engine.Unit,
+  blocker: engine.SpecialActionBlocker | null,
+  empty: boolean,
+  availableFrom: number,
+): string | null {
+  if (blocker === 'ON_COOLDOWN') return labels.decoyCooldownLabel(availableFrom);
+  if (blocker === 'SPECIAL_ACTION_USED') return blockerText(blocker, 'deploy_decoy');
+  return unavailabilityReason(mission, unit) ?? (empty ? labels.decoyText.noStock : null);
+}
+
 /** Motif propre à la réparation, dit dans l'info-bulle : rien n'est hors service, ou action déjà utilisée. */
 function repairOwnReason(blocker: engine.SpecialActionBlocker | null): string | null {
   return blocker === 'NOTHING_TO_REPAIR' || blocker === 'SPECIAL_ACTION_USED'
@@ -225,7 +282,7 @@ function SweepButton({ mission, unit }: { mission: engine.MissionState; unit: en
 
 /**
  * Mode Tactique retenu pour cette activation : « attack » ou « defense » quand une action de ce
- * mode est faite ce cycle ou en préparation (brouillon de tir, de réparation), sinon `null`. Sert
+ * mode est faite ce cycle ou en préparation (brouillon de tir, de réparation, de leurre), sinon `null`. Sert
  * seulement à mettre le mode en évidence : l'exclusion est une règle du moteur (AB-58).
  */
 function useTacticalMode(
@@ -234,11 +291,12 @@ function useTacticalMode(
 ): 'attack' | 'defense' | null {
   const firing = useFireDraftStore((s) => s.unitId) === unit.id;
   const repairing = useRepairDraftStore((s) => s.unitId) === unit.id;
+  const decoying = useDecoyDraftStore((s) => s.unitId) === unit.id;
   const used = (kind: engine.SpecialActionKind) =>
     engine.usedActionDuringCycle(unit, kind, mission.cycle);
   if (firing || engine.WEAPON_KINDS.some((weapon) => used(engine.FIRE_ACTION[weapon])))
     return 'attack';
-  return repairing || used('repair') ? 'defense' : null;
+  return repairing || decoying || used('repair') || used('deploy_decoy') ? 'defense' : null;
 }
 
 /**
@@ -313,7 +371,7 @@ export function UnitCommands({
             dimmed={mode === 'attack'}
           >
             <RepairButton mission={mission} unit={unit} />
-            <ReservedCommand label="Déployer leurre" />
+            <DecoyButton mission={mission} unit={unit} />
           </CommandGroup>
         </Box>
       </CommandGroup>

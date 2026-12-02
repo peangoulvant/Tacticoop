@@ -362,6 +362,7 @@ describe('refus d’un combat incohérent', () => {
   it('fait l’aller-retour des leurres en place et refuse leurs altérations (AB-60)', () => {
     const decoy: engine.Decoy = {
       id: 'D-friend-fremm-1-2',
+      ownerId: 'friend-fremm-1',
       side: 'friend',
       weapon: 'torpedo',
       shipClass: 'fremm',
@@ -400,6 +401,10 @@ describe('refus d’un combat incohérent', () => {
     );
     expectInvalid(
       tamper((d) => (d.lastCycle = 0)),
+      /leurre/,
+    );
+    expectInvalid(
+      tamper((d) => delete d.ownerId),
       /leurre/,
     );
     expectInvalid(

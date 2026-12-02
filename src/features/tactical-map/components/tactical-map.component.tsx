@@ -2,22 +2,24 @@ import { useMemo } from 'react';
 import { Box } from '@mui/material';
 import * as engine from '../../../engine';
 import { useCarrierOrderDraftStore } from '../../../store/carrier-order-draft.store';
+import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { useSelectionStore } from '../../../store/selection.store';
 import type { CarrierRouteView } from '../../fleet';
-import type { FireDraft, MoveDraft, SweepDraft } from '../../commands';
+import type { DecoyDraft, FireDraft, MoveDraft, SweepDraft } from '../../commands';
 import { FinishFlag, TerrainLayer, UnitToken } from './map-layers.component';
 import { HexCaption, ZoomControls } from './map-controls.component';
 import { HEX_POINTS, hexCenter, mapViewBox } from '../services/hex-geometry.service';
 import { CarrierRouteOverlay } from './carrier-route-overlay.component';
 import { ContactOverlay } from './contact-overlay.component';
+import { DecoyDraftOverlay, DecoyLayer } from './decoy-overlay.component';
 import { FireOverlay } from './fire-overlay.component';
 import { MoveOverlay } from './move-overlay.component';
 import { ProjectileOverlay, ProjectileRouteOverlay } from './projectile-overlay.component';
 import { SweepOverlay } from './sweep-overlay.component';
 import { WreckOverlay } from './wreck-overlay.component';
-import { nextSelectable, selectablesAt } from '../services/cell-selection.service';
+import { nextSelectable, selectablesAt, type Selectable } from '../services/cell-selection.service';
 import { useProjectileOrientations } from '../services/use-projectile-orientations';
 import { useMapView } from '../services/use-map-view';
 
@@ -30,23 +32,27 @@ export function TacticalMap({
   move,
   sweep,
   fire,
+  decoy,
   carrierRoute,
 }: {
   mission: engine.MissionState;
   move: MoveDraft | null;
   sweep: SweepDraft | null;
   fire: FireDraft | null;
+  decoy: DecoyDraft | null;
   carrierRoute: CarrierRouteView | null;
 }) {
   // La carte n'affiche que ce que le joueur connaît : jamais une unité hostile non détectée.
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
-  const { map, units, start, goal, contacts, projectiles, wrecks } = observation;
+  const { map, units, start, goal, contacts, projectiles, decoys, wrecks } = observation;
   const {
     selectedUnitId,
     selectedProjectileId,
+    selectedDecoyId,
     selectedHex,
     selectUnit,
     selectProjectile,
+    selectDecoy,
     selectHex,
   } = useSelectionStore();
   const content = mapViewBox(map);
@@ -61,19 +67,28 @@ export function TacticalMap({
   const previewDestination = useMoveDraftStore((s) => s.previewDestination);
   const previewWaypoint = useCarrierOrderDraftStore((s) => s.previewWaypoint);
   const chooseFireTarget = useFireDraftStore((s) => s.chooseTarget);
+  const chooseDecoyHex = useDecoyDraftStore((s) => s.chooseHex);
 
-  // Pendant un tir, une case visable choisit la cible. Sinon une case occupée choisit l'unité ou le
-  // projectile allié qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
+  // Pendant un tir, une case visable choisit la cible ; pendant un leurre, un hexagone possible
+  // (même occupé) choisit le déploiement. Sinon une case occupée choisit l'unité, le
+  // projectile allié ou le leurre qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
   // destination du déplacement ou le point de passage en préparation ; sans rien en préparation,
   // elle désélectionne.
+  const select = (chosen: Selectable) => {
+    if (chosen.kind === 'unit') selectUnit(chosen.id);
+    else if (chosen.kind === 'projectile') selectProjectile(chosen.id);
+    else selectDecoy(chosen.id);
+  };
   const selectAt = (hex: engine.Hex) => {
-    const chosen = nextSelectable(
-      selectablesAt(units, projectiles, hex),
-      selectedUnitId,
-      selectedProjectileId,
-    );
-    if (chosen?.kind === 'unit') selectUnit(chosen.id);
-    else if (chosen) selectProjectile(chosen.id);
+    const chosen = nextSelectable(selectablesAt(units, projectiles, decoys, hex), {
+      unitId: selectedUnitId,
+      projectileId: selectedProjectileId,
+      decoyId: selectedDecoyId,
+    });
+    // Un leurre n'occupe pas sa case : pendant le choix d'une destination ou d'un point de passage,
+    // un clic dessus choisit la case, il ne sélectionne pas le leurre.
+    const picking = move !== null || carrierRoute?.picking === true;
+    if (chosen && (chosen.kind !== 'decoy' || !picking)) select(chosen);
     else if (move) previewDestination(hex);
     else if (carrierRoute?.picking) previewWaypoint(hex);
     else selectUnit(null);
@@ -82,6 +97,7 @@ export function TacticalMap({
     selectHex(hex);
     const target = fire?.candidates.find((c) => c.hexes.some((h) => engine.sameHex(h, hex)));
     if (target) chooseFireTarget(target.contactId, target.kind === 'suspect' ? hex : null);
+    else if (decoy?.hexes.some((h) => engine.sameHex(h, hex))) chooseDecoyHex(hex);
     else selectAt(hex);
   };
   const { containerRef, viewport, view, zoomBy, resetView, pointerHandlers } = useMapView(
@@ -122,6 +138,7 @@ export function TacticalMap({
               <ContactOverlay contacts={contacts} />
               <SweepOverlay sweep={sweep} />
               <FireOverlay fire={fire} />
+              <DecoyDraftOverlay decoy={decoy} />
               <MoveOverlay move={move} />
               <CarrierRouteOverlay view={carrierRoute} />
               {selected && (
@@ -133,6 +150,11 @@ export function TacticalMap({
               {units.map((u) => (
                 <UnitToken key={u.id} unit={u} selected={u.id === selectedUnitId} />
               ))}
+              <DecoyLayer
+                decoys={decoys}
+                occupiedHexes={occupiedHexes}
+                selectedId={selectedDecoyId}
+              />
               <ProjectileRouteOverlay
                 projectile={projectiles.find((p) => p.id === selectedProjectileId)}
               />
@@ -153,6 +175,7 @@ export function TacticalMap({
         unit={units.find((u) => selectedHex && engine.sameHex(u.position, selectedHex))}
         contacts={contacts}
         projectiles={projectiles}
+        decoys={decoys}
         wrecks={wrecks}
       />
     </Box>

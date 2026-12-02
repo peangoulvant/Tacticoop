@@ -3,6 +3,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as engine from '../../engine';
 import { useActionResultStore } from '../../store/action-result.store';
+import { useDecoyDraftStore } from '../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../store/fire-draft.store';
 import { useGameStore } from '../../store/game.store';
 import { useMoveDraftStore } from '../../store/move-draft.store';
@@ -59,6 +60,7 @@ beforeEach(() => {
   useSweepDraftStore.getState().cancelDraft();
   useFireDraftStore.getState().cancelDraft();
   useRepairDraftStore.getState().cancelDraft();
+  useDecoyDraftStore.getState().cancelDraft();
   useActionResultStore.getState().clear();
   useSelectionStore.getState().selectUnit(null);
   useSelectionStore.getState().selectHex(null);
@@ -100,14 +102,12 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     expect(screen.getByText('Choisir 1 mode par activation')).toBeInTheDocument();
   });
 
-  it('garde visibles et désactivés l’hélicoptère (attaque) et le leurre (défense)', async () => {
+  it('garde visible et désactivé l’hélicoptère (attaque), et actif le leurre (défense, AB-60)', async () => {
     await startAndSelect(mission([]));
     expect(
       within(group('Attaque')).getByRole('button', { name: 'Lancer hélicoptère' }),
     ).toBeDisabled();
-    expect(
-      within(group('Défense')).getByRole('button', { name: 'Déployer leurre' }),
-    ).toBeDisabled();
+    expect(within(group('Défense')).getByRole('button', { name: 'Déployer leurre' })).toBeEnabled();
   });
 
   it('ne montre aucune coche « Fait » avant la première action', async () => {

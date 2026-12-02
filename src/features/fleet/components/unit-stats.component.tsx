@@ -1,9 +1,11 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import FlareIcon from '@mui/icons-material/Flare';
 import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ShieldIcon from '@mui/icons-material/Shield';
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
+import type { ReactNode } from 'react';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import type { SvgIconComponent } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
@@ -132,23 +134,101 @@ export function SystemStatusPanel({ unit }: { unit: engine.Unit }) {
   );
 }
 
-/** Stocks actuels (missiles, torpilles, hélicoptères) : en ligne, ou en colonne (`vertical`) à côté des composants. */
-export function StockLine({ unit, vertical = false }: { unit: engine.Unit; vertical?: boolean }) {
-  const stocks = [
-    { label: 'Missiles', icon: assets.weaponIcon.missile, value: unit.missiles },
-    { label: 'Torpilles', icon: assets.weaponIcon.torpedo, value: unit.torpedoes },
-    { label: 'Hélicoptères', icon: assets.weaponIcon.helicopter, value: unit.helicopters },
-  ].filter((s) => s.label !== 'Hélicoptères' || s.value > 0);
+/** Un stock de la fiche : son nom, sa valeur et son icône (image d'arme, ou icône générique pour la défense). */
+interface Stock {
+  label: string;
+  value: number;
+  icon: ReactNode;
+}
+
+const STOCK_ICON_SX = { width: 44, height: 24, objectFit: 'contain' } as const;
+
+function weaponStockIcon(src: string) {
+  return <Box component="img" src={src} alt="" sx={STOCK_ICON_SX} />;
+}
+
+/** Icône générique blanche, comme les images d'armes, à leur largeur pour aligner les valeurs. */
+function defenseStockIcon(Icon: SvgIconComponent) {
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: vertical ? 'column' : 'row',
-        gap: vertical ? 1 : 1.5,
-        flexWrap: vertical ? 'nowrap' : 'wrap',
-        color: 'text.secondary',
-      }}
-    >
+    <Box sx={{ ...STOCK_ICON_SX, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Icon sx={{ fontSize: 22, color: '#ffffff' }} />
+    </Box>
+  );
+}
+
+/**
+ * Stocks défensifs de l'unité (SF-05 §4, AB-60) : leurres antimissile et antitorpille et munitions de
+ * défense automatique, indépendants des armes. Seuls ceux que la classe embarque sont montrés ; un
+ * stock épuisé reste affiché à 0.
+ */
+function defenseStocks(unit: engine.Unit): Stock[] {
+  const spec = engine.defaultConfig.ships[unit.shipClass];
+  const text = labels.defenseStockLabel;
+  const stocks: (Stock & { carried: number })[] = [
+    {
+      label: text.missileDecoys,
+      value: unit.decoys.missile,
+      icon: defenseStockIcon(FlareIcon),
+      carried: spec.decoys.missile,
+    },
+    {
+      label: text.torpedoDecoys,
+      value: unit.decoys.torpedo,
+      icon: defenseStockIcon(FlareIcon),
+      carried: spec.decoys.torpedo,
+    },
+    {
+      label: text.defenseAmmo,
+      value: unit.defenseAmmo,
+      icon: defenseStockIcon(ShieldIcon),
+      carried: spec.defenseAmmo,
+    },
+  ];
+  return stocks.filter((s) => s.carried > 0);
+}
+
+/**
+ * Disposition des stocks : en ligne (cartes des forces), en colonne (fiche d'unité), ou, avec les
+ * stocks défensifs, en grille de trois lignes : armes dans une colonne, défense dans la suivante.
+ */
+function stockLayout(vertical: boolean, defense: boolean): Record<string, string | number> {
+  if (!vertical) return { display: 'flex', flexDirection: 'row', gap: 1.5, flexWrap: 'wrap' };
+  if (!defense) return { display: 'flex', flexDirection: 'column', gap: 1, flexWrap: 'nowrap' };
+  return {
+    display: 'grid',
+    gridTemplateRows: 'repeat(3, auto)',
+    gridAutoFlow: 'column',
+    gap: 1,
+    columnGap: 2,
+  };
+}
+
+/**
+ * Stocks actuels (missiles, torpilles, hélicoptères) : en ligne, ou en colonne (`vertical`) à côté
+ * des composants. Avec `defense`, les stocks défensifs (leurres, défense automatique) suivent, sur
+ * une seconde colonne : seule la fiche d'unité les montre, la carte des forces alliées est trop étroite.
+ */
+export function StockLine({
+  unit,
+  vertical = false,
+  defense = false,
+}: {
+  unit: engine.Unit;
+  vertical?: boolean;
+  defense?: boolean;
+}) {
+  const weapons: Stock[] = [
+    { label: 'Missiles', icon: weaponStockIcon(assets.weaponIcon.missile), value: unit.missiles },
+    { label: 'Torpilles', icon: weaponStockIcon(assets.weaponIcon.torpedo), value: unit.torpedoes },
+    {
+      label: 'Hélicoptères',
+      icon: weaponStockIcon(assets.weaponIcon.helicopter),
+      value: unit.helicopters,
+    },
+  ].filter((s) => s.label !== 'Hélicoptères' || s.value > 0);
+  const stocks = defense ? [...weapons, ...defenseStocks(unit)] : weapons;
+  return (
+    <Box sx={{ ...stockLayout(vertical, defense), color: 'text.secondary' }}>
       {stocks.map((s) => (
         <Box
           key={s.label}
@@ -156,12 +236,7 @@ export function StockLine({ unit, vertical = false }: { unit: engine.Unit; verti
           aria-label={`${s.label} ${s.value}`}
           sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
         >
-          <Box
-            component="img"
-            src={s.icon}
-            alt=""
-            sx={{ width: 44, height: 24, objectFit: 'contain' }}
-          />
+          {s.icon}
           <Typography variant="body2">{s.value}</Typography>
         </Box>
       ))}

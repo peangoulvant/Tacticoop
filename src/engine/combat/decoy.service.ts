@@ -3,7 +3,8 @@ import type { GameEvent, MissionState } from '../core/game.types';
 import type { Rng } from '../core/rng.service';
 import { hexDistance, type Hex } from '../map/hex.service';
 import type { Side, Unit } from '../units/unit.model';
-import type { Decoy, ObservedDecoy } from './decoy.types';
+import type { Contact } from '../detection/contact.types';
+import type { Decoy, DecoySource, ObservedDecoy } from './decoy.types';
 import type { Projectile } from './projectile.types';
 import { isWaterHex } from './trajectory.service';
 
@@ -56,6 +57,7 @@ export function deployedDecoy(
 ): Decoy {
   return {
     id: `D-${unit.id}-${cycle}`,
+    ownerId: unit.id,
     side: unit.side,
     weapon,
     shipClass: unit.shipClass,
@@ -143,9 +145,22 @@ export function expireDecoys(state: MissionState): MissionState {
  *****************************/
 
 /**
+ * Source d'un leurre pour `side` : sa classe si c'est son leurre ; pour celui de l'adversaire, le type
+ * du déployeur si `side` l'a identifié (contact identifié dont la cible est ce navire, ancien ou
+ * non), sinon `null` (AB-60).
+ */
+function sourceOf(decoy: Decoy, side: Side, contacts: readonly Contact[]): DecoySource {
+  if (decoy.side === side) return { shipClass: decoy.shipClass };
+  const identified = contacts.find((c) => c.kind === 'identified' && c.source === decoy.ownerId);
+  return identified?.kind === 'identified' ? { targetType: identified.targetType } : null;
+}
+
+/**
  * Leurres que `side` connaît : les siens, toujours ; ceux de l'adversaire dès qu'ils sont à
  * `projectileDetectionRange` hexagones d'une de ses unités, sans tirage (même règle que les
- * projectiles, AB-49). Ni les projectiles déjà testés ni l'expiration ne sont exposés.
+ * projectiles, AB-49). Ni les projectiles déjà testés ni le déployeur exact ne sont exposés ; la
+ * source est celle que `side` connaît (`sourceOf`), et les cycles restants se lisent comme ceux d'un
+ * projectile à sa position : ce que la règle de durée (3 cycles) donne à qui voit le leurre.
  */
 export function observedDecoys(
   mission: MissionState,
@@ -153,11 +168,19 @@ export function observedDecoys(
   config: GameConfig,
 ): ObservedDecoy[] {
   const range = config.combat.projectileDetectionRange;
+  const contacts = side === 'friend' ? mission.friendContacts : mission.hostileContacts;
   return mission.decoys
     .filter(
       (d) =>
         d.side === side ||
         mission.units.some((u) => u.side === side && hexDistance(u.position, d.position) <= range),
     )
-    .map(({ id, side: owner, weapon, position }) => ({ id, side: owner, weapon, position }));
+    .map((d) => ({
+      id: d.id,
+      side: d.side,
+      weapon: d.weapon,
+      position: d.position,
+      source: sourceOf(d, side, contacts),
+      cyclesLeft: d.lastCycle - mission.cycle + 1,
+    }));
 }

@@ -20,6 +20,7 @@ import {
 function checkDecoyIdentity(decoy: Json): Problem {
   const valid =
     typeof decoy.id === 'string' &&
+    typeof decoy.ownerId === 'string' &&
     isOneOf(engine.SIDES, decoy.side) &&
     isOneOf(engine.WEAPON_KINDS, decoy.weapon) &&
     isShipClass(decoy.shipClass);

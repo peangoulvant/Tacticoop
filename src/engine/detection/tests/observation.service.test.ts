@@ -101,6 +101,7 @@ describe('projection du camp ami', () => {
     const ally = base.units.find((u) => u.id === 'a')!;
     const decoy = (id: string, side: 'friend' | 'hostile', col: number) => ({
       id,
+      ownerId: 'owner',
       side,
       weapon: 'missile' as const,
       shipClass: 'fremm' as const,
