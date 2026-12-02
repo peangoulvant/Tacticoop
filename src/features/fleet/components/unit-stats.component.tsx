@@ -5,7 +5,6 @@ import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ShieldIcon from '@mui/icons-material/Shield';
 import TrackChangesIcon from '@mui/icons-material/TrackChanges';
-import WavesIcon from '@mui/icons-material/Waves';
 import type { ReactNode } from 'react';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import type { SvgIconComponent } from '@mui/icons-material';
@@ -148,11 +147,11 @@ function weaponStockIcon(src: string) {
   return <Box component="img" src={src} alt="" sx={STOCK_ICON_SX} />;
 }
 
-/** Icône générique d'un stock défensif, à la largeur des images d'armes pour aligner les valeurs. */
+/** Icône générique blanche, comme les images d'armes, à leur largeur pour aligner les valeurs. */
 function defenseStockIcon(Icon: SvgIconComponent) {
   return (
     <Box sx={{ ...STOCK_ICON_SX, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon sx={{ fontSize: 22 }} />
+      <Icon sx={{ fontSize: 22, color: '#ffffff' }} />
     </Box>
   );
 }
@@ -175,7 +174,7 @@ function defenseStocks(unit: engine.Unit): Stock[] {
     {
       label: text.torpedoDecoys,
       value: unit.decoys.torpedo,
-      icon: defenseStockIcon(WavesIcon),
+      icon: defenseStockIcon(FlareIcon),
       carried: spec.decoys.torpedo,
     },
     {
