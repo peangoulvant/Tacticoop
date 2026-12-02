@@ -1,52 +1,109 @@
 import * as engine from '../../../engine';
 import { palette } from '../../../app/theme.config';
+import * as assets from '../../../shared/assets.config';
 import * as labels from '../../../shared/ui.label';
 import type { DecoyDraft } from '../../commands';
 import { HEX_POINTS, hexCenter } from '../services/hex-geometry.service';
 
 /*
  * Leurres sur la carte (AB-60) : ceux que le joueur connaît (`observeFriend`), ses leurres toujours,
- * ceux de l'adversaire seulement à portée de détection. Une pastille à la couleur de son camp : un
- * losange pour un leurre antimissile (posé en haut de la case), un hexagone pour un leurre
- * antitorpille (en bas), comme les projectiles s'alignent par arme. Un leurre n'est pas une unité :
- * il partage la case d'un navire, sous lui.
+ * ceux de l'adversaire seulement à portée de détection. Chacun est l'illustration de son type
+ * (`decoyIcon`) sur une pastille pointillée à la couleur de son camp, cerclée de blanc quand il est
+ * sélectionné. Un leurre n'est pas une unité : il partage la case d'un navire ; il est alors réduit et
+ * posé en bas à droite de la case, au-dessus du navire, et plusieurs leurres d'une case s'alignent.
  */
 
-const LANE = { missile: -4.2, torpedo: 4.4 };
-const HEXAGON_POINTS = '0,-3.4 2.9,-1.7 2.9,1.7 0,3.4 -2.9,1.7 -2.9,-1.7';
-const DIAMOND_POINTS = '0,-3.6 3.6,0 0,3.6 -3.6,0';
+/**
+ * Pastille d'un leurre seul sur sa case : grande, centrée. Sur une case partagée (un navire, ou
+ * d'autres leurres), elle rétrécit et se pose en bas à droite, pour laisser voir le navire ; les
+ * leurres suivants s'alignent vers la gauche.
+ */
+const ALONE = { radius: 6.2, icon: 10.6 };
+const SHARED = { radius: 3.9, icon: 6.8, spread: 8, x: 4.6, y: 6.2 };
 
-/** Un leurre : forme selon son type, couleur selon son camp, légende en info-bulle. */
-function DecoyMarker({ decoy }: { decoy: engine.ObservedDecoy }) {
-  const { x, y } = hexCenter(decoy.position);
+/** Taille et position d'un leurre dans sa case. */
+function layoutOf(
+  decoy: engine.ObservedDecoy,
+  all: readonly engine.ObservedDecoy[],
+  occupied: boolean,
+): { radius: number; icon: number; x: number; y: number } {
+  const sameHex = all.filter((d) => engine.sameHex(d.position, decoy.position));
+  if (!occupied && sameHex.length === 1) return { ...ALONE, x: 0, y: 0 };
+  const rank = sameHex.findIndex((d) => d.id === decoy.id);
+  return {
+    radius: SHARED.radius,
+    icon: SHARED.icon,
+    x: SHARED.x - rank * SHARED.spread,
+    y: SHARED.y,
+  };
+}
+
+/** Un leurre : illustration de son type, couleur de son camp, légende en info-bulle. */
+function DecoyMarker({
+  decoy,
+  all,
+  occupied,
+  selected,
+}: {
+  decoy: engine.ObservedDecoy;
+  all: readonly engine.ObservedDecoy[];
+  occupied: boolean;
+  selected: boolean;
+}) {
+  const center = hexCenter(decoy.position);
+  const layout = layoutOf(decoy, all, occupied);
   const color = decoy.side === 'friend' ? palette.projectileAlly : palette.projectileHostile;
   return (
     <g
-      transform={`translate(${x} ${y + LANE[decoy.weapon]})`}
+      transform={`translate(${(center.x + layout.x).toFixed(2)} ${(center.y + layout.y).toFixed(2)})`}
       pointerEvents="none"
       data-testid={`decoy-${decoy.id}`}
       data-side={decoy.side}
       data-weapon={decoy.weapon}
+      data-selected={selected}
     >
       <title>{labels.decoyCaption(decoy)}</title>
-      <polygon
-        points={decoy.weapon === 'missile' ? DIAMOND_POINTS : HEXAGON_POINTS}
+      <circle
+        r={layout.radius}
         fill="#0a1a33"
-        fillOpacity={0.88}
-        stroke={color}
-        strokeWidth="0.9"
+        fillOpacity={0.92}
+        stroke={selected ? '#ffffff' : color}
+        strokeWidth={selected ? 1.2 : 0.9}
         strokeDasharray="1.6 1"
+      />
+      <image
+        href={assets.decoyIcon[decoy.weapon]}
+        x={-layout.icon / 2}
+        y={-layout.icon / 2}
+        width={layout.icon}
+        height={layout.icon}
+        preserveAspectRatio="xMidYMid meet"
       />
     </g>
   );
 }
 
-/** Leurres connus du joueur. */
-export function DecoyLayer({ decoys }: { decoys: readonly engine.ObservedDecoy[] }) {
+/** Leurres connus du joueur, au-dessus des unités ; le leurre sélectionné est cerclé de blanc. */
+export function DecoyLayer({
+  decoys,
+  occupiedHexes,
+  selectedId,
+}: {
+  decoys: readonly engine.ObservedDecoy[];
+  /** Cases déjà occupées par une unité ou un navire identifié : le leurre n'y est pas centré. */
+  occupiedHexes: readonly engine.Hex[];
+  selectedId: string | null;
+}) {
   return (
     <>
       {decoys.map((decoy) => (
-        <DecoyMarker key={decoy.id} decoy={decoy} />
+        <DecoyMarker
+          key={decoy.id}
+          decoy={decoy}
+          all={decoys}
+          occupied={occupiedHexes.some((hex) => engine.sameHex(hex, decoy.position))}
+          selected={decoy.id === selectedId}
+        />
       ))}
     </>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultConfig, type GameConfig } from '../../config/game.config';
 import type { MissionState } from '../../core/game.types';
+import type { Contact } from '../../detection/contact.types';
 import {
   deployableHexes,
   deployedDecoy,
@@ -37,6 +38,7 @@ const fails = withDecoys({ diversionProbability: 0 });
 function decoy(id: string, side: Decoy['side'], col: number, patch: Partial<Decoy> = {}): Decoy {
   return {
     id,
+    ownerId: 'owner',
     side,
     weapon: 'missile',
     shipClass: 'fremm',
@@ -299,7 +301,13 @@ describe('ce qu’un camp connaît des leurres (AB-60)', () => {
   it('montre toujours ses propres leurres, même loin de toute unité', () => {
     const state = mission([decoy('D-a-1', 'friend', 15)], [], units);
     expect(observedDecoys(state, 'friend', defaultConfig)).toEqual([
-      { id: 'D-a-1', side: 'friend', weapon: 'missile', position: { col: 15, row: 4 } },
+      {
+        id: 'D-a-1',
+        side: 'friend',
+        weapon: 'missile',
+        position: { col: 15, row: 4 },
+        source: { shipClass: 'fremm' },
+      },
     ]);
   });
 
@@ -310,9 +318,73 @@ describe('ce qu’un camp connaît des leurres (AB-60)', () => {
       units,
     );
     expect(observedDecoys(near, 'friend', defaultConfig)).toEqual([
-      { id: 'D-h-1', side: 'hostile', weapon: 'missile', position: { col: 7, row: 4 } },
+      {
+        id: 'D-h-1',
+        side: 'hostile',
+        weapon: 'missile',
+        position: { col: 7, row: 4 },
+        source: null,
+      },
     ]);
     const far = mission([decoy('D-h-1', 'hostile', 8)], [], units);
     expect(observedDecoys(far, 'friend', defaultConfig)).toEqual([]);
+  });
+});
+
+describe('source d’un leurre pour le camp qui l’observe (AB-60)', () => {
+  const units = [makeUnit('a', 'friend', 'fremm', { col: 4, row: 4 })];
+  const hostileDecoy = decoy('D-h-1', 'hostile', 6, { ownerId: 'h1', shipClass: 'submarine' });
+  const contact = (patch: Partial<Contact>): Contact =>
+    ({
+      kind: 'identified',
+      id: 'C-1',
+      cycle: 1,
+      targetType: 'submarine',
+      position: { col: 9, row: 9 },
+      source: 'h1',
+      ...patch,
+    }) as Contact;
+
+  it('donne la classe du bâtiment pour son propre leurre', () => {
+    const state = mission([decoy('D-a-1', 'friend', 8, { shipClass: 'frigate_da' })], [], units);
+    expect(observedDecoys(state, 'friend', defaultConfig)[0]?.source).toEqual({
+      shipClass: 'frigate_da',
+    });
+  });
+
+  it('reste inconnue tant que le déployeur adverse n’est pas identifié', () => {
+    const state = { ...mission([hostileDecoy], [], units), friendContacts: [] };
+    expect(observedDecoys(state, 'friend', defaultConfig)[0]?.source).toBeNull();
+    const other = { ...state, friendContacts: [contact({ source: 'h2' })] };
+    expect(observedDecoys(other, 'friend', defaultConfig)[0]?.source).toBeNull();
+    const suspect = {
+      ...state,
+      friendContacts: [{ kind: 'suspect', id: 'C-2', cycle: 1, zone: [], source: 'h1' } as Contact],
+    };
+    expect(observedDecoys(suspect, 'friend', defaultConfig)[0]?.source).toBeNull();
+  });
+
+  it('donne le type, jamais la classe, quand un contact identifié désigne le déployeur, même ancien', () => {
+    const state = {
+      ...mission([hostileDecoy], [], units),
+      friendContacts: [contact({ cycle: 1 })],
+    };
+    const [seen] = observedDecoys({ ...state, cycle: 5 }, 'friend', defaultConfig);
+    expect(seen?.source).toEqual({ targetType: 'submarine' });
+    expect(JSON.stringify(seen)).not.toContain('h1');
+  });
+
+  it('suit les contacts de l’IA pour le camp hostile', () => {
+    const state = {
+      ...mission(
+        [decoy('D-a-1', 'friend', 8, { ownerId: 'a', shipClass: 'fremm' })],
+        [],
+        [makeUnit('h1', 'hostile', 'fremm', { col: 9, row: 4 })],
+      ),
+      hostileContacts: [contact({ source: 'a', targetType: 'frigate' })],
+    };
+    expect(observedDecoys(state, 'hostile', defaultConfig)[0]?.source).toEqual({
+      targetType: 'frigate',
+    });
   });
 });

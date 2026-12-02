@@ -12,10 +12,10 @@ import { checkMissionState } from './save.validator';
  * retire le drapeau d'action spéciale des unités : les créneaux de l'activation se déduisent du cycle du dernier
  * usage de chaque action (AB-58) ; la version 12 ajoute les munitions de la défense active
  * automatique, ses tentatives par cycle et l'événement de signal perdu (AB-59) ; la version 13 ajoute
- * les stocks de leurres des unités, les leurres en place et leurs événements (AB-60). Toute autre version est refusée (les versions 9
+ * les stocks de leurres des unités, les leurres en place et leurs événements (AB-60) ; la version 14 ajoute le déployeur de chaque leurre, pour sa source (AB-60). Toute autre version est refusée (les versions 9
  * et 10 portent les composants hors service, AB-54, et l'ancien drapeau) : aucune migration n'existe en V1 (AB-08).
  */
-export const SAVE_SCHEMA_VERSION = 13;
+export const SAVE_SCHEMA_VERSION = 14;
 
 /** Pourquoi une sauvegarde est refusée (diagnostic ; aucun message n'est affiché au joueur, voir AB-08). */
 export const SaveErrorCode = {

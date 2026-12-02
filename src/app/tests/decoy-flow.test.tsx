@@ -205,3 +205,79 @@ describe('stocks défensifs de la fiche', () => {
     expect(screen.queryByLabelText('Défense automatique 0')).not.toBeInTheDocument();
   });
 });
+
+describe('fiche d’un leurre (AB-60)', () => {
+  const owned = (patch: Partial<engine.Decoy> = {}): engine.Decoy => ({
+    id: 'D-friend-frigate_da-1-1',
+    ownerId: FRIGATE,
+    side: 'friend',
+    weapon: 'torpedo',
+    shipClass: 'frigate_da',
+    position: FRIGATE_AT,
+    lastCycle: 3,
+    testedProjectileIds: [],
+    ...patch,
+  });
+
+  function select(decoyId: string): void {
+    act(() => useSelectionStore.getState().selectDecoy(decoyId));
+  }
+
+  it('montre le titre, le statut et la source d’un leurre allié, « Terminer l’activation » désactivé', async () => {
+    await startAndSelect(mission({}, { decoys: [owned()] }));
+    select('D-friend-frigate_da-1-1');
+    expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Statut')).toHaveTextContent('ACTIVE');
+    expect(screen.getByLabelText('Source')).toHaveTextContent('Frégate DA');
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
+  });
+
+  it('dit « Inconnue » pour un leurre hostile dont le déployeur n’est pas identifié, le type s’il l’est', async () => {
+    const hostile = owned({
+      id: 'D-h-1',
+      side: 'hostile',
+      ownerId: 'hostile-x',
+      position: { col: 7, row: 5 },
+    });
+    const state = mission({}, { decoys: [hostile] });
+    await startAndSelect(state);
+    select('D-h-1');
+    expect(screen.getByLabelText('Source')).toHaveTextContent('Inconnue');
+    act(() =>
+      useGameStore.getState().restore(
+        {
+          ...state,
+          friendContacts: [
+            {
+              kind: 'identified',
+              id: 'C-1',
+              cycle: 1,
+              targetType: 'submarine',
+              position: { col: 9, row: 9 },
+              source: 'hostile-x',
+            },
+          ],
+        },
+        [{ type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 }],
+      ),
+    );
+    expect(screen.getByLabelText('Source')).toHaveTextContent('Sous-marin hostile');
+  });
+
+  it('alterne entre le navire et son leurre avec les flèches, sans activer l’unité depuis la vue leurre', async () => {
+    const user = await startAndSelect(mission({}, { decoys: [owned()] }));
+    expect(screen.getByRole('button', { name: 'Vue suivante' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Vue suivante' }));
+    expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Vue précédente' }));
+    expect(screen.getByRole('heading', { name: 'Frégate DA' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeEnabled();
+  });
+
+  it('désactive les flèches d’un navire seul sur sa case', async () => {
+    await startAndSelect(mission());
+    expect(screen.getByRole('button', { name: 'Vue précédente' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Vue suivante' })).toBeDisabled();
+  });
+});

@@ -62,6 +62,7 @@ describe('résolution des phases de fin de cycle', () => {
 describe('expiration des leurres à la clôture (AB-60)', () => {
   const decoy = (id: string, lastCycle: number) => ({
     id,
+    ownerId: 'owner',
     side: 'friend' as const,
     weapon: 'missile' as const,
     shipClass: 'fremm' as const,

@@ -19,7 +19,7 @@ import { MoveOverlay } from './move-overlay.component';
 import { ProjectileOverlay, ProjectileRouteOverlay } from './projectile-overlay.component';
 import { SweepOverlay } from './sweep-overlay.component';
 import { WreckOverlay } from './wreck-overlay.component';
-import { nextSelectable, selectablesAt } from '../services/cell-selection.service';
+import { nextSelectable, selectablesAt, type Selectable } from '../services/cell-selection.service';
 import { useProjectileOrientations } from '../services/use-projectile-orientations';
 import { useMapView } from '../services/use-map-view';
 
@@ -48,9 +48,11 @@ export function TacticalMap({
   const {
     selectedUnitId,
     selectedProjectileId,
+    selectedDecoyId,
     selectedHex,
     selectUnit,
     selectProjectile,
+    selectDecoy,
     selectHex,
   } = useSelectionStore();
   const content = mapViewBox(map);
@@ -68,18 +70,25 @@ export function TacticalMap({
   const chooseDecoyHex = useDecoyDraftStore((s) => s.chooseHex);
 
   // Pendant un tir, une case visable choisit la cible ; pendant un leurre, un hexagone possible
-  // (même occupé) choisit le déploiement. Sinon une case occupée choisit l'unité ou le
-  // projectile allié qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
+  // (même occupé) choisit le déploiement. Sinon une case occupée choisit l'unité, le
+  // projectile allié ou le leurre qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
   // destination du déplacement ou le point de passage en préparation ; sans rien en préparation,
   // elle désélectionne.
+  const select = (chosen: Selectable) => {
+    if (chosen.kind === 'unit') selectUnit(chosen.id);
+    else if (chosen.kind === 'projectile') selectProjectile(chosen.id);
+    else selectDecoy(chosen.id);
+  };
   const selectAt = (hex: engine.Hex) => {
-    const chosen = nextSelectable(
-      selectablesAt(units, projectiles, hex),
-      selectedUnitId,
-      selectedProjectileId,
-    );
-    if (chosen?.kind === 'unit') selectUnit(chosen.id);
-    else if (chosen) selectProjectile(chosen.id);
+    const chosen = nextSelectable(selectablesAt(units, projectiles, decoys, hex), {
+      unitId: selectedUnitId,
+      projectileId: selectedProjectileId,
+      decoyId: selectedDecoyId,
+    });
+    // Un leurre n'occupe pas sa case : pendant le choix d'une destination ou d'un point de passage,
+    // un clic dessus choisit la case, il ne sélectionne pas le leurre.
+    const picking = move !== null || carrierRoute?.picking === true;
+    if (chosen && (chosen.kind !== 'decoy' || !picking)) select(chosen);
     else if (move) previewDestination(hex);
     else if (carrierRoute?.picking) previewWaypoint(hex);
     else selectUnit(null);
@@ -130,7 +139,6 @@ export function TacticalMap({
               <SweepOverlay sweep={sweep} />
               <FireOverlay fire={fire} />
               <DecoyDraftOverlay decoy={decoy} />
-              <DecoyLayer decoys={decoys} />
               <MoveOverlay move={move} />
               <CarrierRouteOverlay view={carrierRoute} />
               {selected && (
@@ -142,6 +150,11 @@ export function TacticalMap({
               {units.map((u) => (
                 <UnitToken key={u.id} unit={u} selected={u.id === selectedUnitId} />
               ))}
+              <DecoyLayer
+                decoys={decoys}
+                occupiedHexes={occupiedHexes}
+                selectedId={selectedDecoyId}
+              />
               <ProjectileRouteOverlay
                 projectile={projectiles.find((p) => p.id === selectedProjectileId)}
               />

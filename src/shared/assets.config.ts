@@ -1,5 +1,7 @@
 import * as engine from '../engine';
 import carrier from '../assets/units/porte-avions.png';
+import missileDecoy from '../assets/decoys/missile_decoy.png';
+import torpedoDecoy from '../assets/decoys/torpedo_decoy.png';
 import frigate from '../assets/units/fregate.png';
 import helicopter from '../assets/units/helicoptere.png';
 import missile from '../assets/units/missile.png';
@@ -36,6 +38,12 @@ export const contactTargetIcon: Record<engine.ContactTargetType, string> = {
 };
 
 export const weaponIcon = { missile, torpedo, helicopter };
+
+/** Illustration d'un leurre selon le projectile qu'il détourne (AB-60) : sur la carte et sur sa fiche. */
+export const decoyIcon: Record<engine.WeaponKind, string> = {
+  missile: missileDecoy,
+  torpedo: torpedoDecoy,
+};
 
 /** Épave d'un navire détruit, affichée en pleine case jusqu'à la fin de la partie (AB-52). */
 export const destroyedShipIcon = destroyedShip;

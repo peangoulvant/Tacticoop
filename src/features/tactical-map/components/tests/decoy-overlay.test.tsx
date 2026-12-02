@@ -13,12 +13,24 @@ import { DecoyDraftOverlay, DecoyLayer } from '../decoy-overlay.component';
 describe('leurres sur la carte', () => {
   it('dessine un marqueur par leurre, avec son camp, son type et sa légende', () => {
     const decoys: engine.ObservedDecoy[] = [
-      { id: 'D-a-1', side: 'friend', weapon: 'missile', position: { col: 3, row: 2 } },
-      { id: 'D-b-2', side: 'hostile', weapon: 'torpedo', position: { col: 9, row: 6 } },
+      {
+        id: 'D-a-1',
+        side: 'friend',
+        weapon: 'missile',
+        position: { col: 3, row: 2 },
+        source: { shipClass: 'fremm' },
+      },
+      {
+        id: 'D-b-2',
+        side: 'hostile',
+        weapon: 'torpedo',
+        position: { col: 9, row: 6 },
+        source: null,
+      },
     ];
     render(
       <svg>
-        <DecoyLayer decoys={decoys} />
+        <DecoyLayer decoys={decoys} occupiedHexes={[]} selectedId={null} />
       </svg>,
     );
     expect(screen.getByTestId('decoy-D-a-1')).toHaveAttribute('data-side', 'friend');
@@ -28,10 +40,41 @@ describe('leurres sur la carte', () => {
     expect(screen.getByText('leurre antitorpille ennemi')).toBeInTheDocument();
   });
 
+  it('cerne le leurre sélectionné, et pose un leurre à part quand la case est partagée', () => {
+    const decoys: engine.ObservedDecoy[] = [
+      {
+        id: 'D-a-1',
+        side: 'friend',
+        weapon: 'missile',
+        position: { col: 3, row: 2 },
+        source: null,
+      },
+      {
+        id: 'D-a-2',
+        side: 'friend',
+        weapon: 'torpedo',
+        position: { col: 3, row: 2 },
+        source: null,
+      },
+    ];
+    render(
+      <svg>
+        <DecoyLayer decoys={decoys} occupiedHexes={[{ col: 3, row: 2 }]} selectedId="D-a-2" />
+      </svg>,
+    );
+    expect(screen.getByTestId('decoy-D-a-2')).toHaveAttribute('data-selected', 'true');
+    expect(screen.getByTestId('decoy-D-a-1')).toHaveAttribute('data-selected', 'false');
+    // Deux leurres sur une case partagée s'alignent côte à côte, en bas de la case.
+    const [first, second] = ['D-a-1', 'D-a-2'].map((id) =>
+      screen.getByTestId(`decoy-${id}`).getAttribute('transform'),
+    );
+    expect(first).not.toBe(second);
+  });
+
   it('ne dessine rien sans leurre', () => {
     render(
       <svg>
-        <DecoyLayer decoys={[]} />
+        <DecoyLayer decoys={[]} occupiedHexes={[]} selectedId={null} />
       </svg>,
     );
     expect(screen.queryByTestId(/^decoy-/)).not.toBeInTheDocument();

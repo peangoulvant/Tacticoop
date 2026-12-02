@@ -330,6 +330,33 @@ export function decoyCaption(decoy: engine.ObservedDecoy): string {
   return `leurre ${decoyKindLabel[decoy.weapon]} ${camp}`;
 }
 
+/** Textes de la fiche d'un leurre sélectionné (AB-60). */
+export const decoyPanelText = {
+  status: 'Statut',
+  active: 'ACTIVE',
+  source: 'Source',
+  unknownSource: 'Inconnue',
+  previousView: 'Vue précédente',
+  nextView: 'Vue suivante',
+};
+
+/** Titre de la fiche d'un leurre. Exemple : « Leurre antitorpille ». */
+export function decoyTitle(weapon: engine.WeaponKind): string {
+  return `Leurre ${decoyKindLabel[weapon]}`;
+}
+
+/**
+ * Source d'un leurre, telle que le joueur la connaît : la classe de son bâtiment pour un leurre
+ * allié, le type du navire si le déployeur adverse est identifié (jamais sa classe, AB-25), sinon
+ * « Inconnue ».
+ */
+export function decoySourceLabel(source: engine.DecoySource): string {
+  if (!source) return decoyPanelText.unknownSource;
+  if ('shipClass' in source) return shipLabelOf(source.shipClass);
+  const type = contactTargetLabel[source.targetType];
+  return `${type.charAt(0).toUpperCase()}${type.slice(1)} hostile`;
+}
+
 /** Stocks défensifs de la fiche d'unité (SF-05 §4) : leurres par type et munitions de défense automatique. */
 export const defenseStockLabel = {
   missileDecoys: 'Leurres antimissile',

@@ -1,0 +1,47 @@
+import { IconButton, Stack } from '@mui/material';
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import * as labels from '../../../shared/ui.label';
+import { useSelectionStore } from '../../../store/selection.store';
+import { neighbourView, type PanelView } from '../services/panel-views.service';
+
+/**
+ * Flèches « précédent » et « suivant » du haut de la fiche : alternent entre le navire et les
+ * leurres de la case (AB-60). Désactivées quand la case n'a qu'une vue.
+ */
+export function ViewArrows({
+  views,
+  current,
+}: {
+  views: readonly PanelView[];
+  current: PanelView;
+}) {
+  const { selectUnit, selectDecoy } = useSelectionStore();
+  const show = (step: 1 | -1) => {
+    const view = neighbourView(views, current, step);
+    if (view?.kind === 'unit') selectUnit(view.id);
+    else if (view) selectDecoy(view.id);
+  };
+  const alone = neighbourView(views, current, 1) === null;
+  return (
+    <Stack direction="row" spacing={0.5}>
+      {(
+        [
+          [labels.decoyPanelText.previousView, NavigateBeforeIcon, -1],
+          [labels.decoyPanelText.nextView, NavigateNextIcon, 1],
+        ] as const
+      ).map(([label, Icon, step]) => (
+        <IconButton
+          key={label}
+          aria-label={label}
+          title={label}
+          disabled={alone}
+          onClick={() => show(step)}
+          sx={{ border: 1, borderColor: 'divider', borderRadius: 1 }}
+        >
+          <Icon />
+        </IconButton>
+      ))}
+    </Stack>
+  );
+}

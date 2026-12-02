@@ -1,4 +1,5 @@
 import type { ShipClass, WeaponKind } from '../config/game.config';
+import type { ContactTargetType } from '../detection/contact.types';
 import type { Hex } from '../map/hex.service';
 import type { Side } from '../units/unit.model';
 
@@ -16,6 +17,8 @@ export interface Decoy {
   side: Side;
   /** Type de projectile qu'il détourne : un leurre antimissile ne détourne pas les torpilles. */
   weapon: WeaponKind;
+  /** Bâtiment déployeur, conservé même s'il est détruit ensuite : sert à savoir si son camp adverse l'a identifié (source du leurre). */
+  ownerId: string;
   /** Classe du bâtiment déployeur, conservée même s'il est détruit ensuite (journal). */
   shipClass: ShipClass;
   position: Hex;
@@ -25,10 +28,18 @@ export interface Decoy {
   testedProjectileIds: string[];
 }
 
-/** Leurre tel qu'un camp le connaît : jamais ses projectiles testés ni son expiration. */
+/**
+ * Qui a déployé le leurre, tel que le camp qui l'observe le sait : sa classe pour son propre leurre,
+ * le type du navire si l'adversaire a identifié le déployeur par un balayage (jamais sa classe,
+ * AB-25), `null` sinon (« inconnue »).
+ */
+export type DecoySource = { shipClass: ShipClass } | { targetType: ContactTargetType } | null;
+
+/** Leurre tel qu'un camp le connaît : jamais ses projectiles testés, son déployeur exact ni son expiration. */
 export interface ObservedDecoy {
   id: string;
   side: Side;
   weapon: WeaponKind;
   position: Hex;
+  source: DecoySource;
 }

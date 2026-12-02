@@ -4,8 +4,11 @@ import * as engine from '../../../engine';
 import * as assets from '../../../shared/assets.config';
 import { useSelectionStore } from '../../../store/selection.store';
 import { endActivation } from '../../commands';
+import { panelViewsAt, type PanelView } from '../services/panel-views.service';
 import { ActivationBadge } from './activation-badge.component';
 import { CarrierPanel } from './carrier-panel.component';
+import { DecoyPanel } from './decoy-panel.component';
+import { ViewArrows } from './view-arrows.component';
 import { UnitCommands } from './unit-commands.component';
 import { HpBar, StockLine, SystemStatusPanel } from './unit-stats.component';
 
@@ -36,8 +39,16 @@ function EndActivationButton({
   );
 }
 
-/** Nom, état d'activation et « Terminer l'activation », sur une ligne. */
-function UnitHeader({ mission, unit }: { mission: engine.MissionState; unit: engine.Unit }) {
+/** Nom, état d'activation, flèches de vue et « Terminer l'activation », sur une ligne. */
+function UnitHeader({
+  mission,
+  unit,
+  views,
+}: {
+  mission: engine.MissionState;
+  unit: engine.Unit;
+  views: readonly PanelView[];
+}) {
   return (
     <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -46,7 +57,10 @@ function UnitHeader({ mission, unit }: { mission: engine.MissionState; unit: eng
         </Typography>
         <ActivationBadge status={unit.activation} />
       </Stack>
-      <EndActivationButton mission={mission} unit={unit} />
+      <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+        <ViewArrows views={views} current={{ kind: 'unit', id: unit.id }} />
+        <EndActivationButton mission={mission} unit={unit} />
+      </Stack>
     </Stack>
   );
 }
@@ -81,17 +95,26 @@ function UnitStatus({ unit }: { unit: engine.Unit }) {
   );
 }
 
-/** Fiche et commandes de l'unité sélectionnée ; les règles viennent du moteur. */
+/**
+ * Fiche de l'élément sélectionné : un navire allié et ses commandes (les règles viennent du moteur),
+ * ou un leurre connu du joueur (AB-60). La fiche ne montre que ce que le joueur connaît (SF-04 §1).
+ */
 export function UnitPanel({ mission }: { mission: engine.MissionState }) {
   const selectedUnitId = useSelectionStore((s) => s.selectedUnitId);
-  // La fiche ne montre que des unités connues du joueur (SF-04 §1).
-  const unit = engine.observeFriend(mission).units.find((u) => u.id === selectedUnitId);
+  const selectedDecoyId = useSelectionStore((s) => s.selectedDecoyId);
+  const observation = engine.observeFriend(mission);
+  const unit = observation.units.find((u) => u.id === selectedUnitId);
+  const decoy = observation.decoys.find((d) => d.id === selectedDecoyId);
+  const position = (unit ?? decoy)?.position;
+  const views = position ? panelViewsAt(observation.units, observation.decoys, position) : [];
 
   return (
     <Paper sx={{ p: 1.5, height: '100%', overflow: 'auto', boxSizing: 'border-box' }}>
-      {unit ? (
+      {decoy ? (
+        <DecoyPanel decoy={decoy} views={views} />
+      ) : unit ? (
         <Stack spacing={1.5}>
-          <UnitHeader mission={mission} unit={unit} />
+          <UnitHeader mission={mission} unit={unit} views={views} />
           <UnitIdentity unit={unit} />
           <UnitStatus unit={unit} />
           {unit.shipClass === 'carrier' ? (

@@ -39,7 +39,7 @@ export type {
 } from './combat/projectile.types';
 export { deployableHexes } from './combat/decoy.service';
 export { isWaterHex } from './combat/trajectory.service';
-export type { Decoy, ObservedDecoy } from './combat/decoy.types';
+export type { Decoy, DecoySource, ObservedDecoy } from './combat/decoy.types';
 export type { ObservedWreck } from './combat/wreck-observation.service';
 export { previewShot, shotCandidates } from './combat/shot-preview.service';
 export type { ShotCandidate, ShotPreview, ShotWarning } from './combat/shot-preview.service';
