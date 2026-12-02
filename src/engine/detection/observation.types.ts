@@ -1,3 +1,4 @@
+import type { ObservedDecoy } from '../combat/decoy.types';
 import type { ObservedProjectile } from '../combat/projectile.types';
 import type { ObservedWreck } from '../combat/wreck-observation.service';
 import type { ObservedContact } from './contact.types';
@@ -31,6 +32,8 @@ export interface FriendObservation {
   contacts: ObservedContact[];
   /** Projectiles connus : les siens, et ceux des hostiles identifiés d'office (AB-49). */
   projectiles: ObservedProjectile[];
+  /** Leurres connus : les siens, et ceux de l'adversaire à portée de détection d'une unité (AB-60). */
+  decoys: ObservedDecoy[];
   /** Épaves connues : navires alliés détruits et navires hostiles détruits par le joueur (AB-52). */
   wrecks: ObservedWreck[];
 }

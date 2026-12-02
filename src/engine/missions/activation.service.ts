@@ -78,7 +78,8 @@ type EquipmentBlocker = Exclude<
 
 /**
  * Matériel que l'action exige : des capteurs en service pour le balayage, un système d'armements en
- * service et du stock pour un tir (AB-45, AB-54), un composant hors service pour la réparation.
+ * service et du stock pour un tir (AB-45, AB-54), un composant hors service pour la réparation,
+ * rien pour le leurre (AB-60).
  * Une panne se dit avant le stock. Exemples : un sous-marin n'a aucun missile (D-03) : `NO_AMMO` pour « Tirer un missile » ; une
  * frégate au système d'armements hors service : `WEAPON_SYSTEM_DISABLED` pour les deux tirs.
  */
@@ -88,6 +89,8 @@ function equipmentBlocker(
   config: GameConfig,
 ): EquipmentBlocker | null {
   if (kind === 'repair') return unit.disabledComponents.length === 0 ? 'NOTHING_TO_REPAIR' : null;
+  // Le leurre n'exige aucun composant (AB-60) ; son stock dépend du type choisi : la commande le vérifie.
+  if (kind === 'deploy_decoy') return null;
   const weapon = weaponOf(kind);
   if (weapon) return fireEquipmentBlocker(unit, weapon);
   if (config.ships[unit.shipClass].detection === null) return 'NO_SENSORS';

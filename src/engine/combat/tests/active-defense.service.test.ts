@@ -109,27 +109,19 @@ describe('défense active automatique (G-09 §5, AB-59)', () => {
     expect(unitOf(nextCycle, 'def').defenseAttempts).toEqual({ cycle: 2, projectileIds: ['P-1'] });
   });
 
-  it('respecte le plafond d’engagements du bâtiment par cycle (G-09.9.10)', () => {
-    const missiles = [
-      hostileMissile({ id: 'P-1', launchNumber: 1 }),
+  it('n’impose aucun plafond de tentatives par cycle : seul le stock limite (AB-60)', () => {
+    const missiles = [1, 2, 3, 4].map((n) =>
       hostileMissile({
-        id: 'P-2',
-        launchNumber: 2,
-        position: { col: 12, row: 3 },
-        route: rowRoute(3, 12, 4),
+        id: `P-${n}`,
+        launchNumber: n,
+        position: { col: 12, row: 4 - (n % 2) },
+        route: rowRoute(4 - (n % 2), 12, 4),
       }),
-    ];
-    const start = mission([ship('def', 'friend', 8)], missiles);
-    const capped = progressProjectiles(
-      start,
-      withDefense({ interceptionProbability: 0, maxEngagementsPerCycle: 1 }),
     );
-    expect(unitOf(capped.state, 'def').defenseAmmo).toBe(5);
-    const open = progressProjectiles(
-      start,
-      withDefense({ interceptionProbability: 0, maxEngagementsPerCycle: 2 }),
-    );
-    expect(unitOf(open.state, 'def').defenseAmmo).toBe(4);
+    const start = mission([ship('def', 'friend', 8, { defenseAmmo: 3 })], missiles);
+    const { state } = progressProjectiles(start, fails);
+    expect(unitOf(state, 'def').defenseAmmo).toBe(0);
+    expect(unitOf(state, 'def').defenseAttempts.projectileIds).toHaveLength(3);
   });
 
   it('n’intervient plus quand le stock est épuisé', () => {

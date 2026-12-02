@@ -17,11 +17,12 @@ flowchart LR
         c2["`**Le porte-avions navigue**`"]
         c3["`**Veille des deux camps**<br>*nouveaux contacts*`"]
         c3b["`**Coques hors service**<br>*perte de PV, des deux camps*`"]
-        c3c["`**Les projectiles en vol progressent**<br>*interceptions, impacts, destructions, des deux camps*`"]
+        c3c["`**Les projectiles en vol progressent**<br>*leurres, interceptions, impacts, destructions, des deux camps*`"]
+        c3d["`**Les leurres expirés sont retirés**<br>*3 cycles d'existence, sans entrée au journal*`"]
         c4{"`**Résultat ?**<br>*la défaite prévaut*`"}
   end
-    debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*jusqu'à trois actions : déplacement, balayage, tir ou réparation*`"]
-    act --> proj["`**Chaque action exécutée fait progresser les projectiles**<br>*interceptions, impacts, destructions*`"]
+    debut(["`**Début du cycle**`"]) --> act["`**Le joueur active une unité alliée**<br>*jusqu'à trois actions : déplacement, balayage, tir, réparation ou leurre*`"]
+    act --> proj["`**Chaque action exécutée fait progresser les projectiles**<br>*leurres, interceptions, impacts, destructions*`"]
     proj --> fin["`**Fin de son activation**<br>*ou achevée d'office si l'unité est détruite*`"]
     fin --> avant{"`**Mission terminée ?**<br>*contrôle avant la réaction*`"}
     avant -- oui --> victoire
@@ -37,7 +38,8 @@ flowchart LR
     c2 --> c3
     c3 --> c3b
     c3b --> c3c
-    c3c --> c4
+    c3c --> c3d
+    c3d --> c4
     c4 -- victoire ou défaite --> victoire(["`**Fin de la mission**`"])
     c4 -- la mission continue --> suivant["`**Cycle suivant**<br>*les unités redeviennent disponibles ; le porte-avions se répare*`"]
     suivant --> retour(["`**Retour au début du cycle**`"])

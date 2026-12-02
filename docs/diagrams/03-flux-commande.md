@@ -32,7 +32,7 @@ sequenceDiagram
         S-->>UI: message affiché
     else commande acceptée
         R-->>M: nouvel état
-        M->>M: les projectiles en vol progressent (après chaque action exécutée), la défense active tente d'intercepter les missiles
+        M->>M: les projectiles en vol progressent (après chaque action exécutée), les leurres puis la défense active tentent de les détruire
         Note over M: Seule la fin d'activation contrôle le résultat,<br>puis déclenche la réaction de l'IA ennemie
         M-->>S: nouvel état et événements
         S-->>UI: publie

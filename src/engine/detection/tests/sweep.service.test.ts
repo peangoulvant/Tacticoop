@@ -58,6 +58,7 @@ function mission(
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: createRng(seed).state(),

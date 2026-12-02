@@ -227,6 +227,30 @@ describe('texte du journal de chaque événement (D-11)', () => {
     );
   });
 
+  it('annonce le déploiement d’un leurre et la diversion d’un projectile ennemi (AB-60)', () => {
+    const deployed = {
+      type: 'DECOY_DEPLOYED',
+      cycle: 2,
+      unitId: 'a',
+      shipClass: 'fremm',
+      hex: { col: 3, row: 4 },
+    } as const;
+    expect(eventLabel({ ...deployed, weapon: 'missile' })).toContain('leurre antimissile déployé');
+    expect(eventLabel({ ...deployed, weapon: 'torpedo' })).toContain('leurre antitorpille déployé');
+    const diverted = {
+      type: 'DECOY_DIVERTED',
+      cycle: 2,
+      projectileId: 'P-4',
+      shipClass: 'frigate_da',
+    } as const;
+    expect(eventLabel({ ...diverted, weapon: 'missile' })).toBe(
+      'Un missile ennemi a été dévié par un leurre de Frégate DA',
+    );
+    expect(eventLabel({ ...diverted, weapon: 'torpedo' })).toBe(
+      'Une torpille ennemie a été déviée par un leurre de Frégate DA',
+    );
+  });
+
   it('annonce la réparation d’un composant et la perte de PV de la coque (AB-54)', () => {
     expect(
       eventLabel({

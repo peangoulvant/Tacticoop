@@ -1,4 +1,5 @@
 import * as engine from '../../engine';
+import { checkUnitDecoys } from './decoy.validator';
 import {
   firstProblem,
   isCount,
@@ -79,7 +80,8 @@ function checkUnitState(unit: Json, map: engine.GameMap): Problem {
     checkActivationFlags(unit) ??
     checkSpecialActionCycles(unit) ??
     checkDisabledComponents(unit) ??
-    checkDefenseAttempts(unit)
+    checkDefenseAttempts(unit) ??
+    checkUnitDecoys(unit)
   );
 }
 

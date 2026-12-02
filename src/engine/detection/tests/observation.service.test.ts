@@ -30,6 +30,7 @@ function missionWithHostiles(): MissionState {
     hostileContacts: [],
     nextHostileContactNumber: 1,
     projectiles: [],
+    decoys: [],
     nextLaunchNumber: 1,
     losses: [],
     rngState: 1,
@@ -93,6 +94,31 @@ describe('projection du camp ami', () => {
     expect(text).not.toContain('hostile-1');
     expect(text).not.toContain('hostile-2');
     expect(text).not.toContain('"side":"hostile"');
+  });
+
+  it('expose ses leurres, et ceux de l’adversaire seulement à portée d’une unité, sans l’interne (AB-60)', () => {
+    const base = missionWithHostiles();
+    const ally = base.units.find((u) => u.id === 'a')!;
+    const decoy = (id: string, side: 'friend' | 'hostile', col: number) => ({
+      id,
+      side,
+      weapon: 'missile' as const,
+      shipClass: 'fremm' as const,
+      position: { col, row: ally.position.row },
+      lastCycle: 3,
+      testedProjectileIds: ['P-9'],
+    });
+    const mission = {
+      ...base,
+      decoys: [
+        decoy('D-own', 'friend', ally.position.col + 9),
+        decoy('D-near', 'hostile', ally.position.col + 3),
+        decoy('D-far', 'hostile', ally.position.col + 4),
+      ],
+    };
+    const { decoys } = observeFriend(mission);
+    expect(decoys.map((d) => d.id)).toEqual(['D-own', 'D-near']);
+    expect(JSON.stringify(decoys)).not.toContain('P-9');
   });
 
   it('garde ce que le joueur connaît : carte, points A et B, cycle, navigation', () => {

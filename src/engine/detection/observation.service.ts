@@ -1,3 +1,4 @@
+import { observedDecoys } from '../combat/decoy.service';
 import { observedProjectiles } from '../combat/projectile-observation.service';
 import { observedWrecks } from '../combat/wreck-observation.service';
 import { defaultConfig, type GameConfig } from '../config/game.config';
@@ -55,6 +56,7 @@ export function observeFriend(
     units: mission.units.filter(isKnownToFriend),
     contacts: mission.friendContacts.map((contact) => toObservedContact(contact, mission.cycle)),
     projectiles: observedProjectiles(mission, 'friend', config),
+    decoys: observedDecoys(mission, 'friend', config),
     wrecks: observedWrecks(mission, 'friend'),
   };
 }

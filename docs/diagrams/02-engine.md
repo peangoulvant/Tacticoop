@@ -14,7 +14,7 @@ flowchart TB
         core["`**core/**<br>*Orchestrateur des commandes utilisateurs*`"]
         missions["`**missions/**<br>*préparation, lancement, activations, cycles*`"]
         units["`**units/**<br>*déplacement, porte-avions, force ennemie, actions spéciales*`"]
-        combat["`**combat/**<br>*tirs, projectiles, impacts, destruction*`"]
+        combat["`**combat/**<br>*tirs, projectiles, leurres, défense active, impacts, destruction*`"]
         detection["`**detection/**<br>*veille, balayage, contacts, vue de chaque camp*`"]
         ai["`**ai/**<br>*IA ennemie*`"]
   end

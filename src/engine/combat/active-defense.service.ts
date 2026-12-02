@@ -10,7 +10,7 @@ import type { Projectile } from './projectile.types';
  * d'un missile détecté, les bâtiments du camp adverse qui l'ont à portée de protection tentent de
  * l'intercepter, du plus proche au plus éloigné (identifiant à égale distance, G-09.10.2), jusqu'à
  * ce que l'un réussisse. Une tentative consomme une munition de défense, réussie ou non, et un
- * bâtiment ne tente qu'une fois chaque missile par cycle, dans la limite de son plafond.
+ * bâtiment ne tente qu'une fois chaque missile par cycle ; aucun plafond de tentatives (AB-60).
  */
 
 /** Tentatives déjà faites par l'unité pendant le cycle courant. */
@@ -20,18 +20,15 @@ function attemptsThisCycle(unit: Unit, cycle: number): string[] {
 
 /**
  * Le bâtiment peut tenter d'intercepter ce missile : munitions, capteurs et système d'armements en
- * service (G-09.9.8), missile à portée de protection, pas encore tenté ce cycle, plafond non atteint.
+ * service (G-09.9.8), missile à portée de protection, pas encore tenté ce cycle (G-09.9.11).
  */
 function canIntercept(unit: Unit, missile: Projectile, cycle: number, config: GameConfig): boolean {
-  const { protectionRange, maxEngagementsPerCycle } = config.combat.activeDefense;
-  const attempts = attemptsThisCycle(unit, cycle);
   return (
     unit.defenseAmmo > 0 &&
     !isDisabled(unit, 'sensors') &&
     !isDisabled(unit, 'weapon-system') &&
-    hexDistance(unit.position, missile.position) <= protectionRange &&
-    attempts.length < maxEngagementsPerCycle &&
-    !attempts.includes(missile.id)
+    hexDistance(unit.position, missile.position) <= config.combat.activeDefense.protectionRange &&
+    !attemptsThisCycle(unit, cycle).includes(missile.id)
   );
 }
 

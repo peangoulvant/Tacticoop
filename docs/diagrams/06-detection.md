@@ -1,7 +1,7 @@
 # 6. La détection et le brouillard de guerre (`src/engine/detection/`)
 
 Comment chaque camp apprend où sont les navires adverses. Les deux camps suivent exactement les mêmes règles.  
-Fichiers : `watch-sensor`, `sweep`, `side-contacts`, `observation` ; projectiles : `combat/projectile-observation`. Portées et probabilités : `config/game.config.ts`.  
+Fichiers : `watch-sensor`, `sweep`, `side-contacts`, `observation` ; projectiles : `combat/projectile-observation` ; leurres : `combat/decoy.service` (`observedDecoys`). Portées et probabilités : `config/game.config.ts`.  
 
 ```mermaid
 ---
@@ -25,7 +25,7 @@ flowchart TB
     vueAmie["`**observeFriend**<br>*ce que le joueur sait*`"]:::ui
     vueHostile["`**observeHostile**<br>*ce que l'IA sait*`"]:::ui
 
-    projectiles["`**Projectiles**<br>*les siens toujours ; ceux de l'adversaire dès qu'ils passent à 3 hexagones d'une unité, sans tirage*`"]:::ui
+    projectiles["`**Projectiles et leurres**<br>*les siens toujours ; ceux de l'adversaire dès qu'ils passent à 3 hexagones d'une unité, sans tirage*`"]:::ui
 
     ecran(["`**Interface du joueur**`"]):::ext
     ia(["`**IA ennemie**`"]):::ext

@@ -20,6 +20,7 @@ import type {
   ShipClass,
   WeaponKind,
 } from '../config/game.config';
+import type { Decoy } from '../combat/decoy.types';
 import type { FireRefusal, Loss, Projectile, ShotTarget } from '../combat/projectile.types';
 import type { Contact, Identification } from '../detection/contact.types';
 import type { GameMap } from '../map/game-map.service';
@@ -76,6 +77,8 @@ export interface MissionState {
   nextHostileContactNumber: number;
   /** Projectiles en vol des deux camps, jamais exposés tels quels (AB-47, AB-49). */
   projectiles: Projectile[];
+  /** Leurres en place des deux camps, jamais exposés tels quels (AB-60). */
+  decoys: Decoy[];
   /** Numéro du prochain lancement : l'ordre fixe des projectiles (AB-48). */
   nextLaunchNumber: number;
   /** Navires détruits des deux camps, dans l'ordre des destructions (G-13.3). */
@@ -105,6 +108,7 @@ export type MissionCommand =
   | { type: 'SWEEP'; unitId: string }
   | { type: 'FIRE'; unitId: string; weapon: WeaponKind; target: ShotTarget }
   | { type: 'REPAIR'; unitId: string; component: ComponentKind }
+  | { type: 'DEPLOY_DECOY'; unitId: string; weapon: WeaponKind; hex: Hex }
   | { type: 'CLOSE_CYCLE' };
 
 export type GameCommand = PreparationCommand | MissionCommand;
@@ -175,8 +179,25 @@ export type GameEvent =
    * s'il est connu : un tir manqué et une absence de cible ne se distinguent pas (AB-49).
    */
   | { type: 'PROJECTILE_NEUTRALISED'; cycle: number; projectileId: string; weapon: WeaponKind }
+  /** Leurre déployé par un bâtiment allié (AB-60) ; le déploiement hostile n'est jamais annoncé. */
+  | {
+      type: 'DECOY_DEPLOYED';
+      cycle: number;
+      unitId: string;
+      shipClass: ShipClass;
+      weapon: WeaponKind;
+      hex: Hex;
+    }
+  /** Projectile ennemi détourné par un leurre allié (AB-60) : le projectile disparaît, le leurre aussi. */
+  | {
+      type: 'DECOY_DIVERTED';
+      cycle: number;
+      projectileId: string;
+      weapon: WeaponKind;
+      shipClass: ShipClass;
+    }
   /**
-   * Signal perdu pour un projectile allié détruit par la défense active adverse (AB-59) : le joueur
+   * Signal perdu pour un projectile allié détruit par la défense active ou un leurre adverse (AB-59, AB-60) : le joueur
    * ignore la cause, d'où « probablement neutralisé ». Il nomme la classe du lanceur, jamais le défenseur.
    */
   | {
@@ -240,6 +261,8 @@ export type GameErrorCode =
   | 'SENSORS_DISABLED'
   | 'WEAPON_SYSTEM_DISABLED'
   | 'NOTHING_TO_REPAIR'
+  | 'NO_DECOY'
+  | 'DECOY_HEX_REFUSED'
   | 'COMPONENT_NOT_DISABLED'
   | 'FIRE_REFUSED'
   | 'MOVE_REFUSED'

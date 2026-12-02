@@ -62,14 +62,16 @@ function mission(
     units: [
       { ...frigate!, position: FRIGATE },
       { ...submarine!, position: options.submarineAt ?? { col: 4, row: 9 } },
-      // Sans munitions de défense active : ce parcours teste le tir, pas l'interception (AB-59).
-      { ...hostile!, defenseAmmo: 0, position: options.hostileAt ?? HOSTILE_AT },
-      ...others.map((u, i) => ({ ...u, defenseAmmo: 0, position: farAway[i]! })),
+      // Sans défense active ni leurre : ce parcours teste le tir, pas l'interception (AB-59, AB-60).
+      { ...hostile!, ...noDefense, position: options.hostileAt ?? HOSTILE_AT },
+      ...others.map((u, i) => ({ ...u, ...noDefense, position: farAway[i]! })),
     ],
     friendContacts,
     nextContactNumber: friendContacts.length + 1,
   };
 }
+
+const noDefense = { defenseAmmo: 0, decoys: { missile: 0, torpedo: 0 } };
 
 function identifiedAt(position: engine.Hex) {
   return (source: string): engine.MissionState['friendContacts'] => [
