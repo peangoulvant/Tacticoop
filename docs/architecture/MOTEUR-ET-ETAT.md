@@ -1,4 +1,4 @@
-# Moteur, état et observations — Tacticoop V1
+# Moteur, état et observations — Tacticoop v1.0 
 
 ## Source de vérité métier
 

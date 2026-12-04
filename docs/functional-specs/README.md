@@ -1,4 +1,4 @@
-# Spécifications fonctionnelles — Tacticoop V1
+# Spécifications fonctionnelles — Tacticoop v1.0 
 
 ## Objet
 

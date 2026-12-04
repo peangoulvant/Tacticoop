@@ -1,8 +1,9 @@
-# Persistance locale — Tacticoop V1
+# Persistance locale — Tacticoop v1.0 
 
 ## Décision AT-02
 
-Utiliser **IndexedDB** pour la sauvegarde automatique de la partie en cours. La V1 reste autonome, sans serveur ni MongoDB. L'export et l'import manuels de fichiers JSON, prévus à l'origine, sont **retirés du périmètre V1** (AB-10) : voir « Hors périmètre V1 ».
+Utiliser **IndexedDB** pour la sauvegarde automatique de la partie en cours. La v1.0 reste autonome, sans serveur ni MongoDB.  
+L'export et l'import manuels de fichiers JSON ne sont pas prévus.
 
 ## Responsabilités
 
@@ -16,16 +17,16 @@ Utiliser **IndexedDB** pour la sauvegarde automatique de la partie en cours. La 
 
 Le rafraîchissement de page et une mise à jour ordinaire du navigateur ne suppriment généralement pas IndexedDB. En revanche, la suppression des données du site, une réinitialisation du profil, la navigation privée ou une éviction du stockage peuvent entraîner une perte.
 
-Aucune copie indépendante du navigateur n'est proposée en V1 (pas d'export manuel). Aucune synchronisation distante ni gestion multi-utilisateur simultanée n'est prévue en V1.
+Aucune copie indépendante du navigateur n'est proposée en v1.0 (pas d'export manuel). Aucune synchronisation distante ni gestion multi-utilisateur simultanée n'est prévue en v1.0.
 
-## Comportement V1 (arbitrage G-01.7, partie « sauvegardes »)
+## Comportement v1.0 (arbitrage G-01.7, partie « sauvegardes »)
 
 Décidé avec le propriétaire en novembre 2026 (AB-08) ; les interprétations non tranchées par les spécifications ont été validées avec lui.
 
 - **Un seul emplacement** : la « partie en cours », écrasée après chaque séquence complète. Seule une **mission en cours** est sauvegardée, jamais la préparation. Une mission gagnée est sauvegardée aussi ; la sauvegarde est effacée au retour à la préparation (« Nouvelle partie » ou abandon).
 - **Reprise au démarrage** : si une partie existe, l'écran de préparation propose « Reprendre la partie en cours » ou « Nouvelle partie ». Rien n'est restauré sans accord. Lancer une nouvelle mission écrase la sauvegarde sans avertissement.
 - **Contenu** : l'état de la partie et le journal de bord. La sélection et les brouillons d'action relèvent de l'interface et ne sont jamais sauvegardés.
-- **Version incompatible ou données invalides** : aucune migration en V1, et rien n'est jamais chargé à moitié. Une **sauvegarde automatique** illisible ou incompatible au démarrage est traitée comme **absente** : aucun message, aucun bouton de suppression, et elle n'est **pas effacée** (décision du propriétaire, pour éviter une complexité inutile). Elle est écrasée au lancement de la mission suivante.
+- **Version incompatible ou données invalides** : aucune migration en v1.0 , et rien n'est jamais chargé à moitié. Une **sauvegarde automatique** illisible ou incompatible au démarrage est traitée comme **absente** : aucun message, aucun bouton de suppression, et elle n'est **pas effacée** (décision du propriétaire, pour éviter une complexité inutile). Elle est écrasée au lancement de la mission suivante.
 - **Échec de stockage** (IndexedDB indisponible, quota, navigation privée) : avertissement non bloquant dans la barre du haut, jusqu'à la prochaine écriture réussie ; la partie continue. « Sauvegardée à HH:MM » n'est affiché qu'après confirmation de l'écriture. Aucun repli en mémoire.
 - Une commande refusée par le moteur ne modifie pas l'état et ne déclenche aucune écriture.
 - **« Nouvelle partie » sur le bandeau de reprise** masque le bandeau mais garde la sauvegarde jusqu'au lancement suivant (rechargée, elle est de nouveau proposée). Le bandeau indique mission, cycle, date et heure locales, et n'apparaît qu'une fois la lecture terminée.
@@ -71,8 +72,8 @@ Interface : `ResumeBanner` (écran de préparation) et `SaveStatus` (barre du ha
 
 ## Limite connue
 
-Deux onglets ouverts sur la même partie s'écrasent : **le dernier qui écrit gagne**. Aucune détection en V1 (pas de multi-utilisateur, voir « Conservation et limites »).
+Deux onglets ouverts sur la même partie s'écrasent : **le dernier qui écrit gagne**. Aucune détection en v1.0 (pas de multi-utilisateur, voir « Conservation et limites »).
 
-## Hors périmètre V1 : export et import manuels de fichiers JSON
+## Hors périmètre v1.0 : export et import manuels de fichiers JSON
 
-Décision du propriétaire (AB-10) : l'export et l'import manuels de fichiers JSON sont retirés de la V1 ; ils pourront être réévalués après la V1 s'ils présentent un intérêt réel. Ne sont **pas** concernés et restent indispensables : la sérialisation JSON interne stockée dans IndexedDB, sa validation stricte (`parseSave`), le versionnement du format (`schemaVersion`) et la reprise de la partie en cours. Le contrat `SaveStorage` n'est pas modifié. Si l'import revient un jour, il devra décider des messages de refus à présenter au joueur (une sauvegarde automatique invalide reste, elle, traitée comme absente sans message).
+Décision du propriétaire (AB-10) : l'export et l'import manuels de fichiers JSON sont retirés de la v1.0 ; ils pourront être réévalués après la v1.0 s'ils présentent un intérêt réel. Ne sont **pas** concernés et restent indispensables : la sérialisation JSON interne stockée dans IndexedDB, sa validation stricte (`parseSave`), le versionnement du format (`schemaVersion`) et la reprise de la partie en cours. Le contrat `SaveStorage` n'est pas modifié. Si l'import revient un jour, il devra décider des messages de refus à présenter au joueur (une sauvegarde automatique invalide reste, elle, traitée comme absente sans message).

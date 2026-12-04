@@ -1,10 +1,10 @@
-# Architecture technique — Tacticoop V1
+# Architecture technique — Tacticoop v1.0 
 
 **Statut :** décisions techniques AT-01 à AT-04 validées. **Portée :** documentation d'architecture.
 
 ## Objectif
 
-Construire un **frontend autonome et modulaire**, simple à développer et à maintenir, avec React, TypeScript, Material UI, Zustand et IndexedDB. Aucun backend n'est nécessaire en V1.
+Construire un **frontend autonome et modulaire**, simple à développer et à maintenir, avec React, TypeScript, Material UI, Zustand et IndexedDB. Aucun backend n'est nécessaire en v1.0.
 
 Le moteur métier reste indépendant de React, Zustand et de la persistance. Les règles de gameplay sont exclusivement décrites dans le [GDD](../game-design/README.md) et les [spécifications fonctionnelles](../functional-specs/README.md). Les décisions ouvertes demeurent dans leur [registre](../functional-specs/DECISIONS.md).
 
@@ -13,7 +13,7 @@ Le moteur métier reste indépendant de React, Zustand et de la persistance. Les
 | ID | Décision |
 |---|---|
 | AT-01 | Moteur fonctionnel à état explicite |
-| AT-02 | IndexedDB pour la sauvegarde automatique (export/import manuel JSON retiré de la V1, AB-10) |
+| AT-02 | IndexedDB pour la sauvegarde automatique (export/import manuel JSON retiré de la v1.0 , AB-10) |
 | AT-03 | `GameState` unique structuré par domaines, stores Zustand spécialisés |
 | AT-04 | Point d'entrée unique `executeCommand()` |
 

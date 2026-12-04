@@ -1,4 +1,4 @@
-# Structure et dépendances — Tacticoop V1
+# Structure et dépendances — Tacticoop v1.0 
 
 ## Organisation cible
 

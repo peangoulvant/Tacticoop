@@ -1,8 +1,8 @@
-# Game Design — Tacticoop V1
+# Game Design — Tacticoop v1.0 
 
 ## Objet
 
-Les chapitres G-01 à G-13 définissent les **règles du jeu et les mécaniques tactiques**. Ils constituent le référentiel de conception de la V1. Les [spécifications fonctionnelles](../functional-specs/README.md) traduisent ces règles en comportements attendus du logiciel ; le manuel de jeu destiné aux joueurs sera rédigé séparément.
+Les chapitres G-01 à G-13 définissent les **règles du jeu et les mécaniques tactiques**. Ils constituent le référentiel de conception de la v1.0. Les [spécifications fonctionnelles](../functional-specs/README.md) traduisent ces règles en comportements attendus du logiciel ; le manuel de jeu destiné aux joueurs sera rédigé séparément.
 
 Les chapitres décrivent les règles retenues, sans détailler le déroulement des anciennes revues. Les décisions non tranchées sont regroupées dans [DECISIONS.md](DECISIONS.md). Les identifiants G-XX et AB-XX sont conservés pour la traçabilité.
 
