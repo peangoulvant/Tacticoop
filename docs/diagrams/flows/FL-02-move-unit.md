@@ -1,29 +1,37 @@
 # FL-02 — Déplacer une unité
 
-[Retour aux parcours](../README.md) · [Architecture générale](../00-architecture.md)
-
 **Déclencheur :** le joueur ouvre le brouillon de déplacement, choisit une destination puis confirme.
+
+**Code couleur**  
+📘 Interface  📗 Moteur  📓 Store  📙 Persistance  📄 Résultat / Autre
 
 ```mermaid
 flowchart TB
-    A["Choisir la destination — brouillon"]:::ui
-    B["Prévisualiser — useMoveDraft / planMove"]:::ui
-    C["Confirmer — confirmMove / MOVE_UNIT"]:::ui
-    D["Transmettre — dispatchAndCloseDrafts / dispatch"]:::store
-    E{"Autorisé ? executeCommand / moveUnit"}:::engine
-    F["Déplacer — checkMovedUnitPath"]:::engine
-    G["Faire progresser les projectiles — acceptWithProgression"]:::engine
-    H["Publier état et événements — dispatch"]:::store
-    I["Carte, unité et journal actualisés"]:::result
-    R["Afficher le refus — lastError"]:::result
-    A --> B --> C --> D --> E
-    E -->|non| R
-    E -->|oui| F --> G --> H --> I
-    classDef ui fill:#e8f0fe,stroke:#2563eb,color:#172554
-    classDef store fill:#f3e8ff,stroke:#9333ea,color:#3b0764
-    classDef engine fill:#d1fae5,stroke:#0d9488,color:#134e4a
-    classDef save fill:#ffedd5,stroke:#d97706,color:#7c2d12
-    classDef result fill:#f1f5f9,stroke:#64748b,color:#1e293b
+    A["`**Choisir la destination**`"] --> B["`**Prévisualiser**<br>—<br>*useMoveDraft / planMove*`"]
+    B --> C["`**Confirmer**<br>—<br>*confirmMove / MOVE_UNIT*`"]
+    C --> D["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
+    D --> E{"`**Autorisé ?**<br>*executeCommand / moveUnit*`"}
+    E -- non --> R["`**Afficher le refus**<br>—<br>*lastError*`"]
+    E -- oui --> F["`**Déplacer**<br>—<br>*checkMovedUnitPath*`"]
+    F --> G["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression*`"]
+    G --> H["`**Publier état et événements**<br>—<br>*dispatch*`"]
+    H --> I["Carte, unité et journal actualisés"]
+
+     A:::ui
+     B:::ui
+     C:::ui
+     D:::store
+     E:::engine
+     R:::result
+     F:::engine
+     G:::engine
+     H:::store
+     I:::result
+    classDef ui fill:#BBDEFB,stroke:#2563eb,stroke-width:4px,stroke-dasharray: 0, color:#2962FF
+    classDef store stroke:#9333ea,stroke-width:4px,stroke-dasharray: 0,fill:#E1BEE7, color:#AA00FF
+    classDef engine fill:#d1fae5,stroke:#0d9488,stroke-width:4px, color:#134e4a
+    classDef save fill:#ffedd5,stroke:#d97706,stroke-width:4px,color:#7c2d12
+    classDef result fill:#f1f5f9,stroke:#64748b,stroke-width:4px,color:#1e293b
 ```
 
 ## Lire le code dans cet ordre
@@ -37,8 +45,21 @@ flowchart TB
 | Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `moveUnit`, `acceptWithProgression` ; [unit-movement.service.ts](../../../src/engine/units/unit-movement.service.ts) : `planMove`, `checkMovedUnitPath` |
 | Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx) ; [observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
-**Cas à connaître :** le brouillon ne modifie pas la mission. Le trajet est planifié avec les informations connues du joueur ; un obstacle caché peut interrompre le déplacement réel sans révéler sa nature. Le déplacement reste consommé. Si la progression détruit l'unité qui agit, `endsIfActorDestroyed` enchaîne la [fin d'activation FL-08](FL-08-finish-activation.md) avant publication. Sinon l'activation reste en cours. Un refus ne fait pas progresser les projectiles.
+**Cas à connaître :**  
+- le brouillon ne modifie pas la mission.
+- Le trajet est planifié avec les informations connues du joueur ; un obstacle caché peut interrompre le déplacement réel sans révéler sa nature. 
+- Le déplacement reste consommé. 
+- Si la progression détruit l'unité qui agit, `endsIfActorDestroyed` enchaîne la [fin d'activation FL-08](FL-08-finish-activation.md) avant publication. Sinon l'activation reste en cours. 
+- Un refus ne fait pas progresser les projectiles.
 
-**Retour commun :** `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change. L'interface lit la projection ami. La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
+**Retour commun :**  
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.  
+L'interface lit la projection ami. La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
-**Références :** [SF-02 §6–7](../../functional-specs/SF-02.md), [SF-03](../../functional-specs/SF-03.md), [AB-58](../../game-design/DECISIONS.md). Tests : [mission-commands.service.test.ts](../../../src/engine/core/tests/mission-commands.service.test.ts), [tactical-flow.test.tsx](../../../src/app/tests/tactical-flow.test.tsx). Le clic réel sur la carte n'est pas couvert par jsdom : voir [traçabilité](../../TRACEABILITY.md).
+**Références :**  
+- [SF-02 §6–7](../../functional-specs/SF-02.md)
+- [SF-03](../../functional-specs/SF-03.md)
+- [AB-58](../../game-design/DECISIONS.md)  
+- [mission-commands.service.test.ts](../../../src/engine/core/tests/mission-commands.service.test.ts)
+- [tactical-flow.test.tsx](../../../src/app/tests/tactical-flow.test.tsx).
+- Le clic réel sur la carte n'est pas couvert par jsdom : voir [traçabilité](../../TRACEABILITY.md).
