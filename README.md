@@ -1,24 +1,53 @@
 # Tacticoop
+![Overview](./src/assets/overview.png)  
 
-Wargame naval tactique web, destiné à la réflexion et au débriefing collectif. La V1 est un **frontend autonome**, sans backend : le moteur de jeu, l'interface et la sauvegarde tournent dans le navigateur.
+Tacticoop est un wargame naval tactique simplifié, jouable directement depuis un navigateur web.  
+Ce projet poursuit trois objectifs :
+- **Expérimentation technique** : expérimenter le Spec-Driven Development (SDD), une démarche de développement assisté par l'intelligence artificielle, fondée sur des spécifications rédigées, arbitrées et contrôlées par le développeur.
+- **Divertissement** : proposer un jeu vidéo accessible aux passionnés de stratégie et de tactique navales.
+- **Réflexion collective** : offrir un support de réflexion, de prise de décision et de débriefing collectif aux différents acteurs du domaine de la défense.
 
-## État de la V1
+La version 1.0 est conçue comme **un frontend autonome, sans backend** : le moteur de jeu, l'interface et la sauvegarde fonctionnent entièrement dans le navigateur.
 
-L'état exigence par exigence est dans la [matrice de traçabilité](docs/TRACEABILITY.md) ; en résumé :
+## État de la Version 1.0
 
-**Opérationnel**
-- Préparation de mission : lutte navale ou escorte, difficulté, contraintes, budget et composition de la force navale (SF-01).
-- Carte hexagonale générée par graine ; déplacement, activations, cycles ; navigation du porte-avions et victoire à l'arrivée en B.
-- Détection symétrique pour les deux camps : veille automatique de fin de cycle et balayage.
-- Combat naval : tirs de missiles et de torpilles, projectiles, dégâts, pannes de composants et réparation, défense active automatique, leurres, défaite et victoire.
-- IA hostile : elle joue avec les mêmes commandes et les mêmes limites que le joueur.
-- Journal de bord, sauvegarde automatique et reprise de la partie en cours.
+L'état exigence par exigence est décrit dans la [matrice de traçabilité](docs/TRACEABILITY.md).
 
-**À développer** : bilan et débriefing, synthèse de cycle, fiche de contact complète, planification des déplacements face aux contacts, différenciation Classique / Expert. L'hélicoptère et la préparation de torpille sont reportés après la V1.
+> Concevoir un jeu vidéo tout seul, c’est un peu vouloir bâtir un porte-avions avec une boîte à outils : avant de traverser l’océan, mieux vaut vérifier qu’il flotte. 😁  
+
+Cette version garde donc le cap sur l’essentiel ; les grandes manœuvres viendront dans les prochaines versions.
+
+|Fonctionnalité|Détail|Etat|
+|---|---|---|
+|**Préparation de mission**|lutte navale ou escorte, contraintes, budget et composition de la force navale|✅|
+|**Carte**|carte hexagonale générée par graine ; déplacement, activations, cycles ; navigation du porte-avions|✅|
+|**IA hostile**|elle joue avec les mêmes commandes et les mêmes limites que le joueur|✅|
+|**Détection**|symétrique pour les deux camps : veille automatique de fin de cycle et balayage|✅|
+|**Combat naval**|tirs de missiles et de torpilles, projectiles, dégâts, pannes de composants et réparation, défense active automatique, leurres|✅|
+|**Journal de bord**|alimenté par les évènements durant toute la mission|✅|
+|**Sauvegarde**|sauvegarde automatique et reprise de la partie en cours|✅|
+|**Utilisation d'hélicoptère**|-|🚧|
+|**Synthèse de fin de partie**|bilan et débriefing  |🚧|
+|**Synthèse de cycle**|-|🚧|
+|**Fiche de contact complète**|-|🚧|
+|**Difficulté IA Classique / Expert**|-|🚧|
+|**Planification des déplacements face aux contacts**|-|🚧|
+|**Préparation des armes avant lancement**|-|🚧|
 
 ## Stack
 
-React 19, TypeScript, Material UI, Zustand, Vite. Persistance dans IndexedDB. Tests avec Vitest, React Testing Library et jsdom. ESLint et Prettier.
+|Technologie|Rôle|
+|---|---|
+|React 19|Interface utilisateur|
+|Material UI|Bibliothèque de composants graphiques|
+|TypeScript|Typage statique du code|
+|Zustand|Gestion de l'état applicatif|
+|IndexedDB|Persistance locale des données|
+|Vite|Serveur de développement et compilation|
+|Vitest|Tests automatisés|
+|React|Testing Library et jsdom	Tests d'interface|
+|ESLint|Analyse statique et qualité du code|
+|Prettier|Formatage du code|
 
 ## Architecture en bref
 
@@ -36,11 +65,12 @@ L'interface ne calcule aucune règle : elle envoie des commandes au moteur et n'
 
 ## Persistance
 
-La partie en cours est sauvegardée automatiquement dans IndexedDB (un seul emplacement) et proposée à la reprise au démarrage ; l'export et l'import manuels de fichiers sont hors V1. Règles complètes : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
+La partie en cours est sauvegardée automatiquement dans IndexedDB (un seul emplacement) et proposée à la reprise au démarrage ; l'export et l'import manuels de fichiers sont hors V1.  
+Règles complètes : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
 
 ## Scripts
 
-Node.js 22 et npm.
+Prérequis minimum : Node.js 22 et npm.
 
 | Commande | Rôle |
 |---|---|
