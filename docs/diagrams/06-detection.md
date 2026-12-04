@@ -11,24 +11,24 @@ config:
   look: classic
 ---
 flowchart TB
-    reel[("`**État réel**<br>*toutes les unités*`")]:::ext
+    reel[("`**État réel**<br>*toutes les unités*`")]
 
-    veille["`**Veille**<br>*automatique, à la clôture du cycle*`"]:::ui
-    balayage["`**Balayage**<br>*action choisie, à la demande*`"]:::ui
+    veille["`**Veille**<br>*automatique, à la clôture du cycle*`"]
+    balayage["`**Balayage**<br>*action choisie, à la demande*`"]
 
-    suspect["`**Contact suspect**<br>*une zone approximative*`"]:::ui
-    identifie["`**Contact identifié**<br>*type et position exacte*`"]:::ui
+    suspect["`**Contact suspect**<br>*une zone approximative*`"]
+    identifie["`**Contact identifié**<br>*type et position exacte*`"]
 
-    amis[("`**Contacts du joueur**<br>*navires hostiles repérés*`")]:::ui
-    hostiles[("`**Contacts de l'IA**<br>*navires alliés repérés*`")]:::ui
+    amis[("`**Contacts du joueur**<br>*navires hostiles repérés*`")]
+    hostiles[("`**Contacts de l'IA**<br>*navires alliés repérés*`")]
 
-    vueAmie["`**observeFriend**<br>*ce que le joueur sait*`"]:::ui
-    vueHostile["`**observeHostile**<br>*ce que l'IA sait*`"]:::ui
+    vueAmie["`**observeFriend**<br>*ce que le joueur sait*`"]
+    vueHostile["`**observeHostile**<br>*ce que l'IA sait*`"]
 
-    projectiles["`**Projectiles et leurres**<br>*les siens toujours ; ceux de l'adversaire dès qu'ils passent à 3 hexagones d'une unité, sans tirage*`"]:::ui
+    projectiles["`**Projectiles et leurres**<br>*les siens toujours ; ceux de l'adversaire dès qu'ils passent à 3 hexagones d'une unité, sans tirage*`"]
 
-    ecran(["`**Interface du joueur**`"]):::ext
-    ia(["`**IA ennemie**`"]):::ext
+    ecran(["`**Interface du joueur**`"])
+    ia(["`**IA ennemie**`"])
 
     reel --> veille --> suspect
     reel --> balayage --> identifie

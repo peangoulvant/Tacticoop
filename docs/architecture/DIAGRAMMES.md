@@ -22,10 +22,10 @@ Des schémas **simples** pour comprendre comment le code est organisé sans le l
 | La PR… | Diagramme à revoir |
 |---|---|
 | ajoute, supprime, renomme ou déplace un dossier de `src/` (`app`, `features`, `store`, `persistence`, `shared`, `engine`), ou change le sens d'une dépendance entre couches | 1 |
-| ajoute, supprime ou renomme un module du moteur (`core`, `missions`, `units`, `detection`, `ai`, `map`, `config`), ou change qui appelle qui | 2 |
+| ajoute, supprime ou renomme un module du moteur (`core`, `missions`, `units`, `detection`, `combat`, `ai`, `map`, `config`), ou change qui appelle qui | 2 |
 | change le chemin d'une commande (brouillon, `dispatch`, `executeCommand`, événements, sauvegarde automatique) | 3 |
 | change l'ordre d'un cycle (activations, réaction ennemie, clôture, porte-avions, veille, résultat) | 4 |
-| change la façon dont l'IA choisit, balaie ou se déplace | 5 |
+| change la façon dont l'IA choisit, balaie, se déplace, tire, répare ou déploie un leurre | 5 |
 | change la veille, le balayage, les contacts ou les vues de chaque camp | 6 |
 
 Quand un nouveau sujet mérite son schéma (le combat, par exemple), ajouter un fichier `NN-sujet.md` dans `docs/diagrams/`, le lister dans le tableau ci-dessus et dans la ligne qui le renvoie du [README d'architecture](README.md). Un changement de détail (une valeur, un paramètre, le corps d'une fonction) ne demande **aucune** mise à jour.

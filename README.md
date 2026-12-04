@@ -4,15 +4,17 @@ Wargame naval tactique web, destiné à la réflexion et au débriefing collecti
 
 ## État de la V1
 
+L'état exigence par exigence est dans la [matrice de traçabilité](docs/TRACEABILITY.md) ; en résumé :
+
 **Opérationnel**
 - Préparation de mission : lutte navale ou escorte, difficulté, contraintes, budget et composition de la force navale (SF-01).
-- Carte hexagonale générée par graine, force ennemie créée au lancement mais cachée.
-- Déplacement des unités alliées, activations et cycles ; navigation du porte-avions et victoire à l'arrivée en B.
-- Détection, symétrique pour les deux camps : **veille** automatique de fin de cycle (contacts suspects) et **balayage** (contacts identifiés, bruit, délai de récupération), chaque camp ayant ses propres contacts.
-- IA hostile (cadre) : les unités ennemies se déplacent vers leur objectif et balayent avec les mêmes commandes que le joueur, sans arme.
+- Carte hexagonale générée par graine ; déplacement, activations, cycles ; navigation du porte-avions et victoire à l'arrivée en B.
+- Détection symétrique pour les deux camps : veille automatique de fin de cycle et balayage.
+- Combat naval : tirs de missiles et de torpilles, projectiles, dégâts, pannes de composants et réparation, défense active automatique, leurres, défaite et victoire.
+- IA hostile : elle joue avec les mêmes commandes et les mêmes limites que le joueur.
 - Journal de bord, sauvegarde automatique et reprise de la partie en cours.
 
-**À développer** : combat et dégâts (armes de l'IA comprises), défaite et bilan, autres actions spéciales (torpille, hélicoptère, réparation, tir, leurre), débriefing. Le détail, exigence par exigence, est dans la [matrice de traçabilité](docs/TRACEABILITY.md).
+**À développer** : bilan et débriefing, synthèse de cycle, fiche de contact complète, planification des déplacements face aux contacts, différenciation Classique / Expert. L'hélicoptère et la préparation de torpille sont reportés après la V1.
 
 ## Stack
 
@@ -34,7 +36,7 @@ L'interface ne calcule aucune règle : elle envoie des commandes au moteur et n'
 
 ## Persistance
 
-Une partie en cours est sauvegardée automatiquement dans IndexedDB, dans un seul emplacement, à la fin de chaque séquence complète (jamais pendant une activation). Au démarrage, une sauvegarde valide est proposée à la reprise. Une sauvegarde illisible ou d'une autre version du format est ignorée sans message et sans migration. L'export et l'import manuels de fichiers sont hors V1. Détail : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
+La partie en cours est sauvegardée automatiquement dans IndexedDB (un seul emplacement) et proposée à la reprise au démarrage ; l'export et l'import manuels de fichiers sont hors V1. Règles complètes : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
 
 ## Scripts
 
@@ -51,10 +53,7 @@ Node.js 22 et npm.
 
 ## Tests
 
-- **Tests métier** (moteur, store, persistance) : environnement Node, rangés dans un sous-dossier `tests/` du dossier testé.
-- **Tests d'interface** : `src/app/tests/*.test.tsx`, avec React Testing Library et jsdom (déclaré en tête de chaque fichier par `// @vitest-environment jsdom`). Ils exercent les vrais composants, le store et le moteur : préparation de mission, commandes, déplacement, balayage, fin de cycle, reprise.
-- jsdom ne permet pas de tester le clic sur la carte, le zoom, le glisser ni le rendu SVG ; ces points se vérifient dans un navigateur réel (Playwright pourra les couvrir plus tard). Limites détaillées dans la [matrice de traçabilité](docs/TRACEABILITY.md).
-- La CI GitHub Actions rejoue lint, format, tests et build sur chaque PR vers `main`.
+Les conventions (tests métier sous Node, tests d'interface avec React Testing Library et jsdom, organisation des dossiers `tests/`) sont dans [QUALITE-ET-IMPLEMENTATION.md](docs/architecture/QUALITE-ET-IMPLEMENTATION.md#tests) ; les limites de jsdom (clic sur la carte, zoom, rendu SVG) sont consignées dans la [matrice de traçabilité](docs/TRACEABILITY.md). La CI GitHub Actions rejoue lint, format, tests et build sur chaque PR vers `main`.
 
 ## Documentation
 

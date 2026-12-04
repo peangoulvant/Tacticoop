@@ -22,7 +22,7 @@ src/
     fleet/               # Présentation des forces
     commands/            # Interface des commandes
     logbook/             # Journal
-    debriefing/          # Bilan
+    debriefing/          # Bilan (à créer avec D-12 ; n'existe pas encore)
                          # Chaque feature : components/, services/ (hooks et logique pure, tests dans tests/), index.ts
   store/                 # Zustand et coordination de l'application
   persistence/           # IndexedDB, format et validation des sauvegardes JSON

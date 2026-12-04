@@ -1,6 +1,6 @@
 # Architecture technique — Tacticoop V1
 
-**Statut :** décisions techniques AT-01 à AT-04 validées. **Portée :** documentation d'architecture, sans implémentation.
+**Statut :** décisions techniques AT-01 à AT-04 validées. **Portée :** documentation d'architecture.
 
 ## Objectif
 
