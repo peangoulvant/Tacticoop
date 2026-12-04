@@ -10,7 +10,7 @@ Ces documents décrivent les **comportements attendus du jeu**, indépendamment 
 
 ## Index
 
-| Référence | Périmètre | Avancement |
+| Référence | Périmètre | Avancement de la rédaction |
 |---|---|---|
 | [SF-01](SF-01.md) | Préparation et lancement | Arbitrages fonctionnels consolidés |
 | [SF-02](SF-02.md) | Carte et déplacements | Arbitrages fonctionnels consolidés |
@@ -32,9 +32,7 @@ Les règles déjà arbitrées prévalent ; toute évolution du gameplay nécessi
 
 ## Revue transversale
 
-La revue a identifié des dépendances entre cycles, projectiles, navigation du porte-avions, détection, combat et débriefing. Les sujets bloquants pour une première version jouable sont classés par priorité dans [DECISIONS.md](DECISIONS.md).
-
-Les points majeurs sont la progression des projectiles hors séquences alliées/ennemies, les paramètres de navires et d'armes, les actions spéciales, les cas terminaux d'escorte et la construction des zones de détection de veille.
+La revue initiale a identifié des dépendances entre cycles, projectiles, navigation du porte-avions, détection, combat et débriefing. Ses sujets bloquants (progression des projectiles, paramètres de navires et d'armes, actions spéciales, cas terminaux d'escorte, zones de veille) sont arbitrés : voir [DECISIONS.md](DECISIONS.md) et le [registre Game Design](../game-design/DECISIONS.md). Ce qui est implémenté figure dans la [matrice de traçabilité](../TRACEABILITY.md).
 
 ## Règle de fusion
 
