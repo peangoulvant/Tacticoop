@@ -29,7 +29,7 @@ Appliquer les principes **SOLID** de manière pragmatique :
 Un développeur doit savoir **d'où vient** une fonction ou un type en lisant une seule ligne.
 
 **Importer sous un nom ce dont l'origine n'est pas évidente.**
-- Par défaut, un module d'une autre couche s'importe sous un nom : `import * as engine from '../../engine'`, puis `engine.planMove(...)`, `engine.MoveBlocker`. Même principe pour `shared/ui.label` (`labels`) et `shared/assets.config` (`assets`).
+- Par défaut, un module d'une autre couche s'importe sous un nom : `import * as engine from '../../engine'` (le moteur s'importe par son point d'entrée `engine/index.ts`), puis `engine.planMove(...)`, `engine.MoveBlocker`. Même principe pour `shared/ui.label` (`labels`) et `shared/assets.config` (`assets`).
 - L'import nommé reste accepté quand le nom porte déjà son origine : composant React (`UnitPanel`), hook ou store (`useGameStore`), fonction du même dossier.
 - Le moteur (`src/engine`) importe ses propres modules par chemin relatif, sans espace de noms. Il importe `shared/engine.label` (textes du moteur) sous un nom : `import * as labelEngine from '../../shared/engine.label'`.
 - ESLint impose cette règle pour le moteur, `shared/ui.label`, `shared/assets.config` et `shared/engine.label` (`no-restricted-syntax`). Il interdit aussi au moteur d'importer `shared/ui.label` et `shared/assets.config` (dépendance circulaire). Pour les autres cas, la relecture tranche : dans le doute, importer sous un nom.
@@ -40,6 +40,9 @@ Un développeur doit savoir **d'où vient** une fonction ou un type en lisant un
 - Un hook s'appelle `useXxx`, un store Zustand `useXxxStore` ; un composant React porte un nom de rôle (`UnitPanel`, `MoveBar`).
 - Deux notions de déplacement ne partagent pas un nom : `units/unit-movement.service.ts` (déplacement d'une unité par le joueur) et `units/carrier-movement.service.ts` (navigation automatique du porte-avions).
 - Avant de nommer, chercher les noms déjà proches dans les autres couches et choisir un mot distinct.
+- `heading` est le cap d'une torpille dans le moteur, `orientation` le sens d'une icône côté interface.
+- Les types d'ordre du porte-avions passent par l'énumération `CarrierOrderKind` (`continue`, `stop`, `reroute`), jamais par des chaînes en dur.
+- `accept` et `reject` ne sont pas réexportés : ils restent dans `engine/core/results.service.ts`.
 
 ## Nommage des fichiers
 
@@ -99,7 +102,7 @@ Priorité aux tests unitaires du moteur : commandes et erreurs, calculs de dépl
 
 Compléter par des tests de persistance (validation, reprise) et des tests d'interface des parcours critiques.
 
-**Tests d'interface :** Vitest, React Testing Library, `@testing-library/user-event` et jsdom, dans `src/app/tests/*.test.tsx` ; jsdom est déclaré fichier par fichier (`// @vitest-environment jsdom`), l'environnement par défaut étant Node. Ils vérifient ce que l'utilisateur observe (rôles et noms accessibles, conséquences d'une interaction), sans snapshot ni temporisation, et ne dupliquent pas les tests du moteur. Ce que jsdom ne peut pas reproduire (carte, SVG, zoom, glisser) relève d'un vrai navigateur ; aucun framework E2E n'est installé en V1, Playwright pourra être ajouté ensuite pour ces cas. Une feature ne pouvant pas être importée en profondeur depuis `src/app/tests/` (règle ESLint), un **test de composant** se range dans le sous-dossier `tests/` de son propre dossier (`features/tactical-map/components/tests/`), avec la même déclaration jsdom. Les tirages aléatoires doivent être contrôlables dans les tests. Ne pas tester des règles non encore arbitrées.
+**Tests d'interface :** Vitest, React Testing Library, `@testing-library/user-event` et jsdom (`fake-indexeddb` sert aux tests du stockage IndexedDB), dans `src/app/tests/*.test.tsx` ; jsdom est déclaré fichier par fichier (`// @vitest-environment jsdom`), l'environnement par défaut étant Node. Ils vérifient ce que l'utilisateur observe (rôles et noms accessibles, conséquences d'une interaction), sans snapshot ni temporisation, et ne dupliquent pas les tests du moteur. Ce que jsdom ne peut pas reproduire (carte, SVG, zoom, glisser) relève d'un vrai navigateur ; aucun framework E2E n'est installé en V1, Playwright pourra être ajouté ensuite pour ces cas. Une feature ne pouvant pas être importée en profondeur depuis `src/app/tests/` (règle ESLint), un **test de composant** se range dans le sous-dossier `tests/` de son propre dossier (`features/tactical-map/components/tests/`), avec la même déclaration jsdom. Les tirages aléatoires doivent être contrôlables dans les tests. Ne pas tester des règles non encore arbitrées.
 
 ## Progression de développement
 

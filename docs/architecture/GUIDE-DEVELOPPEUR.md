@@ -93,7 +93,7 @@ La déclarer dans l'interface de `GameConfig`, lui donner sa valeur dans `defaul
 | Composant | L'une des quatre parties d'un navire (arbre de transmission, capteurs, système d'armements, structure) : en service ou hors service (`Unit.disabledComponents`). Un impact peut en mettre un hors service ; « Réparer » le remet en service ; une coque hors service coûte des PV à chaque clôture de cycle. |
 | Défense active | Interception automatique des missiles par les bâtiments qui en ont les munitions, à chaque pas du missile, sans action ni créneau (`active-defense.service.ts`, AB-59). |
 | Leurre | Dispositif déployé sur un hexagone d'eau (action tactique de défense) qui détourne les projectiles adverses de son type ; stocks, durée et probabilité dans `GameConfig` (`decoy.service.ts`, AB-60). |
-| Brouillon | Action en préparation, pas encore confirmée ; sans effet sur l'état du jeu. |
+| Brouillon | Action en préparation, pas encore confirmée ; sans effet sur l'état du jeu. Un seul brouillon existe à la fois (`cancelAllDrafts`). |
 | `source` | Identifiant interne de la cible d'un contact. Jamais exposé. |
 
 ## 6. Tester
