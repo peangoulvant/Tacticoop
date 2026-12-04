@@ -1,30 +1,39 @@
 # Décisions ouvertes — Game Design v1.0 
 
-Ce registre rassemble les règles de gameplay restant à préciser. Les chapitres [G-01 à G-13](README.md) décrivent les mécaniques retenues ; les [spécifications fonctionnelles](../functional-specs/README.md) précisent leur fonctionnement. Ce registre a deux parties : les **décisions ouvertes** (priorités 1 et 2), qui ne sont pas des exigences approuvées, et les **décisions acquises** (AB-xx), qui le sont et ne se rouvrent pas.
+Ce registre rassemble les règles de gameplay restant à préciser. Les chapitres [G-01 à G-13](README.md) décrivent les mécaniques retenues ; les [spécifications fonctionnelles](../functional-specs/README.md) précisent leur fonctionnement. Il a deux parties : les **décisions ouvertes** (priorités 1 et 2), qui ne sont pas des exigences approuvées, et les **décisions acquises** (AB-xx).
+
+**Lecture des statuts.** Chaque décision ouverte indique ce qui est **déjà arbitré** (avec ses références AB), puis ce qui **reste à décider**. Une décision entièrement arbitrée est marquée **Clôturée** et ne sert plus que de renvoi vers les AB. Un arbitrage acquis n'est pas forcément **validé définitivement** : les éléments marqués `PROPOSÉ` sont implémentés mais attendent la confirmation du propriétaire, en jeu ou par équilibrage (liste sous « Décisions acquises »).
 
 ## Priorité 1 — Règles nécessaires à une partie complète
 
-| ID | Chapitres | Décision à prendre | Conséquence |
-|---|---|---|---|
-| GD-02 | G-05, G-07, G-09 | Capacités, coûts, PV, stocks, caractéristiques des navires et armes ; actions spéciales effectivement disponibles. | Nécessaire pour lancer et résoudre les engagements. Correspond à D-03 à D-05.  Action spéciale « balayage » arbitrée (AB-25, AB-30) ; catalogue v1.0 et tir (lot 1) arbitrés (AB-44 à AB-50) ; valeurs de réparation, de leurres et de défense active arbitrées ensuite (AB-54, AB-55, AB-59, AB-60). |
-| GD-03 | G-02, G-03, G-13 | Autres incapacités de mission et éventuelle limite de cycles ; la panne temporaire de propulsion du porte-avions est résolue. | Ne pas créer d'autres conditions terminales implicitement. |
-| GD-04 | G-08 | Génération des zones de veille de forme variable, bords de carte, contacts multiples, actualisation et réassociation. | Préserve le brouillard de guerre. Correspond à D-07 et D-09.  Partiellement arbitré (AB-18, AB-20) : reste la priorité veille/balayage ; détection d'une unité qui vient de tirer arbitrée (AB-49).  Priorité veille/balayage, plusieurs cibles et réassociation tranchées (AB-25 à AB-27). |
-| GD-05 | G-10 | Comportements distincts des difficultés **Classique** et **Expert**, critères de choix tactique et départage. | Rend les deux difficultés utilisables. Correspond à D-08 et D-13.  D-13 arbitré en principe (AB-35 à AB-40) ; Classique / Expert : matrice à venir. |
+| ID | Chapitres | Sujet | Déjà arbitré | Reste à décider |
+|---|---|---|---|---|
+| GD-02 | G-05, G-07, G-09 | Capacités, coûts, PV, stocks, caractéristiques des navires et armes ; actions spéciales effectivement disponibles (D-03 à D-05). | **Clôturée.** Balayage (AB-25, AB-30) ; catalogue v1.0 et tir (AB-44 à AB-50) ; réparation (AB-54, AB-55) ; défense active et leurres (AB-59, AB-60). Hélicoptères et préparation de torpille reportés après la v1.0 (AB-44). | Aucune règle. Les valeurs `PROPOSÉ` (AB-47, AB-53, AB-54) restent à confirmer par l'équilibrage (G-03.1.5). |
+| GD-03 | G-02, G-03, G-13 | Autres incapacités de mission et éventuelle limite de cycles. | Panne temporaire de propulsion du porte-avions : immobilisation sans défaite, réparation par l'action « Réparer » (D-06, AB-55). | Toute autre incapacité de mission et toute limite de cycles ; ne pas créer d'autre condition terminale implicitement. |
+| GD-04 | G-08 | Génération des zones de veille, bords de carte, contacts multiples, actualisation et réassociation (D-07, D-09). | **Clôturée.** Contacts distincts, un contact et une zone par cible (AB-18) ; zones de 7 hexagones bornées à la carte (AB-20) ; priorité veille / balayage, identification, réassociation et état « ancien » (AB-25 à AB-27) ; détection d'une unité qui vient de tirer (AB-49). | Aucune. |
+| GD-05 | G-10 | Comportements distincts des difficultés **Classique** et **Expert**, critères de choix tactique et départage (D-08, D-13). | Politique de l'IA en principe : symétrie avec le joueur, choix de l'unité, tour par tour (AB-35 à AB-40) ; algorithme de déplacement (AB-42) ; engagement (AB-50, `PROPOSÉ`). | Matrice de critères différenciant Classique et Expert. |
 
 ## Priorité 2 — Détails et cas limites
 
-| ID | Chapitres | Décision à prendre |
-|---|---|---|
-| GD-06 | G-04 | Convention interne des coordonnées et paramètres de génération procédurale, sans modifier les terrains, dimensions par défaut ou règles de navigabilité de SF-02. |
-| GD-07 | G-08 | Effets éventuels des terrains sur la détection, portée et discrétion de l'émission du balayage, contacts anciens et probabilités non encore chiffrées. Inclut le chiffrage du surcroît de détection d'un sous-marin en mer côtière (principe validé : AB-15).  Surcroît du sous-marin côtier chiffré pour la veille (AB-22) ; reste le balayage.  Balayage : 90 % partout, aucun effet de discrétion en v1.0 (AB-29). |
-| GD-08 | G-09 | ~~Passage répété dans un même leurre, plafonds~~ (tranchés par AB-60) et valeurs d'équilibrage. Ordre fixe des projectiles arbitré (AB-48) ; égalités entre défenseurs : identifiant de l'unité (AB-59, validé). |
-| GD-09 | G-12, G-13 | Liste des événements significatifs, rubriques des bilans, statistiques factuelles et règles de révélation post-mission.  Événement de contact arbitré (AB-21).  Événement de balayage arbitré (AB-28). |
-| GD-11 | G-08, G-09 | ~~Portées de détection à revoir~~ **Arbitré (AB-43)** : veille 3, balayage 6, missile 8, torpille 3 (portée 4 depuis AB-53), échelle 1 hexagone ≈ 20 km. Reste la différenciation sous-marin / frégate et l'équilibrage (G-03.1.5). |
-| GD-10 | G-01, G-05, G-07 | Précisions de périmètre v1.0 , classes de navires et actions hors balayage, sans inventer de nouvelles mécaniques. |
+| ID | Chapitres | Sujet | Déjà arbitré | Reste à décider |
+|---|---|---|---|---|
+| GD-06 | G-04 | Convention interne des coordonnées et paramètres de génération procédurale, sans modifier les terrains, dimensions par défaut ou règles de navigabilité de SF-02. | — | Tout le sujet. |
+| GD-07 | G-08 | Effets des terrains sur la détection, discrétion du balayage, contacts anciens, probabilités non chiffrées. | Surcroît du sous-marin en mer côtière pour la veille (AB-22, principe AB-15) ; balayage à 90 % partout, aucun effet de discrétion en v1.0 (AB-29) ; contacts anciens (AB-27). | Effets éventuels des terrains sur la détection ; probabilités encore non chiffrées. |
+| GD-08 | G-09 | Cas limites du combat et équilibrage. | Passage répété dans un leurre et plafonds (AB-60) ; ordre fixe des projectiles (AB-48) ; égalités entre défenseurs : identifiant de l'unité (AB-59, validé). | Valeurs d'équilibrage `PROPOSÉ` (G-03.1.5). |
+| GD-09 | G-12, G-13 | Événements significatifs, rubriques des bilans, statistiques factuelles, révélation post-mission. | Événements de contact (AB-21) et de balayage (AB-28) ; journal en tableau (AB-56). | Catalogue complet des événements, rubriques des bilans et synthèses de cycle, statistiques, révélation post-mission. |
+| GD-11 | G-08, G-09 | Portées de détection et de tir. | Veille 3, balayage 6, missile 8, torpille 4 (AB-43, AB-53), échelle 1 hexagone ≈ 20 km. | Différenciation sous-marin / frégate ; équilibrage (G-03.1.5). |
+| GD-10 | G-01, G-05, G-07 | Précisions de périmètre v1.0 , classes de navires et actions hors balayage, sans inventer de nouvelles mécaniques. | Catalogue v1.0 des actions ; hélicoptères et préparation de torpille reportés après la v1.0 (AB-44). | Autres précisions de périmètre éventuelles. |
 
 ## Décisions acquises — ne pas rouvrir
 
 Les arbitrages D-01 à D-06 et paramètres provisoires sont consolidés dans [le registre SF](../functional-specs/DECISIONS.md).
+
+**Éléments encore `PROPOSÉ`** (implémentés, à confirmer par le propriétaire ; « acquis » ne veut pas dire « validé définitivement ») :
+
+- **Valeurs d'équilibrage** : tir et trajectoires (AB-47), torpille portée à 4 et autonomie 6 (AB-53), probabilités de panne (AB-54) ; équilibrage G-03.1.5.
+- **Comportements de l'IA, à valider en jeu** (D-13) : balayage (AB-40, AB-42 (6)), engagement (AB-50), réparation (AB-55), déploiement de leurres (AB-60).
+- **Choix de réparation automatique** du porte-avions, `chooseRepair` (AB-55).
+- **Porte-avions non détecteur** (AB-19).
 
 | Référence | Règle retenue | Source |
 |---|---|---|
