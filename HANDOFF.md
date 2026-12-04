@@ -1,4 +1,7 @@
 # HANDOFF — Contexte de travail Tacticoop
+> [!NOTE]
+> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 Document de passation entre sessions de développement avec Claude Code. Il garde le **contexte de travail** (état, décisions, préférences, pièges) que le code et les spécifications ne portent pas. Il ne duplique ni les règles de jeu, ni l'architecture, ni la matrice de traçabilité, et n'est pas un historique : l'historique est dans `git log` et dans les PR.
 

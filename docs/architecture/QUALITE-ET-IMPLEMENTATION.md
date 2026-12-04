@@ -1,4 +1,7 @@
 # Qualité et mise en œuvre — Tacticoop V1
+> [!NOTE]
+> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 ## Principes de développement
 
