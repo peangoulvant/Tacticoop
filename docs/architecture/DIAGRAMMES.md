@@ -38,7 +38,9 @@ Quand un nouveau sujet mérite son schéma (le combat, par exemple), ajouter un 
 
 - Un parcours = une action ou un événement ; lecture verticale, environ 5 à 10 blocs principaux.
 - Libellé métier puis symbole réel lorsque utile ; liens vers le code dans un tableau de lecture ordonné, puis références aux spécifications et tests.
-- Bleu : interface ; violet : store ; vert : moteur ; orange : persistance ; gris : résultat. Couleurs réservées aux nouveaux parcours et à la vue simplifiée ; les anciens schémas gardent leur style.
+- Afficher la légende sur une seule ligne, juste avant le bloc Mermaid (hors du graphe pour ne pas modifier sa disposition) : 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre.
+- Reprendre les `classDef` du [FL-02](../diagrams/flows/FL-02-move-unit.md) : bordures de 4 px, palette commune et classes déclarées après les connexions. Libellé métier en gras, séparateur et symbole en italique sur des lignes distinctes. Les anciens schémas gardent leur style.
+- Présenter les cas à connaître et les références sous forme de listes, puis conserver le tableau des fichiers dans l'ordre de lecture.
 - Les flèches représentent l'ordre logique d'exécution ou une alternative explicitée, pas nécessairement un appel direct. Les branches importantes sont décrites ; les détails restent dans le code.
 - Mettre à jour le parcours concerné dans la même PR qu'un changement du flux décrit : FL-02 pour le déplacement, FL-08 pour la fin d'activation, FL-09 pour la clôture. Ne pas généraliser les pilotes avant validation du propriétaire.
 

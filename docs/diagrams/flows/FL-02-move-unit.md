@@ -2,8 +2,8 @@
 
 **Déclencheur :** le joueur ouvre le brouillon de déplacement, choisit une destination puis confirme.
 
-**Code couleur**  
-📘 Interface  📗 Moteur  📓 Store  📙 Persistance  📄 Résultat / Autre
+**Code couleur :**  
+🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
 
 ```mermaid
 flowchart TB
@@ -17,16 +17,16 @@ flowchart TB
     G --> H["`**Publier état et événements**<br>—<br>*dispatch*`"]
     H --> I["Carte, unité et journal actualisés"]
 
-     A:::ui
-     B:::ui
-     C:::ui
-     D:::store
-     E:::engine
-     R:::result
-     F:::engine
-     G:::engine
-     H:::store
-     I:::result
+    A:::ui
+    B:::ui
+    C:::ui
+    D:::store
+    E:::engine
+    R:::result
+    F:::engine
+    G:::engine
+    H:::store
+    I:::result
     classDef ui fill:#BBDEFB,stroke:#2563eb,stroke-width:4px,stroke-dasharray: 0, color:#2962FF
     classDef store stroke:#9333ea,stroke-width:4px,stroke-dasharray: 0,fill:#E1BEE7, color:#AA00FF
     classDef engine fill:#d1fae5,stroke:#0d9488,stroke-width:4px, color:#134e4a
