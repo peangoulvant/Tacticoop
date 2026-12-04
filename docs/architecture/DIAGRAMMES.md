@@ -2,7 +2,11 @@
 
 Des schémas **simples** pour comprendre comment le code est organisé sans le lire : qui parle à qui, jamais les détails (pas de variables, pas de signatures). Ils sont écrits en [Mermaid](https://mermaid.js.org/) dans [`docs/diagrams/`](../diagrams/) ; GitHub les affiche directement.
 
-## Les diagrammes
+## Point d'entrée recommandé
+
+[**Index des parcours d'exécution**](../diagrams/README.md) : vue générale simplifiée puis parcours pilotes FL-02, FL-08 et FL-09. Les diagrammes historiques ci-dessous restent des références complémentaires pendant la validation du format.
+
+## Les diagrammes historiques
 
 | Diagramme | Question à laquelle il répond |
 |---|---|
@@ -13,7 +17,7 @@ Des schémas **simples** pour comprendre comment le code est organisé sans le l
 | [5. L'IA ennemie](../diagrams/05-ia.md) | Comment une unité ennemie décide-t-elle ? |
 | [6. La détection](../diagrams/06-detection.md) | Comment chaque camp apprend-il où sont les navires adverses ? |
 
-**Par où commencer :** le 1, puis le 4 (le temps de jeu), puis le 2 et le 5.
+**Par où commencer :** l'index des parcours ; consulter un diagramme historique seulement pour approfondir un sujet.
 
 ## Mettre à jour les diagrammes
 
@@ -30,7 +34,15 @@ Des schémas **simples** pour comprendre comment le code est organisé sans le l
 
 Quand un nouveau sujet mérite son schéma (le combat, par exemple), ajouter un fichier `NN-sujet.md` dans `docs/diagrams/`, le lister dans le tableau ci-dessus et dans la ligne qui le renvoie du [README d'architecture](README.md). Un changement de détail (une valeur, un paramètre, le corps d'une fonction) ne demande **aucune** mise à jour.
 
-## Style commun
+## Style des parcours pilotes
+
+- Un parcours = une action ou un événement ; lecture verticale, environ 5 à 10 blocs principaux.
+- Libellé métier puis symbole réel lorsque utile ; liens vers le code dans un tableau de lecture ordonné, puis références aux spécifications et tests.
+- Bleu : interface ; violet : store ; vert : moteur ; orange : persistance ; gris : résultat. Couleurs réservées aux nouveaux parcours et à la vue simplifiée ; les anciens schémas gardent leur style.
+- Les flèches représentent l'ordre logique d'exécution ou une alternative explicitée, pas nécessairement un appel direct. Les branches importantes sont décrites ; les détails restent dans le code.
+- Mettre à jour le parcours concerné dans la même PR qu'un changement du flux décrit : FL-02 pour le déplacement, FL-08 pour la fin d'activation, FL-09 pour la clôture. Ne pas généraliser les pilotes avant validation du propriétaire.
+
+## Style commun des diagrammes historiques
 
 - **Un schéma, une question**, une douzaine de boîtes au plus, sans variables ni fonctions, sauf le point d'entrée (`executeCommand`) ou la vue d'un camp (`observeFriend`).
 - **En-tête de configuration** identique dans tous les fichiers :
