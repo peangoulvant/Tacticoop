@@ -91,7 +91,6 @@ Les conventions (tests métier sous Node, tests d'interface avec React Testing L
 - [Spécifications fonctionnelles SF-01 à SF-08](docs/functional-specs/README.md) — comportements attendus et décisions ouvertes.
 - [Architecture technique V1](docs/architecture/README.md) — moteur, Zustand, IndexedDB, conventions et qualité.
 - [Diagrammes du code](docs/architecture/DIAGRAMMES.md) — schémas Mermaid simples : couches, moteur, flux d'une action, cycle, IA, détection.
-- [Maquette](docs/maquette/README.md) — référence visuelle non normative.
 - [HANDOFF.md](HANDOFF.md) — passation entre sessions de développement ; [CLAUDE.md](CLAUDE.md) et [AGENTS.md](AGENTS.md) — consignes pour Claude Code et les contributeurs.
 
 Les documents d'architecture ne modifient pas les règles du jeu. Les décisions fonctionnelles ouvertes doivent être arbitrées avant leur implémentation.

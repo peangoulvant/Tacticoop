@@ -24,7 +24,7 @@ import { useProjectileOrientations } from '../services/use-projectile-orientatio
 import { useMapView } from '../services/use-map-view';
 
 /**
- * Carte tactique : rendu SVG 2D simplifié (docs/maquette). Occupe toute la zone (tronquée si
+ * Carte tactique : rendu SVG 2D simplifié. Occupe toute la zone (tronquée si
  * besoin), se déplace par glisser-déposer et se zoome à la molette, comme une carte en ligne.
  */
 export function TacticalMap({
