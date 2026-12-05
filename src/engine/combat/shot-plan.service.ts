@@ -24,7 +24,7 @@ export interface ShotPlanAccepted {
   onSuspectZone: boolean;
 }
 
-export type ShotPlan = ShotPlanAccepted | { ok: false; reason: FireRefusal };
+type ShotPlan = ShotPlanAccepted | { ok: false; reason: FireRefusal };
 
 /** Cible résolue : la case visée et ce qu'on en sait. */
 type ResolvedTarget =

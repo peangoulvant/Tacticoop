@@ -29,7 +29,7 @@ interface MinDistance {
 }
 
 /** Zone de départ ennemie : colonnes autorisées (bornes incluses) et distances minimales (AB-12, AB-13). */
-export interface HostileZone {
+interface HostileZone {
   fromCol: number;
   toCol: number;
   minDistances: MinDistance[];

@@ -8,8 +8,10 @@
  * jeu.
  */
 export { executeCommand } from './core/execute-command.service';
+export { DEFEAT_CAUSES, VICTORY_CAUSES } from './core/game.types';
 export type {
   CommandResult,
+  DefeatCause,
   GameCommand,
   MissionCommand,
   PreparationCommand,
@@ -18,6 +20,7 @@ export type {
   GameState,
   MissionState,
   PreparationState,
+  VictoryCause,
 } from './core/game.types';
 export {
   defaultConfig,
@@ -43,8 +46,6 @@ export type { Decoy, DecoySource, ObservedDecoy } from './combat/decoy.types';
 export type { ObservedWreck } from './combat/wreck-observation.service';
 export { previewShot, shotCandidates } from './combat/shot-preview.service';
 export type { ShotCandidate, ShotPreview, ShotWarning } from './combat/shot-preview.service';
-export { DEFEAT_CAUSES, VICTORY_CAUSES } from './missions/outcome.service';
-export type { DefeatCause, VictoryCause } from './missions/outcome.service';
 export type {
   GameConfig,
   PurchasableShipClass,

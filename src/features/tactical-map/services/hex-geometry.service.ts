@@ -1,7 +1,7 @@
 import * as engine from '../../../engine';
 
 /** Rayon d'un hexagone (pointy-top) dans l'espace du viewBox SVG. */
-export const HEX_SIZE = 10;
+const HEX_SIZE = 10;
 const W = Math.sqrt(3) * HEX_SIZE;
 
 /** Centre d'un hexagone ; les lignes impaires sont décalées d'une demi-largeur. */

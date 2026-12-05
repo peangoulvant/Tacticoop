@@ -79,7 +79,7 @@ export interface UnitModifiers {
  * hostiles par l'IA (AB-39). Exemple : une frégate hostile commence disponible, le porte-avions
  * allié non.
  */
-export function initialActivation(_side: Side, category: NavalCategory): ActivationStatus {
+function initialActivation(_side: Side, category: NavalCategory): ActivationStatus {
   return category === 'carrier' ? 'not_activable' : 'available';
 }
 

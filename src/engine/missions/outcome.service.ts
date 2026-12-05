@@ -1,4 +1,4 @@
-import type { MissionState } from '../core/game.types';
+import type { DefeatCause, MissionState, VictoryCause } from '../core/game.types';
 import { hasCarrierArrived } from '../units/carrier-movement.service';
 import type { MissionOutcome } from '../units/carrier-orders.service';
 
@@ -7,18 +7,6 @@ import type { MissionOutcome } from '../units/carrier-orders.service';
  * vérifiées à la fin de chaque activation, alliée puis ennemie (les projectiles progressent après
  * chaque action, pas à cet instant), puis à la clôture du cycle ; la défaite prévaut toujours sur la victoire (G-13.1 Q3).
  */
-
-/** Cause principale d'une victoire, affichée avec le résultat (G-13.2 Q2). */
-export const VICTORY_CAUSES = ['carrier_arrived', 'hostile_fleet_destroyed'] as const;
-export type VictoryCause = (typeof VICTORY_CAUSES)[number];
-
-/** Cause principale d'une défaite. */
-export const DEFEAT_CAUSES = [
-  'all_units_destroyed',
-  'carrier_destroyed',
-  'all_escorts_destroyed',
-] as const;
-export type DefeatCause = (typeof DEFEAT_CAUSES)[number];
 
 /** Résultat de la mission et sa cause. */
 export type MissionResult =

@@ -38,9 +38,20 @@ import type {
   MissionKind,
   MissionSetup,
 } from '../missions/setup.service';
-import type { DefeatCause, VictoryCause } from '../missions/outcome.service';
 import type { MoveRefusal } from '../units/unit-movement.service';
 import type { Unit } from '../units/unit.model';
+
+/** Cause principale d'une victoire, affichée avec le résultat (G-13.2 Q2). */
+export const VICTORY_CAUSES = ['carrier_arrived', 'hostile_fleet_destroyed'] as const;
+export type VictoryCause = (typeof VICTORY_CAUSES)[number];
+
+/** Cause principale d'une défaite. */
+export const DEFEAT_CAUSES = [
+  'all_units_destroyed',
+  'carrier_destroyed',
+  'all_escorts_destroyed',
+] as const;
+export type DefeatCause = (typeof DEFEAT_CAUSES)[number];
 
 /** État réel complet de la partie (AT-03). Un état en préparation n'a ni carte ni unités. */
 export interface PreparationState {

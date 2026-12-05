@@ -13,7 +13,7 @@ import type { Projectile } from './projectile.types';
  */
 
 /** Résultat d'une tentative d'impact. */
-export type ImpactResult = 'missed' | 'hit' | 'destroyed';
+type ImpactResult = 'missed' | 'hit' | 'destroyed';
 
 /** Un missile touche les navires de surface ; une torpille touche tous les navires (AB-46). */
 export function isCompatible(weapon: WeaponKind, unit: Unit, config: GameConfig): boolean {

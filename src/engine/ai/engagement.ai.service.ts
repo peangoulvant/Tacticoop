@@ -21,7 +21,7 @@ import { specialActionBlocker } from '../missions/activation.service';
 import type { Unit } from '../units/unit.model';
 
 /** Un tir décidé par l'IA : l'arme et la cible, à confier à la commande `fire`. */
-export interface HostileShot {
+interface HostileShot {
   weapon: WeaponKind;
   target: ShotTarget;
 }

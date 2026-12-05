@@ -136,12 +136,12 @@ export interface ScenarioMap {
   goal: Hex | null;
 }
 
-export interface EscortMap extends ScenarioMap {
+interface EscortMap extends ScenarioMap {
   goal: Hex;
 }
 
 /** Colonne située à une part `ratio` de la largeur (0 = bord ouest, 1 = bord est). */
-export function columnAtRatio(width: number, ratio: number): number {
+function columnAtRatio(width: number, ratio: number): number {
   return Math.round(ratio * (width - 1));
 }
 
