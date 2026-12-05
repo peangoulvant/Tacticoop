@@ -111,7 +111,12 @@ export function launchMission(
   const taken = new Set(allies.map((unit) => indexOf(scenario.map, unit.position)));
   // Météo défavorable : seule contrainte qui plafonne aussi le déplacement de l'ennemi (AB-36).
   const { movementCap } = modifiersOf(setup, config);
-  const hostiles = createHostileUnits(classes, scenario.map, zone, taken, config, rng, movementCap);
+  const hostiles = createHostileUnits(
+    classes,
+    { map: scenario.map, zone, taken, movementCap },
+    config,
+    rng,
+  );
   return {
     ...scenario,
     units: [...allies, ...hostiles],

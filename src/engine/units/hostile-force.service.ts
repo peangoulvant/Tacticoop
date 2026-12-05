@@ -129,20 +129,26 @@ function candidateHexes(
   return candidates;
 }
 
+/** Conditions de départ des unités ennemies, communes à toute la force. */
+interface HostileStartConditions {
+  map: GameMap;
+  zone: HostileZone;
+  /** Indices des cases déjà occupées (unités alliées). */
+  taken: ReadonlySet<number>;
+  /** Plafond de déplacement de la météo défavorable (AB-36), ou `null`. */
+  movementCap: number | null;
+}
+
 /**
  * Crée les unités ennemies et les place au hasard dans la zone, une par hexagone (SF-02 §2),
- * indépendamment les unes des autres. Les cases déjà occupées (`taken`, indices) sont exclues.
+ * indépendamment les unes des autres. Les cases déjà occupées (`taken`) sont exclues.
  * Si aucun hexagone ne convient, le lancement échoue plutôt que d'élargir la zone (AB-12).
- * `movementCap` est le plafond de déplacement de la météo défavorable (AB-36), ou `null`.
  */
 export function createHostileUnits(
   classes: readonly ShipClass[],
-  map: GameMap,
-  zone: HostileZone,
-  taken: ReadonlySet<number>,
+  { map, zone, taken, movementCap }: HostileStartConditions,
   config: GameConfig,
   rng: Rng,
-  movementCap: number | null = null,
 ): Unit[] {
   const occupied = new Set(taken);
   const counters = new Map<ShipClass, number>();
