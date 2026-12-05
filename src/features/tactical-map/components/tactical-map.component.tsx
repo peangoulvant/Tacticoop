@@ -77,7 +77,7 @@ export function TacticalMap({
   };
   const onCellClick = (hex: engine.Hex) => {
     selectHex(hex);
-    const click = resolveCellClick(hex, {
+    const intent = resolveCellClick(hex, {
       fire,
       decoy,
       moving: move !== null,
@@ -91,21 +91,21 @@ export function TacticalMap({
         decoyId: selectedDecoyId,
       },
     });
-    switch (click.kind) {
+    switch (intent.kind) {
       case 'fire_target':
-        chooseFireTarget(click.contactId, click.hex);
+        chooseFireTarget(intent.contactId, intent.hex);
         break;
       case 'decoy_hex':
-        chooseDecoyHex(click.hex);
+        chooseDecoyHex(intent.hex);
         break;
       case 'select':
-        select(click.item);
+        select(intent.item);
         break;
       case 'move_destination':
-        previewDestination(click.hex);
+        previewDestination(intent.hex);
         break;
       case 'carrier_waypoint':
-        previewWaypoint(click.hex);
+        previewWaypoint(intent.hex);
         break;
       case 'clear_selection':
         selectUnit(null);

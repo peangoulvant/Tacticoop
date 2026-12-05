@@ -77,8 +77,8 @@ export function nextSelectable(
  *
  *****************************/
 
-/** Ce qu'un clic sur une case déclenche. */
-export type CellClick =
+/** Ce qu'un clic sur une case doit déclencher : décrit ici, appliqué par la carte. */
+export type CellClickIntent =
   | { kind: 'fire_target'; contactId: string; hex: engine.Hex | null }
   | { kind: 'decoy_hex'; hex: engine.Hex }
   | { kind: 'select'; item: Selectable }
@@ -103,7 +103,10 @@ export interface CellClickContext {
 }
 
 /** Clic sur une case visée par le tir ou le leurre en préparation, ou `null` si la case n'en est pas une. */
-function draftClick(hex: engine.Hex, { fire, decoy }: CellClickContext): CellClick | null {
+function resolveDraftClick(
+  hex: engine.Hex,
+  { fire, decoy }: CellClickContext,
+): CellClickIntent | null {
   const target = fire?.candidates.find((c) => c.hexes.some((h) => engine.sameHex(h, hex)));
   if (target) {
     return {
@@ -126,9 +129,9 @@ function draftClick(hex: engine.Hex, { fire, decoy }: CellClickContext): CellCli
  * 5. sans rien en préparation, elle désélectionne.
  * Exemple : tir en préparation, clic sur la case d'un contact identifié : `fire_target` sans case.
  */
-export function resolveCellClick(hex: engine.Hex, context: CellClickContext): CellClick {
-  const forDraft = draftClick(hex, context);
-  if (forDraft) return forDraft;
+export function resolveCellClick(hex: engine.Hex, context: CellClickContext): CellClickIntent {
+  const draftIntent = resolveDraftClick(hex, context);
+  if (draftIntent) return draftIntent;
 
   const chosen = nextSelectable(
     selectablesAt(context.units, context.projectiles, context.decoys, hex),
