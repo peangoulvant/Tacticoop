@@ -52,7 +52,7 @@ flowchart LR
 **Cas à connaître :**  
 - Les choix reposent sur les observations du camp hostile ; les commandes passent par les mêmes validations métier.
 - Les actions non possibles sont ignorées ; le créneau tactique reste exclusif.
-- Chaque action acceptée déclenche FL-11 ; terminer l'activation seul ne le déclenche pas.
+- Chaque action acceptée fait progresser les projectiles (voir [FL-11](FL-11-projectile-progress.md)). Aucune progression supplémentaire des projectiles n'est déclenchée par la seule fin d'activation.
 - Si l'unité disparaît, ses actions restantes sont sans effet. L'appelant contrôle le résultat aux points prévus.
 - Les événements des actions cachées ne sont pas publiés comme des actions du joueur.
 

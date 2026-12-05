@@ -11,12 +11,12 @@ flowchart LR
     B["`**Prévisualiser**<br>—<br>*useCarrierOrderDraft / buildCarrierOrderDraft*`"]
     C["`**Confirmer**<br>—<br>*confirmCarrierOrder / ORDER_CARRIER*`"]
     D["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
-    E{"`**Autorisé ?**<br>—<br>*carrierOrderRejection*`"}
+    E{"`**Autorisé ?**<br>*executeCommand / orderCarrier*`"}
     R["`**Afficher le refus**<br>—<br>*lastError*`"]
     F["`**Enregistrer l'ordre**<br>—<br>*applyOrder*`"]
     G["`**Clôture éventuelle**<br>—<br>*closeCycleIfDone / FL-09*`"]
     H["`**Publier état et événements**<br>—<br>*dispatch*`"]
-    I["`**Actualiser la navigation affichée**`"]
+    I["`**Carte, unité et journal actualisés**`"]
 
     A --> B --> C --> D --> E
     E -- non --> R
@@ -44,19 +44,27 @@ flowchart LR
 
 | Étape | Fichier et symbole |
 |---|---|
-| Préparer | [carrier-actions.service.ts](../../../src/features/fleet/services/carrier-actions.service.ts) : `startCarrierOrderDraft / confirmCarrierOrder` |
+| Préparer | [carrier-actions.service.ts](../../../src/features/fleet/services/carrier-actions.service.ts) : `startCarrierOrderDraft` |
 | Aperçu | [use-carrier-order-draft.ts](../../../src/features/fleet/services/use-carrier-order-draft.ts) : `useCarrierOrderDraft` |
 | Brouillon | [carrier-order-draft.service.ts](../../../src/features/fleet/services/carrier-order-draft.service.ts) : `buildCarrierOrderDraft` |
+| Confirmer | [carrier-actions.service.ts](../../../src/features/fleet/services/carrier-actions.service.ts) : `confirmCarrierOrder` |
+| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts`<br>[game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br>[mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
 | Valider | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `orderCarrier / carrierOrderRejection` |
 | Appliquer | [carrier-orders.service.ts](../../../src/engine/units/carrier-orders.service.ts) : `applyOrder / waypointRefusal` |
 | Clôturer | [cycle.service.ts](../../../src/engine/missions/cycle.service.ts) : `closeCycleIfDone` |
 | Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
 **Cas à connaître :**  
 - L'ordre est soumis au quota et ne peut pas interrompre une activation.
 - Un refus ne consomme pas le quota.
 - Le mouvement automatique du porte-avions intervient à la clôture du cycle, pas à la confirmation de l'ordre.
 - Si l'ordre est donné à la dernière occasion, la clôture peut être immédiate ; voir [FL-09](FL-09-finish-cycle.md).
+
+**Retour commun :**  
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-02](../../functional-specs/SF-02.md)

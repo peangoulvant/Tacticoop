@@ -36,6 +36,10 @@ Quand un nouveau sujet mérite son schéma (le combat, par exemple), ajouter un 
 
 ## Style des parcours
 
+- FL-01 et FL-02 sont les modèles de rédaction : reprendre exactement les mêmes libellés, phrases communes et conventions lorsque le traitement est identique ; adapter uniquement les symboles ou les précisions propres au parcours.
+- Dans les tableaux, séparer plusieurs fichiers d'une même cellule par `<br>` plutôt que par un point-virgule ; regrouper les lignes portant la même étape lorsqu'elles se suivent.
+- Pour les actions d'unité concernées, reprendre l'avertissement de FL-02 sur `endsIfActorDestroyed` dans une alerte Markdown `WARNING`. Reprendre le bloc « Retour commun » de FL-02 lorsque le parcours publie un résultat de commande de mission.
+
 - Un parcours = une action ou un événement ; lecture horizontale (de gauche à droite, `flowchart LR`), environ 5 à 10 blocs principaux.
 - Libellé métier puis symbole réel lorsque utile ; liens vers le code dans un tableau de lecture ordonné, puis références aux spécifications et tests.
 - Afficher la légende sur une seule ligne, juste avant le bloc Mermaid (hors du graphe pour ne pas modifier sa disposition) : 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre.

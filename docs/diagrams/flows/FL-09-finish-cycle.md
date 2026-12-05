@@ -14,12 +14,12 @@ flowchart LR
     D --> E["`**Navigation du porte-avions puis veille**<br>—<br>*moveCarrier / resolveWatch*`"]
     E --> F["`**Usure des coques puis progression des projectiles**<br>—<br>*applyHullWear / progressProjectiles*`"]
     F --> G["`**Retirer les leurres expirés**<br>—<br>*expireDecoys*`"]
-    G --> H{"`**Mission terminée ?**<br>—<br>*determineOutcome*`"}
-    H -- oui --> K["`**Déclarer la fin**<br>—<br>*declareOutcome*`"]
+    G --> H{"`**Mission terminée ?**<br>*determineOutcome*`"}
+    H -- oui --> K["`**Déclarer le résultat et sa cause**<br>—<br>*declareOutcome*`"]
     H -- non --> L["`**Ouvrir le cycle suivant**<br>—<br>*startNextCycle*`"]
     K --> J["`**Publier état et événements**<br>—<br>*dispatch*`"]
     L --> J
-    J --> I["`**Actualiser l'interface et le journal**`"]
+    J --> I["`**Carte, unité et journal actualisés**`"]
     J -. si éligible .-> P["`**Sauvegarder**<br>—<br>*startAutoSave*`"]
 
     A:::result
@@ -61,10 +61,12 @@ Une commande invalide est refusée avant la clôture. Si la mission est déjà t
 | Entrées | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `endCycleEarly`, `orderCarrier`, `closeCycleWithoutOrder` |
 | Orchestration | [cycle.service.ts](../../../src/engine/missions/cycle.service.ts) : `closeCycleIfDone`, `closeCycle`, `resolveCycleEnd` |
 | Hostiles restants | [turn.ai.service.ts](../../../src/engine/ai/turn.ai.service.ts) : `playRemainingHostileActivations` |
-| Navigation et veille | [carrier-movement.service.ts](../../../src/engine/units/carrier-movement.service.ts) : `moveCarrier` ; [watch-sensor.service.ts](../../../src/engine/detection/watch-sensor.service.ts) : `resolveWatch` |
-| Clôture métier | [hull-wear.service.ts](../../../src/engine/combat/hull-wear.service.ts) : `applyHullWear` ; [projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` ; [decoy.service.ts](../../../src/engine/combat/decoy.service.ts) : `expireDecoys` |
-| Résultat | [outcome.service.ts](../../../src/engine/missions/outcome.service.ts) : `determineOutcome` ; [cycle.service.ts](../../../src/engine/missions/cycle.service.ts) : `declareOutcome`, `startNextCycle` |
-| Publication | [game.store.ts](../../../src/store/game.store.ts) ; [auto-save.service.ts](../../../src/store/auto-save.service.ts) : `startAutoSave` |
+| Navigation et veille | [carrier-movement.service.ts](../../../src/engine/units/carrier-movement.service.ts) : `moveCarrier` <br>[watch-sensor.service.ts](../../../src/engine/detection/watch-sensor.service.ts) : `resolveWatch` |
+| Clôture métier | [hull-wear.service.ts](../../../src/engine/combat/hull-wear.service.ts) : `applyHullWear` <br>[projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` <br>[decoy.service.ts](../../../src/engine/combat/decoy.service.ts) : `expireDecoys` |
+| Résultat | [outcome.service.ts](../../../src/engine/missions/outcome.service.ts) : `determineOutcome` <br>[cycle.service.ts](../../../src/engine/missions/cycle.service.ts) : `declareOutcome`, `startNextCycle` |
+| Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
+| Sauvegarder | [auto-save.service.ts](../../../src/store/auto-save.service.ts) : `startAutoSave` |
 
 **Cas à connaître :**  
 - `resolveCycleEnd` respecte exactement l'ordre des traitements du schéma, sans déclarer de résultat en cours de résolution.
@@ -73,8 +75,8 @@ Une commande invalide est refusée avant la clôture. Si la mission est déjà t
 - Les activations alliées non utilisées sont perdues.
 
 **Retour commun :**  
-`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.  
-L'interface lit la projection ami. La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-03](../../functional-specs/SF-03.md)

@@ -56,7 +56,7 @@ flowchart LR
 - Le schéma représente un pas ; le moteur répète les pas autorisés pour chaque projectile dans l'ordre de lancement.
 - Les leurres précèdent la défense active, puis vient la résolution de l'arrivée si le projectile subsiste.
 - Les états intermédiaires sont repris pour chaque traitement ; un projectile disparu ne progresse plus.
-- Sans projectile, l'état est rendu sans événement. Le contrôle de fin de mission appartient à FL-08 ou FL-09, pas à cette fonction.
+- Sans projectile, l'état est rendu sans événement. Le contrôle de fin de mission appartient à [FL-08](FL-08-finish-activation.md) ou [FL-09](FL-09-finish-cycle.md), pas à cette fonction.
 
 **Références :**  
 - [G-09](../../game-design/G-09.md)

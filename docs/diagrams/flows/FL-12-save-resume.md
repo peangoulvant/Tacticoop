@@ -63,7 +63,7 @@ flowchart LR
 
 **Cas à connaître :**  
 - Deux parcours indépendants : écriture automatique et lecture au démarrage.
-- Aucune sauvegarde pendant une activation alliée en cours ; l'erreur seule ne déclenche pas d'écriture.
+- La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu. Une erreur seule ne déclenche pas d'écriture.
 - Les écritures sont séquentielles ; le dernier travail en attente remplace le précédent.
 - Un retour à la préparation depuis une mission efface l'emplacement ; une sauvegarde invalide est traitée comme absente sans migration.
 - La reprise restaure l'état et le journal, pas les brouillons ni la sélection.

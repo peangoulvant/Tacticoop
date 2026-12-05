@@ -7,15 +7,15 @@
 
 ```mermaid
 flowchart LR
-    A["`**Préparer**<br>—<br>*useDecoyDraft / deployableHexes*`"]
+    A["`**Prévisualiser**<br>—<br>*useDecoyDraft / deployableHexes*`"]
     B["`**Confirmer**<br>—<br>*confirmDecoy / DEPLOY_DECOY*`"]
     C["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
-    D{"`**Autorisé ?**<br>—<br>*deployDecoy / isDeployableHex*`"}
+    D{"`**Autorisé ?**<br>*executeCommand / deployDecoy*`"}
     R["`**Afficher le refus**<br>—<br>*lastError*`"]
     E["`**Créer le leurre et consommer le stock**<br>—<br>*deployedDecoy / recordSpecialAction*`"]
-    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression / FL-11*`"]
+    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression*`"]
     G["`**Publier état et événements**<br>—<br>*dispatch*`"]
-    H["`**Actualiser interface et journal**`"]
+    H["`**Carte, unité et journal actualisés**`"]
 
     A --> B --> C --> D
     D -- non --> R
@@ -44,22 +44,28 @@ flowchart LR
 |---|---|
 | Préparer | [use-decoy-draft.ts](../../../src/features/commands/services/use-decoy-draft.ts) : `useDecoyDraft` |
 | Confirmer | [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmDecoy` |
-| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts` |
-| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand` |
-| Aiguiller | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
-| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `deployDecoy` |
+| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts`<br>[game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br>[mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
+| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `deployDecoy`, `acceptWithProgression` |
 | Cases et création | [decoy.service.ts](../../../src/engine/combat/decoy.service.ts) : `deployableHexes / deployedDecoy` |
 | Progression | [projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` |
 | Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
 **Cas à connaître :**  
+- Le brouillon ne modifie pas la mission.
 - Le moteur vérifie le créneau, la récupération, le stock et la case.
 - Une case occupée n'est pas refusée pour ce seul motif.
 - Le leurre est ajouté avant la progression commune et peut donc intervenir pendant celle-ci.
 - Sa visibilité dépend de l'observation du camp ; son expiration relève de FL-09.
+- Un refus de déploiement ne fait pas progresser les projectiles.
+
+> [!WARNING]
+> Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.
 
 **Retour commun :**  
-`dispatch` publie l'état et les événements si la commande est acceptée ; sinon seul `lastError` change. `dispatchAndCloseDrafts` ferme les brouillons après acceptation. Si l'unité qui agit est détruite pendant la progression, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication. La sauvegarde suit les conditions de [FL-12](FL-12-save-resume.md).
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-05](../../functional-specs/SF-05.md)

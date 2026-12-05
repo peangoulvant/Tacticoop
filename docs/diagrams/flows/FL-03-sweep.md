@@ -7,15 +7,15 @@
 
 ```mermaid
 flowchart LR
-    A["`**Préparer**<br>—<br>*useSweepDraft / sweepArea*`"]
+    A["`**Prévisualiser**<br>—<br>*useSweepDraft / sweepArea*`"]
     B["`**Confirmer**<br>—<br>*confirmSweep / SWEEP*`"]
     C["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
-    D{"`**Autorisé ?**<br>—<br>*sweep / specialActionBlocker*`"}
+    D{"`**Autorisé ?**<br>*executeCommand / sweep*`"}
     R["`**Afficher le refus**<br>—<br>*lastError*`"]
     E["`**Résoudre le balayage**<br>—<br>*resolveSweep / recordSpecialAction*`"]
     F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression*`"]
     G["`**Publier état et événements**<br>—<br>*dispatch*`"]
-    H["`**Actualiser interface et journal**`"]
+    H["`**Carte, unité et journal actualisés**`"]
 
     A --> B --> C --> D
     D -- non --> R
@@ -44,25 +44,28 @@ flowchart LR
 |---|---|
 | Préparer | [use-sweep-draft.ts](../../../src/features/commands/services/use-sweep-draft.ts) : `useSweepDraft` |
 | Confirmer | [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmSweep` |
-| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts` |
+| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts`<br>[game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
 | Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br>[mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
-| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `sweep` |
+| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `sweep`, `acceptWithProgression` |
 | Résoudre | [sweep.service.ts](../../../src/engine/detection/sweep.service.ts) : `resolveSweep` |
 | Progression | [projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` |
 | Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
 **Cas à connaître :**  
+- Le brouillon ne modifie pas la mission.
 - L'aperçu utilise la projection ami et ne révèle pas les unités cachées.
 - Le créneau de détection est consommé même si aucun contact n'est identifié.
 - Le cycle d'utilisation est enregistré pour le bruit et la récupération.
-- confirmSweep affiche un retour explicite à partir de SWEEP_PERFORMED.
+- `confirmSweep` affiche un retour explicite à partir de `SWEEP_PERFORMED`.
+- Un refus de balayage ne fait pas progresser les projectiles.
 
 > [!WARNING]
 > Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.
 
 **Retour commun :**  
-`dispatch` publie l'état et les événements si la commande est acceptée ; sinon seul `lastError` change.  
-`dispatchAndCloseDrafts` ferme les brouillons après acceptation.  La sauvegarde suit les conditions de [FL-12](FL-12-save-resume.md).
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-04](../../functional-specs/SF-04.md)

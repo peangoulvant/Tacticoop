@@ -7,15 +7,15 @@
 
 ```mermaid
 flowchart LR
-    A["`**Préparer**<br>—<br>*useFireDraft / previewShot*`"]
+    A["`**Prévisualiser**<br>—<br>*useFireDraft / previewShot*`"]
     B["`**Confirmer**<br>—<br>*confirmFire / FIRE*`"]
     C["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
-    D{"`**Autorisé ?**<br>—<br>*fire / planShot*`"}
+    D{"`**Autorisé ?**<br>*executeCommand / fire*`"}
     R["`**Afficher le refus**<br>—<br>*lastError*`"]
     E["`**Créer le projectile et consommer le stock**<br>—<br>*launchedProjectile / recordSpecialAction*`"]
-    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression / FL-11*`"]
+    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression*`"]
     G["`**Publier état et événements**<br>—<br>*dispatch*`"]
-    H["`**Actualiser interface et journal**`"]
+    H["`**Carte, unité et journal actualisés**`"]
 
     A --> B --> C --> D
     D -- non --> R
@@ -44,23 +44,29 @@ flowchart LR
 |---|---|
 | Préparer | [use-fire-draft.ts](../../../src/features/commands/services/use-fire-draft.ts) : `useFireDraft` |
 | Confirmer | [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmFire` |
-| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts` |
-| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand` |
-| Aiguiller | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
-| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `fire` |
+| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts`<br>[game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br>[mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
+| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `fire`, `acceptWithProgression` |
 | Aperçu | [shot-preview.service.ts](../../../src/engine/combat/shot-preview.service.ts) : `previewShot / shotCandidates` |
 | Planifier | [shot-plan.service.ts](../../../src/engine/combat/shot-plan.service.ts) : `planShot` |
 | Progression | [projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` |
 | Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
 **Cas à connaître :**  
+- Le brouillon ne modifie pas la mission.
 - Le brouillon présente les cibles et avertissements calculés par le moteur.
 - Le stock et le créneau tactique ne sont consommés qu'après acceptation.
 - Le projectile créé participe immédiatement à la progression commune ; confirmation du lancement et résultat de l'impact sont distincts.
 - Le journal ne révèle que les informations autorisées.
+- Un refus de tir ne fait pas progresser les projectiles.
+
+> [!WARNING]
+> Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.
 
 **Retour commun :**  
-`dispatch` publie l'état et les événements si la commande est acceptée ; sinon seul `lastError` change. `dispatchAndCloseDrafts` ferme les brouillons après acceptation. Si l'unité qui agit est détruite pendant la progression, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication. La sauvegarde suit les conditions de [FL-12](FL-12-save-resume.md).
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-05](../../functional-specs/SF-05.md)
