@@ -13,7 +13,7 @@ flowchart LR
     D{"`**Autorisé ?**<br>—<br>*sweep / specialActionBlocker*`"}
     R["`**Afficher le refus**<br>—<br>*lastError*`"]
     E["`**Résoudre le balayage**<br>—<br>*resolveSweep / recordSpecialAction*`"]
-    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression / FL-11*`"]
+    F["`**Faire progresser les projectiles**<br>—<br>*acceptWithProgression*`"]
     G["`**Publier état et événements**<br>—<br>*dispatch*`"]
     H["`**Actualiser interface et journal**`"]
 
@@ -45,8 +45,7 @@ flowchart LR
 | Préparer | [use-sweep-draft.ts](../../../src/features/commands/services/use-sweep-draft.ts) : `useSweepDraft` |
 | Confirmer | [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmSweep` |
 | Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts` |
-| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand` |
-| Aiguiller | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
+| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br>[mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
 | Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `sweep` |
 | Résoudre | [sweep.service.ts](../../../src/engine/detection/sweep.service.ts) : `resolveSweep` |
 | Progression | [projectile-progress.service.ts](../../../src/engine/combat/projectile-progress.service.ts) : `progressProjectiles` |
@@ -58,8 +57,12 @@ flowchart LR
 - Le cycle d'utilisation est enregistré pour le bruit et la récupération.
 - confirmSweep affiche un retour explicite à partir de SWEEP_PERFORMED.
 
+> [!WARNING]
+> Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.
+
 **Retour commun :**  
-`dispatch` publie l'état et les événements si la commande est acceptée ; sinon seul `lastError` change. `dispatchAndCloseDrafts` ferme les brouillons après acceptation. Si l'unité qui agit est détruite pendant la progression, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication. La sauvegarde suit les conditions de [FL-12](FL-12-save-resume.md).
+`dispatch` publie l'état et les événements si la commande est acceptée ; sinon seul `lastError` change.  
+`dispatchAndCloseDrafts` ferme les brouillons après acceptation.  La sauvegarde suit les conditions de [FL-12](FL-12-save-resume.md).
 
 **Références :**  
 - [SF-04](../../functional-specs/SF-04.md)

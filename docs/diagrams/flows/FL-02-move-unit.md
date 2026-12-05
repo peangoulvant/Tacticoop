@@ -39,22 +39,24 @@ flowchart LR
 | Étape | Fichier et symbole |
 |---|---|
 | Préparer | [use-move-draft.ts](../../../src/features/commands/services/use-move-draft.ts) : `useMoveDraft` |
-| Confirmer | [move-bar.component.tsx](../../../src/features/commands/components/move-bar.component.tsx) : `MoveBar` ; [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmMove` |
-| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts` ; [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
-| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand` ; [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
-| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `moveUnit`, `acceptWithProgression` ; [unit-movement.service.ts](../../../src/engine/units/unit-movement.service.ts) : `planMove`, `checkMovedUnitPath` |
-| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx) ; [observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
+| Confirmer | [move-bar.component.tsx](../../../src/features/commands/components/move-bar.component.tsx) : `MoveBar`<br> [command-actions.service.ts](../../../src/features/commands/services/command-actions.service.ts) : `confirmMove` |
+| Transmettre | [dispatch-and-close-drafts.service.ts](../../../src/store/dispatch-and-close-drafts.service.ts) : `dispatchAndCloseDrafts`<br>[game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
+| Aiguiller | [execute-command.service.ts](../../../src/engine/core/execute-command.service.ts) : `executeCommand`<br> [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `executeMissionCommand` |
+| Valider et exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `moveUnit`, `acceptWithProgression`<br>[unit-movement.service.ts](../../../src/engine/units/unit-movement.service.ts) : `planMove`, `checkMovedUnitPath` |
+| Afficher | [tactical-screen.component.tsx](../../../src/features/tactical-map/components/tactical-screen.component.tsx)<br>[observation.service.ts](../../../src/engine/detection/observation.service.ts) : `observeFriend` |
 
 **Cas à connaître :**  
 - le brouillon ne modifie pas la mission.
 - Le trajet est planifié avec les informations connues du joueur ; un obstacle caché peut interrompre le déplacement réel sans révéler sa nature. 
 - Le déplacement reste consommé. 
-- Si la progression détruit l'unité qui agit, `endsIfActorDestroyed` enchaîne la [fin d'activation FL-08](FL-08-finish-activation.md) avant publication. Sinon l'activation reste en cours. 
-- Un refus ne fait pas progresser les projectiles.
+- Un refus de déplacement ne fait pas progresser les projectiles.
+
+> [!WARNING]
+> Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.
 
 **Retour commun :**  
-`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.  
-L'interface lit la projection ami. La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
+`dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
+La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 **Références :**  
 - [SF-02 §6–7](../../functional-specs/SF-02.md)
