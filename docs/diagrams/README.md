@@ -1,7 +1,5 @@
 # Comprendre le code par parcours
 
-**Commencer ici :** choisir une action ou un événement, puis suivre son parcours de gauche à droite. Les schémas sont des guides de lecture du code, pas des spécifications.
-
 ## Architecture générale
 
 [Vue simplifiée des couches](00-architecture.md) — à lire une fois pour situer les responsabilités.
@@ -24,4 +22,8 @@
 | FL-12 | [Sauvegarder et reprendre une mission](flows/FL-12-save-resume.md) |
 | FL-13 | [Terminer une mission et afficher le résultat](flows/FL-13-mission-outcome.md) |
 
-[Conventions et maintenance des diagrammes](../architecture/DIAGRAMMES.md) · [Guide développeur](../architecture/GUIDE-DEVELOPPEUR.md) · [Traçabilité](../TRACEABILITY.md)
+---
+
+[Conventions et maintenance des diagrammes](../architecture/DIAGRAMMES.md)  
+[Guide développeur](../architecture/GUIDE-DEVELOPPEUR.md)  
+[Traçabilité](../TRACEABILITY.md)

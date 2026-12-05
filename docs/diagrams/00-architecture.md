@@ -1,7 +1,5 @@
 # Architecture générale — vue de lecture
 
-[Retour aux parcours](README.md)
-
 Les flèches représentent les principaux échanges, pas toutes les dépendances.
 
 **Code couleur :**  
@@ -28,4 +26,8 @@ flowchart LR
     classDef result fill:#f1f5f9,stroke:#64748b,stroke-width:4px,color:#1e293b
 ```
 
-Le moteur calcule les règles ; le store coordonne leur exécution et publie le résultat. Les éléments transversaux de `shared/` ne sont pas représentés. Pour les dépendances exhaustives à ce niveau, voir [STRUCTURE](../architecture/STRUCTURE.md).
+Le moteur calcule les règles.
+
+Le store coordonne leur exécution et publie le résultat.
+
+Les éléments transversaux de `shared/` ne sont pas représentés. Pour les dépendances exhaustives à ce niveau, voir [STRUCTURE](../architecture/STRUCTURE.md).

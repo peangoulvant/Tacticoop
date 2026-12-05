@@ -1,5 +1,7 @@
 # Structure et dépendances — Tacticoop v1.0 
-
+> [!NOTE]
+> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 ## Organisation cible
 
 Architecture de **monolithe frontend modulaire**. L'arborescence est indicative : créer un dossier seulement lorsqu'un besoin concret le justifie.

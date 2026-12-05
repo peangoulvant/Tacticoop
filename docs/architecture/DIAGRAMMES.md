@@ -1,4 +1,7 @@
 # Diagrammes du code
+> [!NOTE]
+> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 Les diagrammes sont des guides de lecture du code, pas des spécifications. Ils sont écrits en [Mermaid](https://mermaid.js.org/) et affichés directement par GitHub.
 

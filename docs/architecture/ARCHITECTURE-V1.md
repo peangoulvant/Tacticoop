@@ -1,7 +1,5 @@
 # Architecture technique — Tacticoop v1.0 
 
-**Statut :** décisions techniques AT-01 à AT-04 validées. **Portée :** documentation d'architecture.
-
 ## Objectif
 
 Construire un **frontend autonome et modulaire**, simple à développer et à maintenir, avec React, TypeScript, Material UI, Zustand et IndexedDB. Aucun backend n'est nécessaire en v1.0.

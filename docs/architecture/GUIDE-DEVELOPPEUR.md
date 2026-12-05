@@ -1,10 +1,11 @@
 # Guide du développeur — Tacticoop v1.0 
 
-Document d'accueil pour un développeur qui découvre le code. Il explique **où est quoi**, **comment une action traverse l'application** et **comment ajouter** une règle sans casser l'architecture. Il ne duplique ni les règles de jeu ([Game Design](../game-design/README.md)), ni les contrats détaillés ([MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md), [PERSISTANCE.md](PERSISTANCE.md)), ni les conventions ([QUALITE-ET-IMPLEMENTATION.md](QUALITE-ET-IMPLEMENTATION.md)).
+Document d'accueil pour un développeur qui découvre le code. Il explique **où est quoi**, **comment une action traverse l'application** et **comment ajouter** une règle sans casser l'architecture.  
+Veuillez se référer aux règles de jeu ([Game Design](../game-design/README.md)), aux contrats détaillés ([MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md), [PERSISTANCE.md](PERSISTANCE.md)), aux conventions ([QUALITE-ET-IMPLEMENTATION.md](QUALITE-ET-IMPLEMENTATION.md)).
 
 ## S'orienter dans la documentation
 
-Le guide est le point d'entrée pour comprendre le code et savoir où poursuivre la lecture. Les flèches représentent des chemins de lecture, pas des dépendances logicielles.
+Le guide est le point d'entrée pour comprendre le code et savoir où poursuivre la lecture.
 
 ```mermaid
 flowchart TB
@@ -50,19 +51,7 @@ src/
 
 Sens des dépendances : `features → store → engine`, et `store → persistence → engine`. Le moteur ne dépend de personne.
 
-## 2. Le chemin d'une action (exemple : le balayage)
-
-Voir [FL-03](../diagrams/flows/FL-03-sweep.md) pour le parcours complet, les branches et les tests associés.
-
-1. **Clic** sur « Balayage » dans `features/fleet/.../unit-commands.component.tsx` → `startSweepDraft(unitId)` ouvre un *brouillon* (`store/sweep-draft.store.ts`). Rien n'est encore décidé : un brouillon n'est que de l'état d'interface.
-2. La carte surligne les cases à portée : `useSweepDraft` demande au moteur `engine.sweepArea(...)`.
-3. **Confirmer** → `confirmSweep(unitId)` → `dispatchAndCloseDrafts({ type: 'SWEEP', unitId })` → `useGameStore.dispatch` → `engine.executeCommand`.
-4. Le moteur (`core/unit-commands.service.ts`, fonction `sweep`, partagée avec l'IA) vérifie les préconditions (`specialActionBlocker`), appelle la règle (`detection/sweep.service.ts`), enregistre l'usage (`special-action.service.ts`) et renvoie le **nouvel état** et un **événement** `SWEEP_PERFORMED`.
-5. Le store publie l'état et l'événement ; React redessine. Le journal affiche `labels.eventLabel(event)` ; la sauvegarde automatique écrit le JSON (`store/auto-save.service.ts`).
-
-Si le moteur refuse (`ok: false`), l'état ne change pas et l'interface affiche le message de l'erreur.
-
-## 3. Règles d'or
+## 2. Règles d'or
 
 - **L'interface ne calcule aucune règle.** Elle demande au moteur. Pour savoir ce que le joueur connaît, elle utilise `engine.observeFriend(mission)`, **jamais** `mission.units` (qui contient les navires hostiles cachés).
 - **Aucune valeur de jeu en dur** : portée, probabilité, délai, part de terrain… tout est dans `GameConfig`. Les tests peuvent ainsi fabriquer une configuration (`{ ...defaultConfig, … }`).
@@ -70,7 +59,7 @@ Si le moteur refuse (`ok: false`), l'état ne change pas et l'interface affiche 
 - **Une information cachée ne sort jamais du moteur** : la cible interne d'un contact (`source`) n'est ni dans la projection, ni dans les événements, ni dans le journal.
 - **Un mot, une couche** : `plan` = calcul du moteur ; `draft` = état d'interface ; `watch` (veille) et `sweep` (balayage) = les deux détections.
 
-## 4. Recettes
+## 3. Etapes d'ajout de fonctionnalité
 
 ### Ajouter une commande du joueur
 1. Ajouter son type à `MissionCommand` (`core/game.types.ts`).
