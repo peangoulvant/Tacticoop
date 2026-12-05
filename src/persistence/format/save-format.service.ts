@@ -4,16 +4,23 @@ import { checkEvents } from './event.validator';
 import { checkMissionState } from './save.validator';
 
 /**
- * Version du format. La version 2 ajoutait les contacts et l'état du générateur (AB-24) ; la
- * version 3 ajoute l'action spéciale utilisée des unités et les contacts identifiés (AB-30) ; la
- * version 4 ajoute le cycle du dernier usage de chaque action spéciale (AB-33, AB-34) ; la
- * version 5 ajoute les contacts du camp hostile (AB-35) ; la version 6 rend les unités hostiles
- * activables par l'IA (AB-39) ; la version 7 ajoute les projectiles et les pertes (AB-44 à AB-49) ; la version 8 ajoute la case et l'auteur de chaque perte, pour l'épave (AB-52) ; la version 11
- * retire le drapeau d'action spéciale des unités : les créneaux de l'activation se déduisent du cycle du dernier
- * usage de chaque action (AB-58) ; la version 12 ajoute les munitions de la défense active
- * automatique, ses tentatives par cycle et l'événement de signal perdu (AB-59) ; la version 13 ajoute
- * les stocks de leurres des unités, les leurres en place et leurs événements (AB-60) ; la version 14 ajoute le déployeur de chaque leurre, pour sa source (AB-60). Toute autre version est refusée (les versions 9
- * et 10 portent les composants hors service, AB-54, et l'ancien drapeau) : aucune migration n'existe en V1 (AB-08).
+ * Version du format. Toute autre version est refusée, donc traitée comme absente : aucune migration
+ * n'existe en V1 (AB-08). Ce que chaque version a ajouté à l'état ou au journal :
+ *
+ *   2  contacts et état du générateur (AB-24)
+ *   3  action spéciale utilisée des unités, contacts identifiés (AB-30)
+ *   4  cycle du dernier usage de chaque action spéciale (AB-33, AB-34)
+ *   5  contacts du camp hostile (AB-35)
+ *   6  unités hostiles activables par l'IA (AB-39)
+ *   7  projectiles et pertes (AB-44 à AB-49)
+ *   8  case et auteur de chaque perte, pour l'épave (AB-52)
+ *   9  composants hors service des unités (AB-54)
+ *   10 réparation et usure de la coque, avec leurs événements (AB-55)
+ *   11 créneaux de l'activation déduits du dernier usage de chaque action : le drapeau d'action
+ *      spéciale des unités disparaît (AB-58)
+ *   12 munitions de la défense active automatique, tentatives par cycle, signal perdu (AB-59)
+ *   13 stocks de leurres des unités, leurres en place et leurs événements (AB-60)
+ *   14 déployeur de chaque leurre, pour sa source (AB-60)
  */
 export const SAVE_SCHEMA_VERSION = 14;
 

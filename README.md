@@ -1,22 +1,53 @@
 # Tacticoop
+![Overview](./src/assets/overview.png)  
 
-Wargame naval tactique web, destiné à la réflexion et au débriefing collectif. La V1 est un **frontend autonome**, sans backend : le moteur de jeu, l'interface et la sauvegarde tournent dans le navigateur.
+Tacticoop est un wargame naval tactique simplifié, jouable directement depuis un navigateur web.  
+Ce projet poursuit trois objectifs :
+- **Expérimentation technique** : expérimenter le Spec-Driven Development (SDD), une démarche de développement assisté par l'intelligence artificielle, fondée sur des spécifications rédigées, arbitrées et contrôlées par le développeur.
+- **Divertissement** : proposer un jeu vidéo accessible aux passionnés de stratégie et de tactique navales.
+- **Réflexion collective** : offrir un support de réflexion, de prise de décision et de débriefing collectif aux différents acteurs du domaine de la défense.
 
-## État de la V1
+La version 1.0 est conçue comme **un frontend autonome, sans backend** : le moteur de jeu, l'interface et la sauvegarde fonctionnent entièrement dans le navigateur.
 
-**Opérationnel**
-- Préparation de mission : lutte navale ou escorte, difficulté, contraintes, budget et composition de la force navale (SF-01).
-- Carte hexagonale générée par graine, force ennemie créée au lancement mais cachée.
-- Déplacement des unités alliées, activations et cycles ; navigation du porte-avions et victoire à l'arrivée en B.
-- Détection, symétrique pour les deux camps : **veille** automatique de fin de cycle (contacts suspects) et **balayage** (contacts identifiés, bruit, délai de récupération), chaque camp ayant ses propres contacts.
-- IA hostile (cadre) : les unités ennemies se déplacent vers leur objectif et balayent avec les mêmes commandes que le joueur, sans arme.
-- Journal de bord, sauvegarde automatique et reprise de la partie en cours.
+## État de la Version 1.0
 
-**À développer** : combat et dégâts (armes de l'IA comprises), défaite et bilan, autres actions spéciales (torpille, hélicoptère, réparation, tir, leurre), débriefing. Le détail, exigence par exigence, est dans la [matrice de traçabilité](docs/TRACEABILITY.md).
+L'état exigence par exigence est décrit dans la [matrice de traçabilité](docs/TRACEABILITY.md).
+
+> Concevoir un jeu vidéo tout seul, c’est un peu vouloir bâtir un porte-avions avec une boîte à outils : avant de traverser l’océan, mieux vaut vérifier qu’il flotte. 😁  
+
+Cette version garde donc le cap sur l’essentiel ; les grandes manœuvres viendront dans les prochaines versions.
+
+|Fonctionnalité|Détail|Etat|
+|---|---|---|
+|**Préparation de mission**|lutte navale ou escorte, contraintes, budget et composition de la force navale|✅|
+|**Carte**|carte hexagonale générée par graine ; déplacement, activations, cycles ; navigation du porte-avions|✅|
+|**IA hostile**|elle joue avec les mêmes commandes et les mêmes limites que le joueur|✅|
+|**Détection**|symétrique pour les deux camps : veille automatique de fin de cycle et balayage|✅|
+|**Combat naval**|tirs de missiles et de torpilles, projectiles, dégâts, pannes de composants et réparation, défense active automatique, leurres|✅|
+|**Journal de bord**|alimenté par les évènements durant toute la mission|✅|
+|**Sauvegarde**|sauvegarde automatique et reprise de la partie en cours|✅|
+|**Utilisation d'hélicoptère**|-|🚧|
+|**Synthèse de fin de partie**|bilan et débriefing  |🚧|
+|**Synthèse de cycle**|-|🚧|
+|**Fiche de contact complète**|-|🚧|
+|**Difficulté IA Classique / Expert**|-|🚧|
+|**Planification des déplacements face aux contacts**|-|🚧|
+|**Préparation des armes avant lancement**|-|🚧|
 
 ## Stack
 
-React 19, TypeScript, Material UI, Zustand, Vite. Persistance dans IndexedDB. Tests avec Vitest, React Testing Library et jsdom. ESLint et Prettier.
+|Technologie|Rôle|
+|---|---|
+|React 19|Interface utilisateur|
+|Material UI|Bibliothèque de composants graphiques|
+|TypeScript|Typage statique du code|
+|Zustand|Gestion de l'état applicatif|
+|IndexedDB|Persistance locale des données|
+|Vite|Serveur de développement et compilation|
+|Vitest|Tests automatisés|
+|React|Testing Library et jsdom	Tests d'interface|
+|ESLint|Analyse statique et qualité du code|
+|Prettier|Formatage du code|
 
 ## Architecture en bref
 
@@ -34,11 +65,12 @@ L'interface ne calcule aucune règle : elle envoie des commandes au moteur et n'
 
 ## Persistance
 
-Une partie en cours est sauvegardée automatiquement dans IndexedDB, dans un seul emplacement, à la fin de chaque séquence complète (jamais pendant une activation). Au démarrage, une sauvegarde valide est proposée à la reprise. Une sauvegarde illisible ou d'une autre version du format est ignorée sans message et sans migration. L'export et l'import manuels de fichiers sont hors V1. Détail : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
+La partie en cours est sauvegardée automatiquement dans IndexedDB (un seul emplacement) et proposée à la reprise au démarrage ; l'export et l'import manuels de fichiers sont hors V1.  
+Règles complètes : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
 
 ## Scripts
 
-Node.js 22 et npm.
+Prérequis minimum : Node.js 22 et npm.
 
 | Commande | Rôle |
 |---|---|
@@ -51,18 +83,14 @@ Node.js 22 et npm.
 
 ## Tests
 
-- **Tests métier** (moteur, store, persistance) : environnement Node, rangés dans un sous-dossier `tests/` du dossier testé.
-- **Tests d'interface** : `src/app/tests/*.test.tsx`, avec React Testing Library et jsdom (déclaré en tête de chaque fichier par `// @vitest-environment jsdom`). Ils exercent les vrais composants, le store et le moteur : préparation de mission, commandes, déplacement, balayage, fin de cycle, reprise.
-- jsdom ne permet pas de tester le clic sur la carte, le zoom, le glisser ni le rendu SVG ; ces points se vérifient dans un navigateur réel (Playwright pourra les couvrir plus tard). Limites détaillées dans la [matrice de traçabilité](docs/TRACEABILITY.md).
-- La CI GitHub Actions rejoue lint, format, tests et build sur chaque PR vers `main`.
+Les conventions (tests métier sous Node, tests d'interface avec React Testing Library et jsdom, organisation des dossiers `tests/`) sont dans [QUALITE-ET-IMPLEMENTATION.md](docs/architecture/QUALITE-ET-IMPLEMENTATION.md#tests) ; les limites de jsdom (clic sur la carte, zoom, rendu SVG) sont consignées dans la [matrice de traçabilité](docs/TRACEABILITY.md). La CI GitHub Actions rejoue lint, format, tests et build sur chaque PR vers `main`.
 
 ## Documentation
 
 - [Game Design G-01 à G-13](docs/game-design/README.md) — règles du jeu et [registre des arbitrages](docs/game-design/DECISIONS.md).
 - [Spécifications fonctionnelles SF-01 à SF-08](docs/functional-specs/README.md) — comportements attendus et décisions ouvertes.
 - [Architecture technique V1](docs/architecture/README.md) — moteur, Zustand, IndexedDB, conventions et qualité.
-- [Diagrammes du code](docs/architecture/DIAGRAMMES.md) — schémas Mermaid simples : couches, moteur, flux d'une action, cycle, IA, détection.
-- [Maquette](docs/maquette/README.md) — référence visuelle non normative.
+- [Architecture et parcours d'exécution](docs/diagrams/README.md) — vue générale et parcours FL-01 à FL-13, avec liens vers le code et les tests.
 - [HANDOFF.md](HANDOFF.md) — passation entre sessions de développement ; [CLAUDE.md](CLAUDE.md) et [AGENTS.md](AGENTS.md) — consignes pour Claude Code et les contributeurs.
 
 Les documents d'architecture ne modifient pas les règles du jeu. Les décisions fonctionnelles ouvertes doivent être arbitrées avant leur implémentation.

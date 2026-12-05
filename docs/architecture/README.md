@@ -1,4 +1,4 @@
-# Architecture technique — Tacticoop V1
+# Architecture technique — Tacticoop v1.0 
 
 Commencer par [ARCHITECTURE-V1.md](ARCHITECTURE-V1.md), qui résume les choix validés et donne accès aux documents thématiques.
 

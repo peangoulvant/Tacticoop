@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
-/** Palette « système de commandement naval » : bleu marine dominant (docs/maquette). */
+/** Palette « système de commandement naval » : bleu marine dominant. */
 export const palette = {
   bg: '#060f1f',
   panel: '#0a1a33',
