@@ -19,7 +19,7 @@ import { MoveOverlay } from './move-overlay.component';
 import { ProjectileOverlay, ProjectileRouteOverlay } from './projectile-overlay.component';
 import { SweepOverlay } from './sweep-overlay.component';
 import { WreckOverlay } from './wreck-overlay.component';
-import { nextSelectable, selectablesAt, type Selectable } from '../services/cell-selection.service';
+import { resolveCellClick, type Selectable } from '../services/cell-click.service';
 import { useProjectileOrientations } from '../services/use-projectile-orientations';
 import { useMapView } from '../services/use-map-view';
 
@@ -69,36 +69,48 @@ export function TacticalMap({
   const chooseFireTarget = useFireDraftStore((s) => s.chooseTarget);
   const chooseDecoyHex = useDecoyDraftStore((s) => s.chooseHex);
 
-  // Pendant un tir, une case visable choisit la cible ; pendant un leurre, un hexagone possible
-  // (même occupé) choisit le déploiement. Sinon une case occupée choisit l'unité, le
-  // projectile allié ou le leurre qui s'y trouve (des clics répétés font défiler). Une case vide choisit la
-  // destination du déplacement ou le point de passage en préparation ; sans rien en préparation,
-  // elle désélectionne.
+  // Applique au store ce que le clic sur une case déclenche (règles : `resolveCellClick`).
   const select = (chosen: Selectable) => {
     if (chosen.kind === 'unit') selectUnit(chosen.id);
     else if (chosen.kind === 'projectile') selectProjectile(chosen.id);
     else selectDecoy(chosen.id);
   };
-  const selectAt = (hex: engine.Hex) => {
-    const chosen = nextSelectable(selectablesAt(units, projectiles, decoys, hex), {
-      unitId: selectedUnitId,
-      projectileId: selectedProjectileId,
-      decoyId: selectedDecoyId,
-    });
-    // Un leurre n'occupe pas sa case : pendant le choix d'une destination ou d'un point de passage,
-    // un clic dessus choisit la case, il ne sélectionne pas le leurre.
-    const picking = move !== null || carrierRoute?.picking === true;
-    if (chosen && (chosen.kind !== 'decoy' || !picking)) select(chosen);
-    else if (move) previewDestination(hex);
-    else if (carrierRoute?.picking) previewWaypoint(hex);
-    else selectUnit(null);
-  };
   const onCellClick = (hex: engine.Hex) => {
     selectHex(hex);
-    const target = fire?.candidates.find((c) => c.hexes.some((h) => engine.sameHex(h, hex)));
-    if (target) chooseFireTarget(target.contactId, target.kind === 'suspect' ? hex : null);
-    else if (decoy?.hexes.some((h) => engine.sameHex(h, hex))) chooseDecoyHex(hex);
-    else selectAt(hex);
+    const click = resolveCellClick(hex, {
+      fire,
+      decoy,
+      moving: move !== null,
+      pickingWaypoint: carrierRoute?.picking === true,
+      units,
+      projectiles,
+      decoys,
+      current: {
+        unitId: selectedUnitId,
+        projectileId: selectedProjectileId,
+        decoyId: selectedDecoyId,
+      },
+    });
+    switch (click.kind) {
+      case 'fire_target':
+        chooseFireTarget(click.contactId, click.hex);
+        break;
+      case 'decoy_hex':
+        chooseDecoyHex(click.hex);
+        break;
+      case 'select':
+        select(click.item);
+        break;
+      case 'move_destination':
+        previewDestination(click.hex);
+        break;
+      case 'carrier_waypoint':
+        previewWaypoint(click.hex);
+        break;
+      case 'clear_selection':
+        selectUnit(null);
+        break;
+    }
   };
   const { containerRef, viewport, view, zoomBy, resetView, pointerHandlers } = useMapView(
     content.width,
