@@ -6,7 +6,7 @@
 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
 
 ```mermaid
-flowchart TB
+flowchart LR
     A["`**Fin d'activation ou commande de clôture**`"] --> B["`**Vérifier le chemin d'entrée**<br>—<br>*mission-commands*`"]
     B --> C{"`**Clôture maintenant ?**<br>—<br>*closeCycleIfDone / closeCycle*`"}
     C -- non --> W["`**Attendre l'action suivante ou l'ordre**`"]

@@ -4,7 +4,7 @@ Des schémas **simples** pour comprendre comment le code est organisé sans le l
 
 ## Point d'entrée recommandé
 
-[**Index des parcours d'exécution**](../diagrams/README.md) : vue générale simplifiée puis parcours pilotes FL-02, FL-08 et FL-09. Les diagrammes historiques ci-dessous restent des références complémentaires pendant la validation du format.
+[**Index des parcours d'exécution**](../diagrams/README.md) : vue générale simplifiée puis parcours FL-01 à FL-13. Les diagrammes historiques ci-dessous restent des références complémentaires pour approfondir.
 
 ## Les diagrammes historiques
 
@@ -34,15 +34,15 @@ Des schémas **simples** pour comprendre comment le code est organisé sans le l
 
 Quand un nouveau sujet mérite son schéma (le combat, par exemple), ajouter un fichier `NN-sujet.md` dans `docs/diagrams/`, le lister dans le tableau ci-dessus et dans la ligne qui le renvoie du [README d'architecture](README.md). Un changement de détail (une valeur, un paramètre, le corps d'une fonction) ne demande **aucune** mise à jour.
 
-## Style des parcours pilotes
+## Style des parcours
 
-- Un parcours = une action ou un événement ; lecture verticale, environ 5 à 10 blocs principaux.
+- Un parcours = une action ou un événement ; lecture horizontale (de gauche à droite, `flowchart LR`), environ 5 à 10 blocs principaux.
 - Libellé métier puis symbole réel lorsque utile ; liens vers le code dans un tableau de lecture ordonné, puis références aux spécifications et tests.
 - Afficher la légende sur une seule ligne, juste avant le bloc Mermaid (hors du graphe pour ne pas modifier sa disposition) : 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre.
 - Reprendre les `classDef` du [FL-02](../diagrams/flows/FL-02-move-unit.md) : bordures de 4 px, palette commune et classes déclarées après les connexions. Libellé métier en gras, séparateur et symbole en italique sur des lignes distinctes. Les anciens schémas gardent leur style.
-- Présenter les cas à connaître et les références sous forme de listes, puis conserver le tableau des fichiers dans l'ordre de lecture.
+- Présenter les cas à connaître et les références sous forme de listes, et conserver le tableau des fichiers dans l'ordre de lecture.
 - Les flèches représentent l'ordre logique d'exécution ou une alternative explicitée, pas nécessairement un appel direct. Les branches importantes sont décrites ; les détails restent dans le code.
-- Mettre à jour le parcours concerné dans la même PR qu'un changement du flux décrit : FL-02 pour le déplacement, FL-08 pour la fin d'activation, FL-09 pour la clôture. Ne pas généraliser les pilotes avant validation du propriétaire.
+- Mettre à jour le parcours concerné dans la même PR qu'un changement du flux décrit ; l'[index](../diagrams/README.md) répertorie les treize parcours.
 
 ## Style commun des diagrammes historiques
 

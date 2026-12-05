@@ -8,7 +8,7 @@ Les flèches représentent les principaux échanges, pas toutes les dépendances
 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
 
 ```mermaid
-flowchart TB
+flowchart LR
     U["Interface — app/ et features/"]:::ui
     S["État et coordination — store/"]:::store
     E["Règles métier — engine/"]:::engine

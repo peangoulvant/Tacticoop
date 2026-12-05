@@ -6,7 +6,7 @@
 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
 
 ```mermaid
-flowchart TB
+flowchart LR
     A["`**Terminer l'activation**<br>—<br>*endActivation / END_ACTIVATION*`"] --> B["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
     B --> C["`**Valider et terminer**<br>—<br>*executeCommand / finishActivation*`"]
     C -- refus --> R["`**Afficher le refus**<br>—<br>*lastError*`"]

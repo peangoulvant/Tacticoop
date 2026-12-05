@@ -6,7 +6,7 @@
 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
 
 ```mermaid
-flowchart TB
+flowchart LR
     A["`**Choisir la destination**`"] --> B["`**Prévisualiser**<br>—<br>*useMoveDraft / planMove*`"]
     B --> C["`**Confirmer**<br>—<br>*confirmMove / MOVE_UNIT*`"]
     C --> D["`**Transmettre**<br>—<br>*dispatchAndCloseDrafts / dispatch*`"]
