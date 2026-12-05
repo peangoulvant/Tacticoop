@@ -78,7 +78,7 @@ export const ACTION_SLOT: Record<SpecialActionKind, ActionSlot> = {
 };
 
 /** Paramètres d'une action spéciale. */
-export interface SpecialActionSpec {
+interface SpecialActionSpec {
   /**
    * Nombre de cycles pendant lesquels l'action reste indisponible après son usage (AB-34).
    * Exemple : avec 1, une action faite au cycle 3 est impossible au cycle 4, de nouveau possible
@@ -115,7 +115,7 @@ export interface HostileForceSpec {
  * Paramètres de chaque scénario (AB-12 à AB-16). Les colonnes sont des parts de la largeur de la
  * carte ; les distances et zones en sont aussi des parts, pour rester valables si la taille change.
  */
-export interface MissionsConfig {
+interface MissionsConfig {
   navalCombat: {
     /** Colonne du point de départ allié, en part de la largeur (0 = bord ouest). */
     alliedStartColumnRatio: number;
@@ -179,7 +179,7 @@ export interface WeaponSpec {
 }
 
 /** Paramètres de combat (AB-47, AB-49). */
-export interface CombatConfig {
+interface CombatConfig {
   weapons: Record<WeaponKind, WeaponSpec>;
   /** Points de probabilité d'impact perdus par un tir sur une zone suspecte (AB-47). */
   suspectZoneImpactPenalty: number;
@@ -198,7 +198,7 @@ export interface CombatConfig {
 }
 
 /** Leurres (G-09 §4, AB-60), valeurs provisoires. */
-export interface DecoySpec {
+interface DecoySpec {
   /** Distance maximale, en hexagones, entre le bâtiment et l'hexagone d'eau où il déploie un leurre (au moins 1). */
   deployRange: number;
   /** Rayon d'effet autour du leurre, en hexagones ; 0 : le seul hexagone qu'il occupe. */
@@ -213,7 +213,7 @@ export interface DecoySpec {
  * tentatives par cycle (AB-60) : seuls le stock de munitions et l'unique tentative par missile et par
  * cycle (G-09.9.11) les limitent.
  */
-export interface ActiveDefenseSpec {
+interface ActiveDefenseSpec {
   /** Probabilité qu'une tentative d'interception détruise le missile (G-09.9.4). */
   interceptionProbability: number;
   /** Distance maximale, en hexagones, entre le bâtiment et le missile pour tenter de l'intercepter. */
@@ -260,7 +260,7 @@ export interface MapGenerationConfig {
  * Paramètres de l'IA ennemie (AB-40). Les arrêts de l'IA se déduisent des portées de détection de
  * l'unité (`DetectorSpec`) : aucune distance d'arrêt propre à l'IA.
  */
-export interface AiConfig {
+interface AiConfig {
   /**
    * Lutte navale : colonne de la station de départ des unités ennemies, en part de la largeur. Le
    * centre (0,5) est la seule ancre qui n'indique pas le point de départ allié, ignoré de l'IA

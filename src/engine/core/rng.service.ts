@@ -5,7 +5,7 @@ export type Rng = () => number;
  * Générateur dont l'état interne (un entier 32 bits) peut être relu : le conserver dans la
  * mission permet à une reprise de poursuivre exactement la même suite de tirages (AB-24).
  */
-export interface StatefulRng extends Rng {
+interface StatefulRng extends Rng {
   state(): number;
 }
 

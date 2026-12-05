@@ -114,7 +114,7 @@ export function carrierDraftLabel(
 }
 
 /** Message neutre d'un déplacement interrompu par un obstacle inconnu : l'obstacle n'est pas révélé (SF-02 §7). */
-export const interruptedMoveText = 'Déplacement interrompu';
+const interruptedMoveText = 'Déplacement interrompu';
 
 /*****************************
  *
@@ -138,7 +138,7 @@ export function contactActionLabel(
 }
 
 /** Type de navire révélé par un balayage : frégate ou sous-marin, jamais la classe (AB-25). */
-export const contactTargetLabel: Record<engine.ContactTargetType, string> = {
+const contactTargetLabel: Record<engine.ContactTargetType, string> = {
   frigate: 'frégate',
   submarine: 'sous-marin',
   carrier: 'porte-avions',
@@ -451,7 +451,7 @@ export function wreckCaption(side: engine.Side): string {
 }
 
 /** Statut d'un projectile, en toutes lettres (AB-51). */
-export const projectileStatusLabel: Record<engine.ProjectileStatus, string> = {
+const projectileStatusLabel: Record<engine.ProjectileStatus, string> = {
   targeted: 'en route vers sa cible',
   searching: 'recherche sa cible',
   unknown: 'cible inconnue',
@@ -722,7 +722,7 @@ const neutralisedLabel: Record<engine.WeaponKind, string> = {
 };
 
 /** Type de leurre selon le projectile qu'il détourne (AB-60). */
-export const decoyKindLabel: Record<engine.WeaponKind, string> = {
+const decoyKindLabel: Record<engine.WeaponKind, string> = {
   missile: 'antimissile',
   torpedo: 'antitorpille',
 };
@@ -734,13 +734,13 @@ const divertedLabel: Record<engine.WeaponKind, string> = {
 };
 
 /** Cause d'une victoire, affichée avec le résultat (G-13.2 Q2). */
-export const victoryCauseLabel: Record<engine.VictoryCause, string> = {
+const victoryCauseLabel: Record<engine.VictoryCause, string> = {
   carrier_arrived: 'Le porte-avions est arrivé à destination.',
   hostile_fleet_destroyed: 'La flotte ennemie est détruite.',
 };
 
 /** Cause d'une défaite, affichée avec le résultat (G-13.2 Q2). */
-export const defeatCauseLabel: Record<engine.DefeatCause, string> = {
+const defeatCauseLabel: Record<engine.DefeatCause, string> = {
   all_units_destroyed: 'Toutes vos unités sont détruites.',
   carrier_destroyed: 'Le porte-avions est détruit.',
   all_escorts_destroyed: 'Tous les navires d’escorte sont détruits.',

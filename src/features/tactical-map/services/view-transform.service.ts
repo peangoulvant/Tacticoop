@@ -10,7 +10,7 @@ export interface Size {
   height: number;
 }
 
-export const MAX_ZOOM_FACTOR = 8;
+const MAX_ZOOM_FACTOR = 8;
 
 /** Échelle minimale : la carte couvre toute la zone, sans bande vide (tronquée si besoin). */
 export function coverScale(viewport: Size, content: Size): number {

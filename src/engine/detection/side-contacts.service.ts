@@ -9,7 +9,7 @@ import type { Contact } from './contact.types';
  */
 
 /** Les contacts d'un camp, avec le numéro du prochain contact (`C-1`, `C-2`… propres à chaque camp). */
-export interface SideContacts {
+interface SideContacts {
   contacts: Contact[];
   nextNumber: number;
 }

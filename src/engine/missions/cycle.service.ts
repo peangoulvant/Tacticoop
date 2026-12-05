@@ -40,7 +40,7 @@ function isPending(unit: Unit): boolean {
 }
 
 /** Il reste au moins une unité à activer : le cycle ne se clôt pas tout seul. */
-export function hasPendingActivation(units: readonly Unit[]): boolean {
+function hasPendingActivation(units: readonly Unit[]): boolean {
   return units.some(isPending);
 }
 

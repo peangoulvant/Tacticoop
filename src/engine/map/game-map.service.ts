@@ -66,7 +66,7 @@ export function hexFromIndex(map: Pick<GameMap, 'width'>, index: number): Hex {
 }
 
 /** Prédécesseur de chaque case atteinte ; la case de départ a pour prédécesseur `null`. */
-export type PathTree = ReadonlyMap<number, Hex | null>;
+type PathTree = ReadonlyMap<number, Hex | null>;
 
 /** Cases voisines de la frontière, non encore atteintes et accessibles, dans l'ordre fixe des directions. */
 function expandFrontier(
