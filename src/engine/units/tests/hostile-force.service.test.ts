@@ -195,9 +195,7 @@ describe('placement impossible', () => {
     expect(() =>
       createHostileUnits(
         ['frigate_da'],
-        launched.map,
-        zone,
-        new Set(),
+        { map: launched.map, zone, taken: new Set(), movementCap: null },
         defaultConfig,
         createRng(1),
       ),
