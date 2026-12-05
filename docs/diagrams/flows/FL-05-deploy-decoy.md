@@ -55,10 +55,10 @@ flowchart LR
 **Cas à connaître :**  
 - Le brouillon ne modifie pas la mission.
 - Le moteur vérifie le créneau, la récupération, le stock et la case.
-- Une case occupée n'est pas refusée pour ce seul motif.
+- Une case occupée par une unité ou d'un projectile n'empêche pas le déploiement d'un leurre.
 - Le leurre est ajouté avant la progression commune et peut donc intervenir pendant celle-ci.
 - Sa visibilité dépend de l'observation du camp ; son expiration relève de FL-09.
-- Un refus de déploiement ne fait pas progresser les projectiles.
+- Un refus de déploiement ne fait pas progresser les projectiles et ne consomme pas le stock du défenseur.
 
 > [!WARNING]
 > Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.

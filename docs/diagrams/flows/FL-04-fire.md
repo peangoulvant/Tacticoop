@@ -59,7 +59,7 @@ flowchart LR
 - Le stock et le créneau tactique ne sont consommés qu'après acceptation.
 - Le projectile créé participe immédiatement à la progression commune ; confirmation du lancement et résultat de l'impact sont distincts.
 - Le journal ne révèle que les informations autorisées.
-- Un refus de tir ne fait pas progresser les projectiles.
+- Un refus de tir ne fait pas progresser les projectiles et ne consomme pas le stock de l'attaquant.
 
 > [!WARNING]
 > Si l'unité qui agit est détruite pendant la progression d'un projectile, `endsIfActorDestroyed` enchaîne [FL-08](FL-08-finish-activation.md) avant publication.

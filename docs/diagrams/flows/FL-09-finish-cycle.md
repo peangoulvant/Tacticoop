@@ -10,7 +10,7 @@ flowchart LR
     A["`**Fin d'activation ou commande de clôture**`"] --> B["`**Vérifier le chemin d'entrée**<br>—<br>*mission-commands*`"]
     B --> C{"`**Clôture maintenant ?**<br>—<br>*closeCycleIfDone / closeCycle*`"}
     C -- non --> W["`**Attendre l'action suivante ou l'ordre**`"]
-    C -- oui --> D["`**Faire jouer les hostiles restants**<br>—<br>*playRemainingHostileActivations*`"]
+    C -- oui --> D["`**Faire jouer les unités hostiles restants**<br>—<br>*playRemainingHostileActivations*`"]
     D --> E["`**Navigation du porte-avions puis veille**<br>—<br>*moveCarrier / resolveWatch*`"]
     E --> F["`**Usure des coques puis progression des projectiles**<br>—<br>*applyHullWear / progressProjectiles*`"]
     F --> G["`**Retirer les leurres expirés**<br>—<br>*expireDecoys*`"]

@@ -54,10 +54,10 @@ flowchart LR
 
 **Cas à connaître :**  
 - Le brouillon ne modifie pas la mission.
-- Le composant doit toujours être hors service à la confirmation.
+- L'action de réparer ne peut être validé si au moins un des composants de l'unité est hors service.
 - Une réparation acceptée consomme le créneau tactique et lance la récupération.
-- Elle ne rend aucun PV.
-- Le retour explicite est fondé sur `COMPONENT_REPAIRED` ; la progression suivante peut modifier de nouveau l'état de l'unité.
+- Elle ne rend aucun PV de l'unité et peut réparer seulement le composant hors service choisi.
+- Après que le composant soit réparé (`COMPONENT_REPAIRED`) ; la progression d'un projectile peut modifier de nouveau l'état des composants.
 - Un refus de réparation ne fait pas progresser les projectiles.
 
 > [!WARNING]

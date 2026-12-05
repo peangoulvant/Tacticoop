@@ -54,7 +54,7 @@ flowchart LR
 | Effacer | [auto-save.service.ts](../../../src/store/auto-save.service.ts) : `startAutoSave` |
 
 **Cas à connaître :**  
-- La défaite prévaut si les deux conditions terminales sont atteintes.
+- La défaite prévaut si une des deux conditions terminales est atteinte : perte de toute la flotte ou d'un navire clé de la mission (porte-avions).
 - Le résultat et sa cause sont enregistrés dans l'état et le journal ; les commandes de mission suivantes sont refusées.
 - Le bandeau est actuellement le seul écran de résultat ; le bilan et le débriefing complet ne sont pas implémentés.
 - Nouvelle partie depuis le bandeau revient à la préparation sans confirmation et déclenche l'effacement de la sauvegarde.
