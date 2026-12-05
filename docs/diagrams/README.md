@@ -24,16 +24,4 @@
 | FL-12 | [Sauvegarder et reprendre une mission](flows/FL-12-save-resume.md) |
 | FL-13 | [Terminer une mission et afficher le résultat](flows/FL-13-mission-outcome.md) |
 
-## Références complémentaires conservées
-
-Les anciens schémas restent disponibles comme références complémentaires ; ils ne sont pas un préalable à la lecture des parcours.
-
-| Sujet | Diagramme existant |
-|---|---|
-| Dépendances détaillées | [Architecture](01-architecture.md), [Moteur](02-engine.md) |
-| Commande générique | [Flux de commande](03-flux-commande.md) |
-| Temps de jeu | [Cycle](04-cycle.md) |
-| Décisions hostiles | [IA](05-ia.md) |
-| Observations | [Détection](06-detection.md) |
-
 [Conventions et maintenance des diagrammes](../architecture/DIAGRAMMES.md) · [Guide développeur](../architecture/GUIDE-DEVELOPPEUR.md) · [Traçabilité](../TRACEABILITY.md)

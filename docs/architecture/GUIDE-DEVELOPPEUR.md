@@ -2,7 +2,31 @@
 
 Document d'accueil pour un développeur qui découvre le code. Il explique **où est quoi**, **comment une action traverse l'application** et **comment ajouter** une règle sans casser l'architecture. Il ne duplique ni les règles de jeu ([Game Design](../game-design/README.md)), ni les contrats détaillés ([MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md), [PERSISTANCE.md](PERSISTANCE.md)), ni les conventions ([QUALITE-ET-IMPLEMENTATION.md](QUALITE-ET-IMPLEMENTATION.md)).
 
-> Pour une vue d'ensemble en images, voir les [diagrammes du code](DIAGRAMMES.md).
+## S'orienter dans la documentation
+
+Le guide est le point d'entrée pour comprendre le code et savoir où poursuivre la lecture. Les flèches représentent des chemins de lecture, pas des dépendances logicielles.
+
+```mermaid
+flowchart TB
+    A["`**GUIDE-DEVELOPPEUR.md**<br>*Comment travailler sur le projet ?*`"]:::doc
+    B["`**00-architecture**<br>*Comprendre les couches et leurs responsabilités*`"]:::architecture
+    C["`**FL-01 à FL-13**<br>*Comprendre l'exécution d'une fonctionnalité*`"]:::flow
+    D["`**Code source**<br>*Comment ?*`"]:::doc
+    E["`**GDD / SF**<br>*Pourquoi et quel comportement attendu ?*`"]:::doc
+    F["`**Tests**<br>*Qu'est-ce qui est vérifié ?*`"]:::doc
+    T["`**TRACEABILITY.md**<br>*Traçabilité des exigences*`"]:::doc
+
+    A --> B
+    A --> C
+    C --> D & E & F
+    T -.-> D & E & F
+
+    classDef doc fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#1e293b
+    classDef architecture fill:#BBDEFB,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef flow fill:#d1fae5,stroke:#0d9488,stroke-width:2px,color:#134e4a
+```
+
+[Architecture générale](../diagrams/00-architecture.md) · [Index des parcours FL](../diagrams/README.md) · [Code source](../../src/) · [Game Design](../game-design/README.md) · [Spécifications fonctionnelles](../functional-specs/README.md) · [Traçabilité et tests associés](../TRACEABILITY.md).
 
 ## 1. Carte du code
 
@@ -27,6 +51,8 @@ src/
 Sens des dépendances : `features → store → engine`, et `store → persistence → engine`. Le moteur ne dépend de personne.
 
 ## 2. Le chemin d'une action (exemple : le balayage)
+
+Voir [FL-03](../diagrams/flows/FL-03-sweep.md) pour le parcours complet, les branches et les tests associés.
 
 1. **Clic** sur « Balayage » dans `features/fleet/.../unit-commands.component.tsx` → `startSweepDraft(unitId)` ouvre un *brouillon* (`store/sweep-draft.store.ts`). Rien n'est encore décidé : un brouillon n'est que de l'état d'interface.
 2. La carte surligne les cases à portée : `useSweepDraft` demande au moteur `engine.sweepArea(...)`.
@@ -71,7 +97,7 @@ La déclarer dans l'interface de `GameConfig`, lui donner sa valeur dans `defaul
 
 ### Faire jouer l'IA (AB-42)
 - L'IA lit **uniquement** `observeHostile(mission)` (carte, mission, point B en escorte, ses unités, ses contacts) et agit par les **mêmes fonctions** que le joueur (`unit-commands.service.ts`) avec `actor = 'hostile'` : mêmes refus, mêmes limites, mêmes délais. Ces commandes ne produisent **aucun événement** pour le camp hostile.
-- Un tour d'IA (`ai/turn.ai.service.ts`) enchaîne ses actions dans l'ordre décrit par le [diagramme 5](../diagrams/05-ia.md) et l'en-tête du fichier. Une activation alliée achevée déclenche **une** réaction (`reactToFriendActivation`) ; la clôture (`resolveCycleEnd`) fait jouer les restantes avant le porte-avions.
+- Un tour d'IA (`ai/turn.ai.service.ts`) enchaîne ses actions dans l'ordre décrit par le [FL-10](../diagrams/flows/FL-10-hostile-turn.md) et l'en-tête du fichier. Une activation alliée achevée déclenche **une** réaction (`reactToFriendActivation`) ; la clôture (`resolveCycleEnd`) fait jouer les restantes avant le porte-avions.
 - Une unité n'obéit qu'à son camp : le joueur reçoit « introuvable » pour toute unité hostile. L'interface n'a jamais à lire `mission.units` pour compter ou afficher (`observeFriend(mission).units`).
 - L'IA tire par `engagement.ai.service.ts` (`chooseShot`) : elle choisit le contact et l'arme dans `observeHostile`, vérifie la ligne de tir avec `previewShot` (mêmes avertissements que le joueur) puis passe par `fire()` ; elle répare (`repair.ai.service.ts`) et déploie des leurres (`decoy.ai.service.ts`) par les mêmes commandes que le joueur.
 - Ajouter une décision à l'IA : un fichier `nom.ai.service.ts` pur (observation en entrée, intention ou commande en sortie), un test dans `ai/tests/` avec la fixture `mission-fixture.model.ts`, et un test de non-divulgation si la décision lit un état.

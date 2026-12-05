@@ -90,7 +90,7 @@ Les conventions (tests métier sous Node, tests d'interface avec React Testing L
 - [Game Design G-01 à G-13](docs/game-design/README.md) — règles du jeu et [registre des arbitrages](docs/game-design/DECISIONS.md).
 - [Spécifications fonctionnelles SF-01 à SF-08](docs/functional-specs/README.md) — comportements attendus et décisions ouvertes.
 - [Architecture technique V1](docs/architecture/README.md) — moteur, Zustand, IndexedDB, conventions et qualité.
-- [Diagrammes du code](docs/architecture/DIAGRAMMES.md) — schémas Mermaid simples : couches, moteur, flux d'une action, cycle, IA, détection.
+- [Architecture et parcours d'exécution](docs/diagrams/README.md) — vue générale et parcours FL-01 à FL-13, avec liens vers le code et les tests.
 - [HANDOFF.md](HANDOFF.md) — passation entre sessions de développement ; [CLAUDE.md](CLAUDE.md) et [AGENTS.md](AGENTS.md) — consignes pour Claude Code et les contributeurs.
 
 Les documents d'architecture ne modifient pas les règles du jeu. Les décisions fonctionnelles ouvertes doivent être arbitrées avant leur implémentation.

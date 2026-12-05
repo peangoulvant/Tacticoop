@@ -28,4 +28,4 @@ flowchart LR
     classDef result fill:#f1f5f9,stroke:#64748b,stroke-width:4px,color:#1e293b
 ```
 
-Le moteur calcule les règles ; le store coordonne leur exécution et publie le résultat. Les éléments transversaux de `shared/` ne sont pas représentés. Pour les dépendances exhaustives à ce niveau, voir [STRUCTURE](../architecture/STRUCTURE.md) et le [schéma historique](01-architecture.md).
+Le moteur calcule les règles ; le store coordonne leur exécution et publie le résultat. Les éléments transversaux de `shared/` ne sont pas représentés. Pour les dépendances exhaustives à ce niveau, voir [STRUCTURE](../architecture/STRUCTURE.md).
