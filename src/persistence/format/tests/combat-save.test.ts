@@ -580,7 +580,10 @@ describe('escorte perdue par la destruction du porte-avions (AB-03.2)', () => {
  * Combat joué par le moteur : balayage et tir de la FREMM, leurre de la frégate DA, puis deux clôtures de cycle (l'IA joue à
  * chaque clôture). Renvoie chaque état sans activation en cours avec le journal cumulé à cet instant.
  */
-function playedCombat(): { state: engine.MissionState; events: engine.GameEvent[] }[] {
+function playedCombat(distance = 2): {
+  snapshots: { state: engine.MissionState; events: engine.GameEvent[] }[];
+  config: engine.GameConfig;
+} {
   let current: engine.GameState = { status: 'preparation', setup: engine.initialSetup() };
   for (const command of [
     { type: 'SELECT_MISSION', mission: 'naval_combat' },
@@ -596,8 +599,8 @@ function playedCombat(): { state: engine.MissionState; events: engine.GameEvent[
   const fremm = current.units.find((u) => u.id === 'friend-fremm-1');
   const hostile = current.units.find((u) => u.side === 'hostile');
   if (!fremm || !hostile) throw new Error('unités absentes');
-  // Un ennemi à deux cases de la FREMM : le balayage l'identifie, la torpille l'atteint.
-  const target = { col: fremm.position.col + 2, row: fremm.position.row };
+  // Un ennemi à `distance` cases de la FREMM : le balayage l'identifie, la torpille l'atteint.
+  const target = { col: fremm.position.col + distance, row: fremm.position.row };
   const config = structuredClone(engine.defaultConfig);
   const detection = config.ships.fremm.detection;
   if (detection) detection.sweepProbability = 1;
@@ -641,12 +644,12 @@ function playedCombat(): { state: engine.MissionState; events: engine.GameEvent[
   play({ type: 'END_ACTIVATION', unitId: escort.id });
   play({ type: 'END_CYCLE_EARLY' });
   play({ type: 'END_CYCLE_EARLY' });
-  return snapshots;
+  return { snapshots, config };
 }
 
 describe('combat joué par le moteur', () => {
   it('relit à l’identique chaque état sans activation en cours, journal compris', () => {
-    const snapshots = playedCombat();
+    const { snapshots } = playedCombat();
     expect(snapshots.length).toBeGreaterThan(1);
     // Le scénario exerce bien le combat : tir, leurre et clôtures sont au journal.
     const types = snapshots.at(-1)!.events.map((e) => e.type);
@@ -656,7 +659,7 @@ describe('combat joué par le moteur', () => {
     for (const { state, events } of snapshots) {
       const result = parseSave(serializeSave(state, events, SAVED_AT));
       expect(result.ok ? null : result.detail).toBeNull();
-      expect(result.ok && result.save).toMatchObject({ state, events });
+      expect(result.ok && [result.save.state, result.save.events]).toEqual([state, events]);
     }
   });
 });
@@ -764,5 +767,29 @@ describe('invariants des projectiles selon leur arme (AB-47)', () => {
       s.state.projectiles[0].heading = { q: 1, r: 0 };
     });
     expect(result.ok).toBe(true);
+  });
+});
+
+describe('reprise en plein combat', () => {
+  it('une partie reprise avec un projectile en vol se poursuit comme l’originale, refus compris', () => {
+    // Ennemi à la portée de la torpille : elle reste en vol sur plusieurs actions.
+    const { snapshots, config } = playedCombat(4);
+    const inFlight = snapshots.filter(({ state }) => state.projectiles.length > 0);
+    expect(inFlight.length).toBeGreaterThan(0);
+    const { state, events } = inFlight.at(-1)!;
+    const restored = parseSave(serializeSave(state, events, SAVED_AT));
+    if (!restored.ok) throw new Error(restored.detail);
+    // La FREMM a déjà été activée : un nouveau balayage est refusé ; puis le cycle se clôt, et la
+    // torpille en vol atteint sa cible.
+    const play = (from: engine.MissionState) => {
+      const refused = engine.executeCommand(
+        from,
+        { type: 'SWEEP', unitId: 'friend-fremm-1' },
+        config,
+      );
+      const closed = engine.executeCommand(from, { type: 'END_CYCLE_EARLY' }, config);
+      return [refused, closed];
+    };
+    expect(play(restored.save.state)).toEqual(play(state));
   });
 });
