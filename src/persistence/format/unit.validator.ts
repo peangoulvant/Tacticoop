@@ -97,10 +97,33 @@ function checkUniqueness(units: readonly engine.Unit[]): Problem {
   return cells.size === units.length ? null : 'deux unités sur la même case';
 }
 
-/** Le porte-avions existe, une seule fois, si et seulement si la mission est une escorte. */
-function checkCarrierPresence(units: readonly engine.Unit[], escort: boolean): Problem {
+/**
+ * Une escorte perdue par la destruction du porte-avions (AB-03.2) n'en a plus : `destroyUnit` le
+ * retire des unités et le consigne dans les pertes.
+ */
+function isCarrierLost(state: Json): boolean {
+  const { losses } = state;
+  return (
+    state.outcome === 'defeat' &&
+    state.outcomeCause === 'carrier_destroyed' &&
+    Array.isArray(losses) &&
+    losses.some((l) => isRecord(l) && l.shipClass === 'carrier' && l.side === 'friend')
+  );
+}
+
+/**
+ * Le porte-avions existe, une seule fois, si et seulement si la mission est une escorte. Seule
+ * exception : une escorte perdue par `carrier_destroyed` (perte du porte-avions consignée), où il
+ * peut avoir disparu.
+ */
+function checkCarrierPresence(
+  units: readonly engine.Unit[],
+  state: Json,
+  escort: boolean,
+): Problem {
   const carriers = units.filter((u) => u.shipClass === 'carrier').length;
-  return carriers === (escort ? 1 : 0) ? null : 'porte-avions incohérent avec la mission';
+  const allowed = escort ? (isCarrierLost(state) ? [0, 1] : [1]) : [0];
+  return allowed.includes(carriers) ? null : 'porte-avions incohérent avec la mission';
 }
 
 /** Une sauvegarde n'est faite qu'entre deux séquences complètes (PERSISTANCE.md). */
@@ -118,7 +141,7 @@ export function checkUnits(state: Json, map: engine.GameMap, escort: boolean): P
   const valid = units as engine.Unit[];
   return firstProblem([
     () => checkUniqueness(valid),
-    () => checkCarrierPresence(valid, escort),
+    () => checkCarrierPresence(valid, state, escort),
     () => checkNoActivationInProgress(valid),
   ]);
 }

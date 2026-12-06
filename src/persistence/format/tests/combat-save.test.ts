@@ -495,6 +495,87 @@ describe('refus d’un combat incohérent', () => {
   });
 });
 
+/**
+ * Escorte perdue par le moteur : une torpille ennemie, certaine de toucher et de détruire, atteint
+ * le porte-avions immobilisé à la clôture du cycle (AB-03.2).
+ */
+function carrierDestroyedMission(): engine.MissionState {
+  let current: engine.GameState = { status: 'preparation', setup: engine.initialSetup() };
+  for (const command of [
+    { type: 'SELECT_MISSION', mission: 'escort' },
+    { type: 'ADD_SHIP', shipClass: 'fremm' },
+    { type: 'LAUNCH_MISSION', seed: 5 },
+  ] as engine.GameCommand[]) {
+    const result = engine.executeCommand(current, command, engine.defaultConfig);
+    if (!result.ok) throw new Error(result.error.message);
+    current = result.state;
+  }
+  if (current.status !== 'in_progress' || !current.carrierNavigation) {
+    throw new Error('mission non lancée');
+  }
+  const carrier = current.units.find((u) => u.shipClass === 'carrier');
+  if (!carrier) throw new Error('porte-avions absent');
+  const config = structuredClone(engine.defaultConfig);
+  config.combat.weapons.torpedo.impactProbability = 1;
+  config.combat.weapons.torpedo.damage = { min: carrier.hp, max: carrier.hp };
+  const torpedo: engine.Projectile = {
+    id: 'P-1',
+    launchNumber: 1,
+    weapon: 'torpedo',
+    side: 'hostile',
+    launcherId: 'hostile-submarine-1',
+    launchCycle: 1,
+    position: { col: carrier.position.col - 1, row: carrier.position.row },
+    aimedHex: carrier.position,
+    targetId: carrier.id,
+    onSuspectZone: false,
+    route: [carrier.position],
+    tracking: false,
+    heading: null,
+    autonomyLeft: 3,
+    detected: false,
+  };
+  const staged: engine.MissionState = {
+    ...current,
+    carrierNavigation: { ...current.carrierNavigation, mode: 'stop' },
+    projectiles: [torpedo],
+    nextLaunchNumber: 2,
+  };
+  const result = engine.executeCommand(staged, { type: 'END_CYCLE_EARLY' }, config);
+  if (!result.ok || result.state.status !== 'in_progress') throw new Error('clôture refusée');
+  return result.state;
+}
+
+describe('escorte perdue par la destruction du porte-avions (AB-03.2)', () => {
+  it('relit à l’identique la mission, qui reste terminée', () => {
+    const lost = carrierDestroyedMission();
+    expect([lost.outcome, lost.outcomeCause]).toEqual(['defeat', 'carrier_destroyed']);
+    expect(lost.units.some((u) => u.shipClass === 'carrier')).toBe(false);
+    const result = parseSave(serializeSave(lost, [], SAVED_AT));
+    expect(result.ok && result.save.state).toEqual(lost);
+    const refused =
+      result.ok &&
+      engine.executeCommand(result.save.state, { type: 'END_CYCLE_EARLY' }, engine.defaultConfig);
+    expect(refused).toMatchObject({ ok: false, error: { code: 'MISSION_ENDED' } });
+  });
+
+  it.each([
+    [
+      'sans issue : la mission est en cours',
+      (s: Tampered) => ((s.state.outcome = null), (s.state.outcomeCause = null)),
+    ],
+    [
+      'avec une autre cause de défaite',
+      (s: Tampered) => (s.state.outcomeCause = 'all_escorts_destroyed'),
+    ],
+    ['sans perte du porte-avions consignée', (s: Tampered) => (s.state.losses = [])],
+  ])('refuse un porte-avions absent %s', (_label, mutate) => {
+    const save = JSON.parse(serializeSave(carrierDestroyedMission(), [], SAVED_AT));
+    mutate(save);
+    expectInvalid(parseSave(JSON.stringify(save)), /porte-avions incohérent/);
+  });
+});
+
 describe('cap d’une torpille : six directions voisines (AB-47)', () => {
   it.each([
     ['un cap nul (0, 0)', { q: 0, r: 0 }],

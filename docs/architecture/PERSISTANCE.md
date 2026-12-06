@@ -38,7 +38,7 @@ Décidé avec le propriétaire en novembre 2026 (AB-08) ; les interprétations n
 
 Contenu stocké dans IndexedDB, sérialisé en JSON : `{ schemaVersion, savedAt, state, events }` (version courante : `SAVE_SCHEMA_VERSION`), avec `state` une `MissionState` et `events` le journal. L'état du générateur pseudo-aléatoire est conservé dans `MissionState.rngState`, permettant de poursuivre la même séquence de tirages après restauration. Voir [MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md).
 
-La validation est écrite à la main et refuse la sauvegarde au premier problème : JSON illisible, version inconnue, valeurs inconnues (terrains, classes de bâtiment, états d'activation, types d'événement, ordres du porte-avions), tableau de terrains de taille inattendue, cases hors carte, identifiants ou cases en double, porte-avions absent en escorte ou présent hors escorte, navigation du porte-avions incohérente, activation en cours. Elle ne vérifie ni l'équilibrage (PV, stocks) ni la navigabilité des cases, qui dépendent de valeurs provisoires.
+La validation est écrite à la main et refuse la sauvegarde au premier problème : JSON illisible, version inconnue, valeurs inconnues (terrains, classes de bâtiment, états d'activation, types d'événement, ordres du porte-avions), tableau de terrains de taille inattendue, cases hors carte, identifiants ou cases en double, porte-avions absent en escorte (sauf défaite `carrier_destroyed` avec sa perte consignée) ou présent hors escorte, navigation du porte-avions incohérente, activation en cours. Elle ne vérifie ni l'équilibrage (PV, stocks) ni la navigabilité des cases, qui dépendent de valeurs provisoires.
 
 Le module sépare trois responsabilités, une par dossier ou fichier, derrière un seul point d'entrée (`index.ts`) :
 
