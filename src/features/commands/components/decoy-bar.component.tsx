@@ -12,7 +12,8 @@ import type { DecoyDraft } from '../services/use-decoy-draft';
  * puis confirme.
  */
 export function DecoyBar({ decoy }: { decoy: DecoyDraft | null }) {
-  const { chooseWeapon, cancelDraft } = useDecoyDraftStore();
+  const chooseWeapon = useDecoyDraftStore((s) => s.chooseWeapon);
+  const cancelDraft = useDecoyDraftStore((s) => s.cancelDraft);
   if (!decoy) return null;
   const { unit, weapons, weapon, hex } = decoy;
   const label = engine.defaultConfig.ships[unit.shipClass].label;

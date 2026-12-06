@@ -39,7 +39,10 @@ function targetOf(
 
 /** Tir en cours de préparation, ou `null` s'il n'y en a pas ou s'il n'est plus possible. */
 export function useFireDraft(mission: engine.MissionState): FireDraft | null {
-  const { unitId, weapon, contactId, hex } = useFireDraftStore();
+  const unitId = useFireDraftStore((s) => s.unitId);
+  const weapon = useFireDraftStore((s) => s.weapon);
+  const contactId = useFireDraftStore((s) => s.contactId);
+  const hex = useFireDraftStore((s) => s.hex);
   // Unité, stock et contacts ne reposent que sur ce que le joueur connaît (SF-04 §1).
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
   const unit = observation.units.find((u) => u.id === unitId);
