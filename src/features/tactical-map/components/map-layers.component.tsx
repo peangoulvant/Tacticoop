@@ -12,7 +12,9 @@ import { HEX_POINTS, hexCenter } from '../services/hex-geometry.service';
 
 /**
  * Terrain statique : mémoïsé car la carte ne change pas pendant la mission (SF-02 §3).
- * L'opacité réduite fait ressortir les cases occupées par une unité.
+ * L'opacité réduite fait ressortir les cases occupées par une unité ; elle est appliquée une seule
+ * fois au calque entier, et non à chaque case (1 225 groupes à opacité individuelle ralentissaient
+ * nettement le déplacement et le zoom sur machine lente).
  */
 export const TerrainLayer = memo(function TerrainLayer({ map }: { map: engine.GameMap }) {
   const cells = [];
@@ -25,7 +27,6 @@ export const TerrainLayer = memo(function TerrainLayer({ map }: { map: engine.Ga
           transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
           data-col={col}
           data-row={row}
-          style={{ opacity: 0.7 }}
         >
           <polygon
             points={HEX_POINTS}
@@ -37,7 +38,7 @@ export const TerrainLayer = memo(function TerrainLayer({ map }: { map: engine.Ga
       );
     }
   }
-  return <>{cells}</>;
+  return <g opacity={0.7}>{cells}</g>;
 });
 
 export function UnitToken({ unit, selected }: { unit: engine.Unit; selected: boolean }) {
