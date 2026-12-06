@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Alert, Box, Paper, Snackbar, Stack, Typography } from '@mui/material';
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
@@ -70,6 +70,38 @@ function Splitter({ onDrag }: { onDrag: (delta: number) => void }) {
   );
 }
 
+/**
+ * Colonne de droite : fiche d'unité en haut, journal en bas, séparés par la poignée. La hauteur
+ * de la fiche est un état local de cette colonne : glisser la poignée ne re-rend ni la carte ni
+ * les panneaux, que `TacticalScreen` lui transmet déjà construits (`top`, `bottom`).
+ */
+function SideColumn({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
+  const sideRef = useRef<HTMLDivElement>(null);
+  const [unitHeight, setUnitHeight] = useState(420);
+  const dragSplitter = useCallback((delta: number) => {
+    const total = sideRef.current?.clientHeight ?? 0;
+    setUnitHeight((h) =>
+      clamp(h + delta, MIN_PANEL_HEIGHT, Math.max(MIN_PANEL_HEIGHT, total - MIN_PANEL_HEIGHT)),
+    );
+  }, []);
+  return (
+    <Box
+      ref={sideRef}
+      sx={{
+        gridColumn: 2,
+        gridRow: '2 / 4',
+        minHeight: 0,
+        display: 'grid',
+        gridTemplateRows: `${unitHeight}px 8px minmax(0, 1fr)`,
+      }}
+    >
+      {top}
+      <Splitter onDrag={dragSplitter} />
+      {bottom}
+    </Box>
+  );
+}
+
 function TopBar({ mission }: { mission: engine.MissionState }) {
   const { setup } = mission;
   const weather = setup.constraints.includes('bad_weather')
@@ -124,14 +156,6 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
   const decoy = useDecoyDraft(mission);
   const carrierDraft = useCarrierOrderDraft(mission);
   const carrierRoute = useCarrierRouteView(mission, carrierDraft);
-  const sideRef = useRef<HTMLDivElement>(null);
-  const [unitHeight, setUnitHeight] = useState(420);
-  const dragSplitter = useCallback((delta: number) => {
-    const total = sideRef.current?.clientHeight ?? 0;
-    setUnitHeight((h) =>
-      clamp(h + delta, MIN_PANEL_HEIGHT, Math.max(MIN_PANEL_HEIGHT, total - MIN_PANEL_HEIGHT)),
-    );
-  }, []);
 
   return (
     <Box
@@ -165,20 +189,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
         <CarrierOrderBar mission={mission} draft={carrierDraft} />
         <MissionResultBanner mission={mission} />
       </Paper>
-      <Box
-        ref={sideRef}
-        sx={{
-          gridColumn: 2,
-          gridRow: '2 / 4',
-          minHeight: 0,
-          display: 'grid',
-          gridTemplateRows: `${unitHeight}px 8px minmax(0, 1fr)`,
-        }}
-      >
-        <UnitPanel mission={mission} />
-        <Splitter onDrag={dragSplitter} />
-        <LogbookPanel events={events} />
-      </Box>
+      <SideColumn top={<UnitPanel mission={mission} />} bottom={<LogbookPanel events={events} />} />
       <FleetPanel units={engine.observeFriend(mission).units} />
       <ActionResultToast />
       <Snackbar open={lastError !== null} autoHideDuration={4000} onClose={clearError}>
