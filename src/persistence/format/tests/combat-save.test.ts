@@ -576,6 +576,91 @@ describe('escorte perdue par la destruction du porte-avions (AB-03.2)', () => {
   });
 });
 
+/**
+ * Combat joué par le moteur : balayage et tir de la FREMM, leurre de la frégate DA, puis deux clôtures de cycle (l'IA joue à
+ * chaque clôture). Renvoie chaque état sans activation en cours avec le journal cumulé à cet instant.
+ */
+function playedCombat(): { state: engine.MissionState; events: engine.GameEvent[] }[] {
+  let current: engine.GameState = { status: 'preparation', setup: engine.initialSetup() };
+  for (const command of [
+    { type: 'SELECT_MISSION', mission: 'naval_combat' },
+    { type: 'ADD_SHIP', shipClass: 'fremm' },
+    { type: 'ADD_SHIP', shipClass: 'frigate_da' },
+    { type: 'LAUNCH_MISSION', seed: 5 },
+  ] as engine.GameCommand[]) {
+    const result = engine.executeCommand(current, command, engine.defaultConfig);
+    if (!result.ok) throw new Error(result.error.message);
+    current = result.state;
+  }
+  if (current.status !== 'in_progress') throw new Error('mission non lancée');
+  const fremm = current.units.find((u) => u.id === 'friend-fremm-1');
+  const hostile = current.units.find((u) => u.side === 'hostile');
+  if (!fremm || !hostile) throw new Error('unités absentes');
+  // Un ennemi à deux cases de la FREMM : le balayage l'identifie, la torpille l'atteint.
+  const target = { col: fremm.position.col + 2, row: fremm.position.row };
+  const config = structuredClone(engine.defaultConfig);
+  const detection = config.ships.fremm.detection;
+  if (detection) detection.sweepProbability = 1;
+  Object.assign(config.combat.weapons.torpedo, {
+    impactProbability: 1,
+    componentFailureProbability: 1,
+    damage: { min: 20, max: 20 },
+  });
+  let mission: engine.MissionState = {
+    ...current,
+    units: current.units.map((u) => (u.id === hostile.id ? { ...u, position: target } : u)),
+  };
+  const events: engine.GameEvent[] = [];
+  const snapshots: { state: engine.MissionState; events: engine.GameEvent[] }[] = [];
+  const play = (command: engine.GameCommand) => {
+    const result = engine.executeCommand(mission, command, config);
+    if (!result.ok || result.state.status !== 'in_progress')
+      throw new Error(`${command.type} refusé`);
+    mission = result.state;
+    events.push(...result.events);
+    if (!mission.units.some((u) => u.activation === 'in_progress')) {
+      snapshots.push({ state: mission, events: [...events] });
+    }
+  };
+  const unitId = fremm.id;
+  play({ type: 'SWEEP', unitId });
+  const [candidate] = engine.shotCandidates(
+    mission,
+    mission.units.find((u) => u.id === unitId)!,
+    'torpedo',
+    config,
+  );
+  if (!candidate) throw new Error('aucune cible de tir');
+  play({ type: 'FIRE', unitId, weapon: 'torpedo', target: { contactId: candidate.contactId } });
+  // Le tir prend le créneau tactique de la FREMM : le leurre est déployé par la frégate DA.
+  play({ type: 'END_ACTIVATION', unitId });
+  const escort = mission.units.find((u) => u.id === 'friend-frigate_da-1')!;
+  const [hex] = engine.deployableHexes(mission.map, escort, config);
+  if (!hex) throw new Error('aucun hexagone de leurre');
+  play({ type: 'DEPLOY_DECOY', unitId: escort.id, weapon: 'missile', hex });
+  play({ type: 'END_ACTIVATION', unitId: escort.id });
+  play({ type: 'END_CYCLE_EARLY' });
+  play({ type: 'END_CYCLE_EARLY' });
+  return snapshots;
+}
+
+describe('combat joué par le moteur', () => {
+  it('relit à l’identique chaque état sans activation en cours, journal compris', () => {
+    const snapshots = playedCombat();
+    expect(snapshots.length).toBeGreaterThan(1);
+    // Le scénario exerce bien le combat : tir, leurre et clôtures sont au journal.
+    const types = snapshots.at(-1)!.events.map((e) => e.type);
+    expect(types).toEqual(
+      expect.arrayContaining(['SWEEP_PERFORMED', 'SHOT_FIRED', 'DECOY_DEPLOYED', 'CYCLE_STARTED']),
+    );
+    for (const { state, events } of snapshots) {
+      const result = parseSave(serializeSave(state, events, SAVED_AT));
+      expect(result.ok ? null : result.detail).toBeNull();
+      expect(result.ok && result.save).toMatchObject({ state, events });
+    }
+  });
+});
+
 describe('cap d’une torpille : six directions voisines (AB-47)', () => {
   it.each([
     ['un cap nul (0, 0)', { q: 0, r: 0 }],
