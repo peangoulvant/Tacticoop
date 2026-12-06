@@ -113,8 +113,7 @@ function isCarrierLost(state: Json): boolean {
 
 /**
  * Le porte-avions existe, une seule fois, si et seulement si la mission est une escorte. Seule
- * exception : une escorte perdue par `carrier_destroyed` (perte du porte-avions consignée), où il
- * peut avoir disparu.
+ * exception : une escorte perdue par `carrier_destroyed`, dont le porte-avions détruit a disparu.
  */
 function checkCarrierPresence(
   units: readonly engine.Unit[],
@@ -122,8 +121,10 @@ function checkCarrierPresence(
   escort: boolean,
 ): Problem {
   const carriers = units.filter((u) => u.shipClass === 'carrier').length;
-  const allowed = escort ? (isCarrierLost(state) ? [0, 1] : [1]) : [0];
-  return allowed.includes(carriers) ? null : 'porte-avions incohérent avec la mission';
+  const isConsistent = escort
+    ? carriers === 1 || (carriers === 0 && isCarrierLost(state))
+    : carriers === 0;
+  return isConsistent ? null : 'porte-avions incohérent avec la mission';
 }
 
 /** Une sauvegarde n'est faite qu'entre deux séquences complètes (PERSISTANCE.md). */
