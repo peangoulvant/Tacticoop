@@ -429,3 +429,85 @@ describe('projectiles à la clôture du cycle (AB-57)', () => {
     expect(state.outcome).toBe('victory');
   });
 });
+
+describe('interactions de clôture : arrivée en B, coque, projectiles et leurres', () => {
+  /** Ordre des événements de la clôture, pour vérifier la chronologie des phases. */
+  const typesOf = (events: { type: string }[]) => events.map((e) => e.type);
+
+  it('la coque est appliquée avant le résultat : le porte-avions arrivé en B mais détruit par sa coque fait perdre (AB-54)', () => {
+    const start = escort({ col: 7, row: 4 });
+    const carrier = start.units.find((u) => u.id === 'carrier')!;
+    const worn = { ...carrier, hp: 1, disabledComponents: ['hull' as const] };
+    const { state, events } = closeCycle(
+      { ...start, units: start.units.map((u) => (u.id === 'carrier' ? worn : u)) },
+      defaultConfig,
+    );
+    expect(state.outcome).toBe('defeat');
+    expect(state.outcomeCause).toBe('carrier_destroyed');
+    const types = typesOf(events);
+    expect(types).not.toContain('CYCLE_STARTED');
+    expect(types.indexOf('CARRIER_MOVED')).toBeLessThan(types.indexOf('HULL_DAMAGED'));
+  });
+
+  it('le missile de clôture frappe le porte-avions arrivé en B avant le résultat : défaite (AB-57)', () => {
+    const missile = aProjectile({
+      side: 'hostile',
+      launcherId: 'h',
+      position: { col: 6, row: 4 },
+      aimedHex: { col: 8, row: 4 },
+      route: rowRoute(4, 6, 8),
+    });
+    const { state, events } = closeCycle(
+      { ...escort({ col: 7, row: 4 }), projectiles: [missile], nextLaunchNumber: 2 },
+      sureHit(500),
+    );
+    expect(state.outcome).toBe('defeat');
+    expect(state.outcomeCause).toBe('carrier_destroyed');
+    const types = typesOf(events);
+    expect(types).not.toContain('CYCLE_STARTED');
+    expect(types.indexOf('CARRIER_MOVED')).toBeLessThan(types.indexOf('PROJECTILE_IMPACT'));
+  });
+
+  it('un leurre à son dernier cycle agit encore pendant la clôture, puis disparaît (AB-60)', () => {
+    const done = (unit: Unit): Unit => ({ ...unit, activation: 'activated' });
+    const base = missionOf({
+      map: openSea(16, 9),
+      units: [
+        done(makeUnit('friend-a', 'friend', 'frigate_da', { col: 1, row: 4 })),
+        done(makeUnit('hostile-a', 'hostile', 'frigate_da', { col: 8, row: 4 })),
+      ],
+    });
+    const decoy = {
+      id: 'D-friend-a-1',
+      ownerId: 'friend-a',
+      side: 'friend' as const,
+      weapon: 'missile' as const,
+      shipClass: 'frigate_da' as const,
+      position: { col: 3, row: 4 },
+      lastCycle: base.cycle,
+      testedProjectileIds: [],
+    };
+    const missile = aProjectile({
+      side: 'hostile',
+      launcherId: 'hostile-a',
+      position: { col: 5, row: 4 },
+      aimedHex: { col: 1, row: 4 },
+      route: rowRoute(4, 5, 1),
+    });
+    const config = sureHit(500);
+    config.combat.decoys.diversionProbability = 1;
+    const { state, events } = closeCycle(
+      { ...base, decoys: [decoy], projectiles: [missile], nextLaunchNumber: 2 },
+      config,
+    );
+    const types = typesOf(events);
+    expect(types).toContain('DECOY_DIVERTED');
+    expect(types).not.toContain('PROJECTILE_IMPACT');
+    expect(state.units.find((u) => u.id === 'friend-a')!.hp).toBe(
+      defaultConfig.ships.frigate_da.maxHp,
+    );
+    expect(state.projectiles).toEqual([]);
+    expect(state.decoys).toEqual([]);
+    expect(state.cycle).toBe(base.cycle + 1);
+  });
+});
