@@ -12,7 +12,8 @@ import type { RepairDraft } from '../services/use-repair-draft';
  * d'office ; la réparation est garantie et ne rend aucun PV.
  */
 export function RepairBar({ repair }: { repair: RepairDraft | null }) {
-  const { chooseComponent, cancelDraft } = useRepairDraftStore();
+  const chooseComponent = useRepairDraftStore((s) => s.chooseComponent);
+  const cancelDraft = useRepairDraftStore((s) => s.cancelDraft);
   if (!repair) return null;
   const { unit, components, component } = repair;
   const label = engine.defaultConfig.ships[unit.shipClass].label;

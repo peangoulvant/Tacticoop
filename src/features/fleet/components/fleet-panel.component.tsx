@@ -28,7 +28,9 @@ function cardLabel(unit: engine.Unit): string {
  * largeur : la hauteur du panneau, fixe, n'est jamais dépassée.
  */
 export function FleetPanel({ units }: { units: engine.Unit[] }) {
-  const { selectedUnitId, selectUnit, selectHex } = useSelectionStore();
+  const selectedUnitId = useSelectionStore((s) => s.selectedUnitId);
+  const selectUnit = useSelectionStore((s) => s.selectUnit);
+  const selectHex = useSelectionStore((s) => s.selectHex);
   const friends = units.filter((u) => u.side === 'friend');
 
   return (

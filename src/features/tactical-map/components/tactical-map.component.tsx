@@ -45,16 +45,14 @@ export function TacticalMap({
   // La carte n'affiche que ce que le joueur connaît : jamais une unité hostile non détectée.
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
   const { map, units, start, goal, contacts, projectiles, decoys, wrecks } = observation;
-  const {
-    selectedUnitId,
-    selectedProjectileId,
-    selectedDecoyId,
-    selectedHex,
-    selectUnit,
-    selectProjectile,
-    selectDecoy,
-    selectHex,
-  } = useSelectionStore();
+  const selectedUnitId = useSelectionStore((s) => s.selectedUnitId);
+  const selectedProjectileId = useSelectionStore((s) => s.selectedProjectileId);
+  const selectedDecoyId = useSelectionStore((s) => s.selectedDecoyId);
+  const selectedHex = useSelectionStore((s) => s.selectedHex);
+  const selectUnit = useSelectionStore((s) => s.selectUnit);
+  const selectProjectile = useSelectionStore((s) => s.selectProjectile);
+  const selectDecoy = useSelectionStore((s) => s.selectDecoy);
+  const selectHex = useSelectionStore((s) => s.selectHex);
   const content = mapViewBox(map);
 
   const orientations = useProjectileOrientations(projectiles);

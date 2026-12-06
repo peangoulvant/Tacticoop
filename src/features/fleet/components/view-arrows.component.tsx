@@ -16,7 +16,8 @@ export function ViewArrows({
   views: readonly PanelView[];
   current: PanelView;
 }) {
-  const { selectUnit, selectDecoy } = useSelectionStore();
+  const selectUnit = useSelectionStore((s) => s.selectUnit);
+  const selectDecoy = useSelectionStore((s) => s.selectDecoy);
   const show = (step: 1 | -1) => {
     const view = neighbourView(views, current, step);
     if (view?.kind === 'unit') selectUnit(view.id);

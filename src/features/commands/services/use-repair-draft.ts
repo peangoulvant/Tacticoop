@@ -18,7 +18,8 @@ export interface RepairDraft {
 
 /** Réparation en cours de préparation, ou `null` s'il n'y en a pas ou si elle n'est plus possible. */
 export function useRepairDraft(mission: engine.MissionState): RepairDraft | null {
-  const { unitId, component } = useRepairDraftStore();
+  const unitId = useRepairDraftStore((s) => s.unitId);
+  const component = useRepairDraftStore((s) => s.component);
   const { unit } = useActionUnit(mission, unitId, 'repair');
 
   return useMemo(() => {
