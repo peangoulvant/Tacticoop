@@ -133,14 +133,14 @@ function checkNoActivationInProgress(units: readonly engine.Unit[]): Problem {
 
 /**
  * L'objectif est de vérifier la cohérence des unités dans l'état de la sauvegarde.
- * Les unités sont validées individuellement, 
+ * Les unités sont validées individuellement,
  * puis collectivement pour vérifier l'unicité des identifiants et des positions, ainsi que la cohérence du porte-avions.
  * (PERSISTANCE.md)
- * 
- * @param state 
- * @param map 
- * @param escort 
- * @returns 
+ *
+ * @param state
+ * @param map
+ * @param escort
+ * @returns
  */
 export function checkUnits(state: Json, map: engine.GameMap, escort: boolean): Problem {
   const units = state.units;
