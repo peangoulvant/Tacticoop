@@ -12,11 +12,6 @@ import {
   type Problem,
 } from './guards.validator';
 
-/*
- * Validation des unités d'une sauvegarde : identité, valeurs, unicité, porte-avions. Les valeurs
- * lues dans le stockage ne sont jamais fiables avant ces contrôles (PERSISTANCE.md).
- */
-
 function checkUnitIdentity(unit: Json): Problem {
   if (typeof unit.id !== 'string' || unit.id === '') return 'identifiant d’unité invalide';
   if (!isOneOf(engine.SIDES, unit.side)) return `camp inconnu pour l’unité ${unit.id}`;
@@ -91,25 +86,62 @@ function checkUnit(unit: unknown, map: engine.GameMap): Problem {
 }
 
 function checkUniqueness(units: readonly engine.Unit[]): Problem {
-  if (new Set(units.map((u) => u.id)).size !== units.length)
+  if (new Set(units.map((unit) => unit.id)).size !== units.length)
     return 'identifiants d’unité en double';
-  const cells = new Set(units.map((u) => `${u.position.col},${u.position.row}`));
+  const cells = new Set(units.map((unit) => `${unit.position.col},${unit.position.row}`));
   return cells.size === units.length ? null : 'deux unités sur la même case';
 }
 
-/** Le porte-avions existe, une seule fois, si et seulement si la mission est une escorte. */
-function checkCarrierPresence(units: readonly engine.Unit[], escort: boolean): Problem {
-  const carriers = units.filter((u) => u.shipClass === 'carrier').length;
-  return carriers === (escort ? 1 : 0) ? null : 'porte-avions incohérent avec la mission';
+/**
+ * Une escorte perdue par la destruction du porte-avions (AB-03.2) n'en a plus : `destroyUnit` le
+ * retire des unités et le consigne dans les pertes.
+ */
+function isCarrierLost(state: Json): boolean {
+  const { losses } = state;
+  return (
+    state.outcome === 'defeat' &&
+    state.outcomeCause === 'carrier_destroyed' &&
+    Array.isArray(losses) &&
+    losses.some((loss) => isRecord(loss) && loss.shipClass === 'carrier' && loss.side === 'friend')
+  );
+}
+
+/**
+ * Le porte-avions existe, une seule fois, si et seulement si la mission est une escorte. Seule
+ * exception : une escorte perdue par `carrier_destroyed`, dont le porte-avions détruit a disparu.
+ */
+function checkCarrierConsistency(
+  units: readonly engine.Unit[],
+  state: Json,
+  escort: boolean,
+): Problem {
+  const carriers = units.filter((unit) => unit.shipClass === 'carrier').length;
+  // Vérifie qu'en escorte, il y a un porte-avions, sauf si la mission est perdue par destruction du porte-avions.
+  const isConsistent = escort
+    ? carriers === 1 || (carriers === 0 && isCarrierLost(state))
+    : carriers === 0;
+  // Retourne null si la cohérence est respectée, sinon un message d'erreur.
+  return isConsistent ? null : 'porte-avions incohérent avec la mission';
 }
 
 /** Une sauvegarde n'est faite qu'entre deux séquences complètes (PERSISTANCE.md). */
 function checkNoActivationInProgress(units: readonly engine.Unit[]): Problem {
-  return units.some((u) => u.activation === 'in_progress')
+  return units.some((unit) => unit.activation === 'in_progress')
     ? 'activation en cours : sauvegarde incomplète'
     : null;
 }
 
+/**
+ * L'objectif est de vérifier la cohérence des unités dans l'état de la sauvegarde.
+ * Les unités sont validées individuellement,
+ * puis collectivement pour vérifier l'unicité des identifiants et des positions, ainsi que la cohérence du porte-avions.
+ * (PERSISTANCE.md)
+ *
+ * @param state
+ * @param map
+ * @param escort
+ * @returns
+ */
 export function checkUnits(state: Json, map: engine.GameMap, escort: boolean): Problem {
   const units = state.units;
   if (!Array.isArray(units)) return 'unités illisibles';
@@ -118,7 +150,7 @@ export function checkUnits(state: Json, map: engine.GameMap, escort: boolean): P
   const valid = units as engine.Unit[];
   return firstProblem([
     () => checkUniqueness(valid),
-    () => checkCarrierPresence(valid, escort),
+    () => checkCarrierConsistency(valid, state, escort),
     () => checkNoActivationInProgress(valid),
   ]);
 }
