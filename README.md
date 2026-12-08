@@ -70,7 +70,7 @@ Règles complètes : [PERSISTANCE.md](docs/architecture/PERSISTANCE.md).
 
 ## Scripts
 
-Prérequis minimum : Node.js 22 et npm.
+Prérequis minimum : Node.js 22.22.2 (version minimale exigée par jsdom) et npm.
 
 | Commande | Rôle |
 |---|---|
