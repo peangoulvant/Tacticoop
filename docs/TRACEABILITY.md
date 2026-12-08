@@ -1,4 +1,4 @@
-# Matrice de traçabilité — Tacticoop v1.0 
+# Matrice de traçabilité — TACTIDE v1.0 
 
 Lien entre les exigences du [Game Design](game-design/README.md) et des [spécifications fonctionnelles](functional-specs/README.md) et le code de `src/`. Document de suivi : il ne définit aucune règle et ne reprend pas le détail des spécifications, qui font autorité.
 

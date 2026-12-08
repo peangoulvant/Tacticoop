@@ -67,7 +67,7 @@ describe('stockage IndexedDB : cas propres à la base', () => {
     await storage.write('avant');
     // Effacer la base depuis « un autre onglet » demande la fermeture de la connexion en cache.
     await new Promise<void>((resolve, reject) => {
-      const request = factory.deleteDatabase('tacticoop');
+      const request = factory.deleteDatabase('tactide');
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
     });

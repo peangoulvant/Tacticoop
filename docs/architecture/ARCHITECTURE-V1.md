@@ -1,4 +1,4 @@
-# Architecture technique — Tacticoop v1.0 
+# Architecture technique — TACTIDE v1.0 
 
 ## Objectif
 

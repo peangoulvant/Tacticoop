@@ -1,7 +1,7 @@
-# Tacticoop
+# TACTIDE
 ![Overview](./src/assets/overview.png)  
 
-Tacticoop est un wargame naval tactique simplifié, jouable directement depuis un navigateur web.  
+TACTIDE est un wargame naval tactique simplifié, jouable directement depuis un navigateur web.  
 Ce projet poursuit trois objectifs :
 - **Expérimentation technique** : expérimenter le Spec-Driven Development (SDD), une démarche de développement assisté par l'intelligence artificielle, fondée sur des spécifications rédigées, arbitrées et contrôlées par le développeur.
 - **Divertissement** : proposer un jeu vidéo accessible aux passionnés de stratégie et de tactique navales.

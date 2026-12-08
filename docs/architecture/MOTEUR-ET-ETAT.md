@@ -1,6 +1,6 @@
-# Moteur, état et observations — Tacticoop v1.0 
+# Moteur, état et observations — TACTIDE v1.0 
 > [!NOTE]
-> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Ce document est principalement destiné aux agents de développement IA intervenant sur TACTIDE.
 > Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 ## Source de vérité métier
