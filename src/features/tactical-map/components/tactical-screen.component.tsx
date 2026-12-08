@@ -111,7 +111,7 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
   return (
     <Paper component="header" sx={{ px: 2, py: 1, display: 'flex', alignItems: 'center', gap: 3 }}>
       <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: 2 }}>
-        TACTICOOP
+        TACTIDE
       </Typography>
       <Box sx={{ flex: 1 }}>
         <Typography sx={{ fontWeight: 700 }}>

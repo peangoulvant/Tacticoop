@@ -1,6 +1,6 @@
 import type { SaveStorage } from './save-storage.types';
 
-const DATABASE_NAME = 'tacticoop';
+const DATABASE_NAME = 'tactide';
 const STORE_NAME = 'saves';
 /** Clé de l'unique emplacement : la partie en cours. */
 const CURRENT_KEY = 'current';

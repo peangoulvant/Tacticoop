@@ -1,6 +1,6 @@
-# Tacticoop — Instructions pour Claude Code
+# TACTIDE — Instructions pour Claude Code
 > [!NOTE]
-> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Ce document est principalement destiné aux agents de développement IA intervenant sur TACTIDE.
 > Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 @AGENTS.md
@@ -14,7 +14,7 @@
 
 ## Contexte essentiel
 
-Tacticoop est un wargame naval tactique web destiné à la réflexion et au débriefing collectif. Le code applicatif sera organisé sous `src/` à la racine du dépôt, selon [STRUCTURE.md](docs/architecture/STRUCTURE.md).
+TACTIDE est un wargame naval tactique web destiné à la réflexion et au débriefing collectif. Le code applicatif sera organisé sous `src/` à la racine du dépôt, selon [STRUCTURE.md](docs/architecture/STRUCTURE.md).
 
 Les contrats du moteur, la persistance et les exigences de qualité sont documentés dans [docs/architecture/](docs/architecture/README.md). Les SF/GDD définissent les règles ; les questions fonctionnelles non résolues nécessitent une décision explicite.
 

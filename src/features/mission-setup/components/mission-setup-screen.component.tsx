@@ -65,7 +65,7 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: 2 }}>
-        TACTICOOP
+        TACTIDE
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         Wargame naval tactique — préparation de mission

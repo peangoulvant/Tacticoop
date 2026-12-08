@@ -1,4 +1,4 @@
-# Décisions ouvertes — Tacticoop v1.0 
+# Décisions ouvertes — TACTIDE v1.0 
 
 Ce registre centralise les choix restant à arbitrer. Les SF-01 à SF-08 décrivent le fonctionnement cible ; les points ci-dessous ne sont **pas** des règles définitivement approuvées. Les formulations proposées dans les SF-04 à SF-08 servent de base à la revue et doivent être confirmées avant implémentation lorsqu'elles ajoutent un comportement.
 

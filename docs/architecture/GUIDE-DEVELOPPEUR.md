@@ -1,4 +1,4 @@
-# Guide du développeur — Tacticoop v1.0 
+# Guide du développeur — TACTIDE v1.0 
 
 Document d'accueil pour un développeur qui découvre le code. Il explique **où est quoi**, **comment une action traverse l'application** et **comment ajouter** une règle sans casser l'architecture.  
 Veuillez se référer aux règles de jeu ([Game Design](../game-design/README.md)), aux contrats détaillés ([MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md), [PERSISTANCE.md](PERSISTANCE.md)), aux conventions ([QUALITE-ET-IMPLEMENTATION.md](QUALITE-ET-IMPLEMENTATION.md)).

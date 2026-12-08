@@ -1,6 +1,6 @@
-# Game Design — Tacticoop v1.0 
+# Game Design — TACTIDE v1.0 
 > [!NOTE]
-> Ce document est principalement destiné aux agents de développement IA intervenant sur Tacticoop.
+> Ce document est principalement destiné aux agents de développement IA intervenant sur TACTIDE.
 > Sa formulation volontairement directive vise à encadrer leurs interventions et à préserver la cohérence du projet.
 
 ## Objet
