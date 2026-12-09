@@ -1,33 +1,29 @@
 # Introduction
 
-## Bienvenue à bord, Commandant !
+## Bienvenue à bord !
 
-`<mettre image ici>`
+![Banner](./assets/tactide_banner.png) 
 
 TACTIDE est un wargame naval tactique simplifié au tour par tour. Vous prenez le commandement d'une force navale et prenez des décisions pour accomplir votre mission.
 
 ## Les missions
 
-### Lutte navale
-
-`<mettre image ici>`
-
-Affrontez une flotte hostile et accomplissez les objectifs de la mission.
-
-### Escorte de porte-avions
-
-`<mettre image ici>`
-
-Accompagnez un porte-avions jusqu'à sa destination.
+|Lutte navale|Escorte de porte-avions|Prochainement...|
+|:---:|:---:|:---:|
+|Affrontez une flotte hostile et accomplissez les objectifs de la mission.|Accompagnez un porte-avions jusqu'à sa destination.|...|
 
 ## Un environnement renouvelé
 
-`<mettre image ici>`
+La carte hexagonale est générée de manière procédurale.  
+Les conditions de départ peuvent varier selon les contraintes sélectionnées.
 
-La carte hexagonale est générée de manière procédurale. Les conditions de départ peuvent varier selon les contraintes sélectionnées.
+## Choix de composition 
 
-## Jouez seul ou en équipe
+Composez votre force en fonction de la mission et du budget.
 
-TACTIDE peut servir de support de réflexion collective. Discutez des choix possibles et utilisez le journal de bord pour revenir sur les événements de la partie.
+## Seul ou en équipe face à l'ordinateur
+
+Discutez des choix possibles; utilisez la carte et le journal de bord pour anticiper les menaces et mener à bien votre mission.  
+La partie ne fonctionne que sur un seul navigateur web.
 
 [Chapitre suivant — Présentation de l'interface](02-interface.md)

@@ -1,9 +1,5 @@
 # TACTIDE
 
-*Tactical Naval Wargame*
-
-`<mettre image ici>`
-
 ## Manuel du joueur
 
 Prenez le commandement de votre force navale.

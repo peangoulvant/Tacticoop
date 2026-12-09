@@ -1,5 +1,5 @@
 # TACTIDE
-![Overview](./src/assets/overview.png)  
+![Banner](./docs/user-manual/src/assets/tactide_banner.png)  
 
 TACTIDE est un wargame naval tactique simplifié, jouable directement depuis un navigateur web.  
 Ce projet poursuit trois objectifs :

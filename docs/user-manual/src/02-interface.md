@@ -2,21 +2,29 @@
 
 ## Vue générale
 
-`<mettre image ici>`
+![Overview](./assets/overview_explained.png) 
 
-Cette page présente les principales zones de l'interface. Les captures annotées seront ajoutées au fil de la rédaction.
+Cette page présente les principales zones de l'interface.
 
 ## La carte
 
-`<mettre image ici>`
+La carte tactique représente l'environnement maritime sous forme d'hexagones.  
+Chaque case représente un type de terrain, et peut comporter une unité ou une information connue du joueur.
 
-La carte représente l'environnement de jeu sous forme d'hexagones. Elle affiche les terrains, les unités alliées et les informations connues du joueur.
+![Overview](./assets/type_case.png) 
 
 ## La force navale
 
-`<mettre image ici>`
+La force naval précédemment composée avant le début de la mission, est représentée sous forme de liste.  
+Chaque bâtiment affiche :
+- son état d'action : 
+  - `Disponible`, lorsque le bâtiment est prêt à être utilisé;
+  - `En cours`, lorsqu'un joueur utilise le bâtiment pour effectuer des actions;
+  - `Activée`, lorsque le bâtiment a terminé ses actions et sera disponible au prochain cycle.
+- son état des systèmes : le bâtiment dispose de ses points de vie ainsi que l'état de ses composants (arbre de transmission, capteurs de détections, système d’armements, structure du navire)
+- son stock de munitions : missiles, torpilles et hélicoptères prêts à être déployé.
 
-Consultez les unités placées sous votre commandement et sélectionnez celle dont vous souhaitez consulter les informations.
+![Force](./assets/force.png) 
 
 ## Les informations et commandes
 
