@@ -1,0 +1,14 @@
+[book]
+title = "TACTIDE — Manuel du joueur"
+description = "Guide utilisateur de TACTIDE"
+language = "fr"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+additional-css = ["theme/tactide.css"]
