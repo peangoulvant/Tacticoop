@@ -87,6 +87,8 @@ Les conventions (tests métier sous Node, tests d'interface avec React Testing L
 
 ## Documentation
 
+- [Manuel du joueur (en cours de rédaction)](docs/user-manual/src/README.md) — sources Markdown du manuel mdBook. La compilation cloud sera intégrée dans une prochaine étape.
+
 - [Game Design G-01 à G-13](docs/game-design/README.md) — règles du jeu et [registre des arbitrages](docs/game-design/DECISIONS.md).
 - [Spécifications fonctionnelles SF-01 à SF-08](docs/functional-specs/README.md) — comportements attendus et décisions ouvertes.
 - [Architecture technique V1](docs/architecture/README.md) — moteur, Zustand, IndexedDB, conventions et qualité.
