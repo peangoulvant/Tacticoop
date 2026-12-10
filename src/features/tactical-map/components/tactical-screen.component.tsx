@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpIcon from '@mui/icons-material/Help';
 import { Alert, Box, Button, Paper, Snackbar, Stack, Tooltip, Typography } from '@mui/material';
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
@@ -148,7 +148,7 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
           aria-label="Manuel du joueur"
           sx={{ minWidth: 0, flexShrink: 0 }}
         >
-          <HelpOutlineIcon fontSize="small" />
+          <HelpIcon fontSize="small" />
         </Button>
       </Tooltip>
     </Paper>
