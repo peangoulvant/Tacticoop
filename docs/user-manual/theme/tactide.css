@@ -1,0 +1,126 @@
+/* TACTIDE — Retro Tactical Game Manual.
+ * Palette overrides are scoped to Navy; other mdBook themes remain usable.
+ */
+.navy {
+  --bg: #0b1625;
+  --fg: #dce5ef;
+  --sidebar-bg: #101e30;
+  --sidebar-fg: #b7c8dc;
+  --sidebar-active: #82e6a8;
+  --sidebar-non-existant: #8196aa;
+  --sidebar-spacer: #304358;
+  --scrollbar: #40566b;
+  --icons: #a4bbcf;
+  --icons-hover: #58c5ed;
+  --links: #58c5ed;
+  --inline-code-color: #82e6a8;
+  --theme-popup-bg: #15283d;
+  --theme-popup-border: #40566b;
+  --theme-hover: #20394f;
+  --quote-bg: #15283d;
+  --quote-border: #82e6a8;
+  --table-border-color: #36536e;
+  --table-header-bg: #19374e;
+  --table-alternate-bg: #12243a;
+  --searchbar-border-color: #40566b;
+  --searchbar-bg: #15283d;
+  --searchbar-fg: #dce5ef;
+  --content-max-width: 1000px;
+}
+.navy .content {
+  line-height: 1.7;
+}
+.navy .content h1 {
+  font-family: system-ui, sans-serif;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  border-bottom: 3px solid #58c5ed;
+  padding-bottom: .45em;
+  margin-bottom: .9em;
+}
+.navy .content h2 {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: .025em;
+  color: #58c5ed;
+  border-left: 3px solid #58c5ed;
+  padding-left: .65em;
+  margin-top: 1.8em;
+}
+.navy .content h3 {
+  color: #b7d8ed;
+  font-weight: 700;
+}
+.navy .content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  margin: 1.1em auto;
+  border: 1px solid #36536e;
+  border-radius: 4px;
+  box-shadow: 0 6px 20px #0005;
+}
+.navy .content table {
+  width: 100%;
+  font-size: .95em;
+}
+.navy .content th {
+  color: #e5f4ff;
+  font-weight: 700;
+}
+.navy .content th,
+.navy .content td {
+  padding: .8em;
+  vertical-align: top;
+}
+.navy .content blockquote {
+  border-inline-start: 4px solid #82e6a8;
+  padding: .75em 1.2em;
+}
+.navy .content a {
+  text-underline-offset: .2em;
+}
+.navy .content :focus-visible,
+.navy .sidebar :focus-visible,
+.navy .menu-bar :focus-visible {
+  outline: 2px solid #82e6a8;
+  outline-offset: 3px;
+}
+.navy .sidebar {
+  border-right: 1px solid #304358;
+}
+.navy .sidebar .chapter li.part-title {
+  color: #90b4ce;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.navy .sidebar .chapter li a.active {
+  font-weight: 700;
+}
+.navy .menu-title {
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.navy .menu-bar {
+  border-bottom: 1px solid #304358;
+}
+@media (max-width: 600px) {
+  .navy .content h1 { font-size: 2.2rem; }
+  .navy .content th,
+  .navy .content td { padding: .45em; overflow-wrap: anywhere; }
+}
+@media print {
+  .navy .content { color: #17283b; background: white; }
+  .navy .content h1,
+  .navy .content h2,
+  .navy .content h3,
+  .navy .content th { color: #17283b; }
+  .navy .content a { color: #164c70; }
+  .navy .content img { box-shadow: none; break-inside: avoid; }
+  .navy .content blockquote { background: white; }
+}
