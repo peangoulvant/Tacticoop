@@ -146,7 +146,7 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Manuel du joueur"
-          sx={{ minWidth: 0, flexShrink: 0 }}
+          sx={{ minWidth: 0, flexShrink: 0, fontWeight: 700 }}
         >
           <HelpIcon fontSize="small" />
         </Button>
