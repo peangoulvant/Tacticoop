@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { Alert, Box, Paper, Snackbar, Stack, Typography } from '@mui/material';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import { Alert, Box, Button, Paper, Snackbar, Stack, Tooltip, Typography } from '@mui/material';
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
 import { useGameStore } from '../../../store/game.store';
@@ -137,6 +138,19 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
       <SaveStatus />
       <EndCycleButton mission={mission} />
       <NewGameButton />
+      <Tooltip title="Manuel du joueur (nouvel onglet)">
+        <Button
+          size="small"
+          variant="outlined"
+          href={`${import.meta.env.BASE_URL}manual/`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Manuel du joueur"
+          sx={{ minWidth: 0, flexShrink: 0 }}
+        >
+          <HelpOutlineIcon fontSize="small" />
+        </Button>
+      </Tooltip>
     </Paper>
   );
 }
