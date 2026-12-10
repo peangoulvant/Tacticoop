@@ -51,7 +51,7 @@ jobs:
       - name: Build user manual
         run: |
           mdbook --version
-          mdbook build docs/user-manual --dest-dir ../../dist/manual
+          mdbook build docs/user-manual --dest-dir "$GITHUB_WORKSPACE/dist/manual"
           test -s dist/index.html
           test -s dist/manual/index.html
 
