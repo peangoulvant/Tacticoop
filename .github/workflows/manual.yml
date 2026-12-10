@@ -8,12 +8,14 @@ on:
     paths:
       - 'docs/user-manual/**'
       - '.github/workflows/manual.yml'
+      - '.github/workflows/deploy.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'docs/user-manual/**'
       - '.github/workflows/manual.yml'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -46,6 +48,20 @@ jobs:
           mdbook --version
           mdbook build docs/user-manual
           test -s docs/user-manual/book/index.html
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify combined build
+        run: |
+          npm ci
+          npm run build
+          mdbook build docs/user-manual --dest-dir ../../dist/manual
+          test -s dist/index.html
+          test -s dist/manual/index.html
 
       - name: Upload HTML manual
         uses: actions/upload-artifact@v4
