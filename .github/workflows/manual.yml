@@ -9,6 +9,8 @@ on:
       - 'docs/user-manual/**'
       - '.github/workflows/manual.yml'
       - '.github/workflows/deploy.yml'
+      - 'src/features/tactical-map/components/tactical-screen.component.tsx'
+      - 'src/app/tests/tactical-flow.test.tsx'
   pull_request:
     branches:
       - main
@@ -16,6 +18,8 @@ on:
       - 'docs/user-manual/**'
       - '.github/workflows/manual.yml'
       - '.github/workflows/deploy.yml'
+      - 'src/features/tactical-map/components/tactical-screen.component.tsx'
+      - 'src/app/tests/tactical-flow.test.tsx'
   workflow_dispatch:
 
 permissions:
@@ -59,7 +63,8 @@ jobs:
         run: |
           npm ci
           npm run build
-          mdbook build docs/user-manual --dest-dir ../../dist/manual
+          npx vitest run src/app/tests/tactical-flow.test.tsx
+          mdbook build docs/user-manual --dest-dir "$GITHUB_WORKSPACE/dist/manual"
           test -s dist/index.html
           test -s dist/manual/index.html
 
