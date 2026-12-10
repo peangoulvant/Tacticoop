@@ -330,3 +330,13 @@ describe("réaction de l'IA ennemie", () => {
     );
   });
 });
+
+describe('manuel du joueur', () => {
+  it('propose un lien vers le manuel dans un nouvel onglet', async () => {
+    await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
+    const link = screen.getByRole('link', { name: 'Manuel du joueur' });
+    expect(link).toHaveAttribute('href', `${import.meta.env.BASE_URL}manual/`);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});
