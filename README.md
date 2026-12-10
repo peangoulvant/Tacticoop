@@ -88,7 +88,6 @@ Les conventions (tests métier sous Node, tests d'interface avec React Testing L
 ## Documentation
 
 - [Manuel du joueur](https://peangoulvant.github.io/Tacticoop/manual/) — guide illustré, accessible également depuis le bouton `?` de l'écran tactique après déploiement.
-- [Sources du manuel](docs/user-manual/src/README.md) — chapitres Markdown.
 - [Game Design G-01 à G-13](docs/game-design/README.md) — règles du jeu et [registre des arbitrages](docs/game-design/DECISIONS.md).
 - [Spécifications fonctionnelles SF-01 à SF-08](docs/functional-specs/README.md) — comportements attendus et décisions ouvertes.
 - [Architecture technique V1](docs/architecture/README.md) — moteur, Zustand, IndexedDB, conventions et qualité.
@@ -96,9 +95,3 @@ Les conventions (tests métier sous Node, tests d'interface avec React Testing L
 - [HANDOFF.md](HANDOFF.md) — passation entre sessions de développement ; [CLAUDE.md](CLAUDE.md) et [AGENTS.md](AGENTS.md) — consignes pour Claude Code et les contributeurs.
 
 Les documents d'architecture ne modifient pas les règles du jeu. Les décisions fonctionnelles ouvertes doivent être arbitrées avant leur implémentation.
-
-### Contribution au manuel du joueur
-
-Les chapitres sont dans `docs/user-manual/src/`, les illustrations dans `src/assets/` de ce même manuel et le sommaire dans `src/SUMMARY.md`. Le thème est défini dans `docs/user-manual/theme/tactide.css`.
-
-Aucune installation locale de mdBook n'est nécessaire : le workflow [Build user manual](.github/workflows/manual.yml) compile le manuel avec mdBook 0.5.4 dans GitHub Actions et fournit l'artefact HTML `tactide-user-manual` (14 jours). Le workflow [Deploy TACTIDE](.github/workflows/deploy.yml) compile le jeu puis le manuel dans `dist/manual/` et publie le tout sur GitHub Pages après fusion dans `main`. Les fichiers générés ne sont pas versionnés.
