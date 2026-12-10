@@ -1,0 +1,56 @@
+name: Build user manual
+
+on:
+  push:
+    branches:
+      - docs/mdbook-user-manual
+      - main
+    paths:
+      - 'docs/user-manual/**'
+      - '.github/workflows/manual.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'docs/user-manual/**'
+      - '.github/workflows/manual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      MDBOOK_VERSION: '0.5.4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install mdBook
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mdbook"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+            -o "$RUNNER_TEMP/mdbook.tar.gz"
+          tar -xzf "$RUNNER_TEMP/mdbook.tar.gz" -C "$RUNNER_TEMP/mdbook"
+          echo "$RUNNER_TEMP/mdbook" >> "$GITHUB_PATH"
+
+      - name: Build manual
+        run: |
+          mdbook --version
+          mdbook build docs/user-manual
+          test -s docs/user-manual/book/index.html
+
+      - name: Upload HTML manual
+        uses: actions/upload-artifact@v4
+        with:
+          name: tactide-user-manual
+          path: docs/user-manual/book/
+          if-no-files-found: error
+          retention-days: 14
