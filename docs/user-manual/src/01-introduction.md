@@ -10,20 +10,20 @@ TACTIDE est un wargame naval tactique simplifié au tour par tour. Vous prenez l
 
 |Lutte navale|Escorte de porte-avions|Prochainement...|
 |:---:|:---:|:---:|
-|Affrontez une flotte hostile et accomplissez les objectifs de la mission.|Accompagnez un porte-avions jusqu'à sa destination.|...|
+|Affrontez une flotte hostile et accomplissez les objectifs de la mission.|Accompagnez un porte-avions jusqu'à sa destination.|👀|
 
 ## Un environnement renouvelé
 
 La carte hexagonale est générée de manière procédurale.  
 Les conditions de départ peuvent varier selon les contraintes sélectionnées.
 
-## Choix de composition 
+## Composez votre force navale 
 
 Composez votre force en fonction de la mission et du budget.
 
 ## Seul ou en équipe face à l'ordinateur
 
 Discutez des choix possibles; utilisez la carte et le journal de bord pour anticiper les menaces et mener à bien votre mission.  
-La partie ne fonctionne que sur un seul navigateur web.
+En équipe, les joueurs partagent une même interface de jeu et prennent leurs décisions collectivement.
 
 [Chapitre suivant — Présentation de l'interface](02-interface.md)

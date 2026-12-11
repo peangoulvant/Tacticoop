@@ -2,9 +2,9 @@
 
 ## Le cycle de jeu
 
-`<mettre image ici>`
+![Cycle](./assets/cycle.png) 
 
-Une partie se déroule en cycles. Chaque bâtiment activable dispose d'une activation par cycle. L'ordinateur joue également entre les activations du joueur.
+> Un cycle est une phase où toutes les unités alliés et hostiles ont terminé leurs activations de manière séquentielle (tour par tour)
 
 ## L'activation d'un bâtiment
 
@@ -14,21 +14,19 @@ Une partie se déroule en cycles. Chaque bâtiment activable dispose d'une activ
 | En cours | Son activation a commencé. |
 | Activée | Son activation est terminée. |
 
-`<mettre image ici>`
+Une activation d'un bâtiment vous permet d'effectuer un ou plusieurs ordres différents.  
+Il est tout à fait possible de terminer une activation sans utiliser toutes ses possibilités.
 
-Une activation permet au plus un déplacement et une action spéciale. Vous pouvez terminer une activation sans utiliser toutes ses possibilités.
-
-Une fois un ordre exécuté, vous pouvez consulter les autres bâtiments, mais leurs commandes restent indisponibles jusqu'à la fin de l'activation en cours.
-
+Une fois un ordre exécuté, vous pouvez consulter les autres bâtiments, mais leurs commandes restent indisponibles jusqu'à la fin de l'activation en cours.  
 Utilisez le bouton `>|` du panel pour terminer l'activation.
 
 ## Terminer le cycle
 
-`<mettre image ici>`
+Lorsque les activations sont terminées, le cycle suivant s'ouvre automatiquement.
 
-Lorsque les activations sont terminées, le cycle suivant s'ouvre automatiquement, sous réserve de la clôture propre à la mission d'escorte.
-
-Le bouton **Terminer le cycle** permet également de terminer un cycle avant d'avoir activé tous vos bâtiments. Lisez la confirmation : les activations restantes seront perdues pour ce cycle.
+Le bouton **Terminer le cycle** disponible dans le menu contextuel, permet également de terminer un cycle avant d'avoir activé tous vos bâtiments.  
+> [!WARNING]
+> Attention, les activations restantes seront perdues pour ce cycle.
 
 ---
 
