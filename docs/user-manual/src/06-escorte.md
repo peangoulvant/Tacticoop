@@ -13,7 +13,7 @@ Les commandes permettent de poursuivre la navigation, de l'arrêter ou de modifi
 Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix.
 
 > [!INFO]
-> Un ordre peut être transmis au porte-avions à tout moment dans un cycle, tant qu'aucune unité alliée n'est activée.
+> Un seul ordre peut être transmis au porte-avions à tout moment dans un cycle, tant qu'aucune unité alliée n'est activée.
 
 ![Panel_PA](./assets/porte_avions.png)
 

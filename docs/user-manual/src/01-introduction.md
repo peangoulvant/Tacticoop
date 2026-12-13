@@ -17,7 +17,7 @@ TACTIDE est un wargame naval tactique simplifié au tour par tour. Vous prenez l
 La carte hexagonale est générée de manière procédurale.  
 Les conditions de départ peuvent varier selon les contraintes sélectionnées.
 
-## Composez votre force navale 
+## Composez votre force navale
 
 Composez votre force en fonction de la mission et du budget.
 
