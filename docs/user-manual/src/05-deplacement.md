@@ -2,26 +2,23 @@
 
 ## Choisir une destination
 
-`<mettre image ici>`
+Sélectionnez un bâtiment disponible, puis utilisez **Déplacement**. Par la suite, la carte affiche les cases accessibles.  
+> Le nombre de cases accessibles dépend des caractéristiques du bâtiment et des conditions de la mission.
 
-Sélectionnez un bâtiment disponible, puis utilisez **Déplacement**. La carte affiche les cases accessibles.
+Le choix d'une destination vous donne l'aperçu du trajet avant de confirmer ou d'annuler.  
+Le trajet est représenté en pointillés. Un trajet invalide est signalé et ne peut pas être confirmé.  
+Une fois confirmé, le déplacement est consommé pour cette activation.
 
-Choisissez une destination et consultez l'aperçu du trajet avant de confirmer. Le nombre de cases accessibles dépend des caractéristiques du bâtiment et des conditions de la mission.
-
-## Confirmer ou annuler
-
-`<mettre image ici>`
-
-Le trajet est représenté en pointillés. Un trajet invalide est signalé et ne peut pas être confirmé.
-
-Une fois confirmé, le déplacement est consommé pour cette activation. Vous pouvez annuler un déplacement tant qu'il n'a pas été confirmé.
+![Deplacement](./assets/move.png)
 
 ## Les restrictions
 
-`<mettre image ici>`
+Plusieurs causes peuvent restreindre le déplacement du bâtiment.
+- **Terrains inaccessibles:** les bâtiments ne peuvent pas se positionner sur une case de type plage, plaine ou montagne;
+- **Arbre de transmission dégradé:** l'état de ce composant empêche le déplacement du bâtiment.
+- **Un occupant non identifié:** quelque chose de non identifié peut bloquer la destination finale du bâtiment : celui-ci se déplace jusqu'à son blocage. Le blocage est notifé dans le journal de bord.
 
-Les terrains, les cases occupées et l'état des composants peuvent limiter les déplacements. Consultez les motifs d'indisponibilité affichés dans l'interface.
-
+![Cas d'un terrain inaccessibles](./assets/move_impossible.png)
 ---
 
 [Chapitre précédent](04-cycles.md) | [Chapitre suivant](06-escorte.md)
