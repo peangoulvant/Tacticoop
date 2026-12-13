@@ -4,7 +4,7 @@
 
 Sélectionnez **Lutte navale** ou **Escorte de porte-avions**, puis consultez le briefing : il présente votre objectif et les conditions de victoire et de défaite.
 
-La difficulté affecte le comportement de l'ordinateur. Le mode `Expert` permet à l'ordinateur d'être plus agressif et plus réactif en fonction de ses propres informations.
+La difficulté affecte le comportement de l'ordinateur. Le mode **Expert** permet à l'ordinateur d'être plus agressif et plus réactif en fonction de ses propres informations.
 
 ![Étape 1](./assets/preparation_step1.png) 
 

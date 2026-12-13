@@ -12,19 +12,19 @@ Sélectionnez le porte-avions pour afficher son chemin planifié sur la carte et
 Les commandes permettent de poursuivre la navigation, de l'arrêter ou de modifier son itinéraire.  
 Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix.
 
-> [!INFO]
-> Un seul ordre peut être transmis au porte-avions à tout moment dans un cycle, tant qu'aucune unité alliée n'est activée.
+> [!NOTE]
+> Un seul ordre peut être transmis au porte-avions par cycle, tant qu'aucune unité alliée n'est activée.
 
-![Panel_PA](./assets/porte_avions.png)
+![Panneau de navigation du porte-avions](./assets/porte_avions.png)
 
 ## Clôture du cycle
 
 Après avoir joué toutes vos unités sans avoir donné l'ordre au porte-avions, l'interface vous propose une dernière occasion de donner un ordre.
 
-> [!INFO]
+> [!NOTE]
 > Cloturer le cycle sans donner l'ordre informera le porte-avions à maintenir son dernier ordre reçu.
 
-![Ordre_PA](./assets/fin_porte_avions.png)
+![Dernière occasion avant la clôture du cycle](./assets/fin_porte_avions.png)
 
 ---
 

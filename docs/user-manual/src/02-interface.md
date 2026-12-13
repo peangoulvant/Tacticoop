@@ -15,7 +15,7 @@ Chaque case représente un type de terrain, et peut comporter une unité ou une 
 
 ## La force navale
 
-La force navale composée avant le début de la mission, est représentée sous forme de liste.  
+La force navale, composée avant le début de la mission, est représentée sous forme de liste.  
 Chaque bâtiment affiche :
 - son état d'action : 
   - `Disponible`, lorsque le bâtiment est prêt à être utilisé;
@@ -32,10 +32,10 @@ Le panneau de commande affiche les informations relatives au bâtiment sélectio
 Cette zone contient :
 - les commandes générales;
   - les deux directions (`<` et `>`) pour basculer vers une autre entité (exemple d'un leurre et d'un bâtiment dans une même case);
-  - L'action de terminer `>|` l'activation du bâtiment (l'équivalent de terminer son tour).
+  - L'action de terminer l'activation du bâtiment `>|` (c'est l'équivalent de terminer son tour).
 - l'état du bâtiment avec sa barre de vie;
 - l'état de ses composants (arbre de transmission, capteurs de détection, système d’armement, structure du navire);
-- le stock de munitions (missiles, torpilles et hélicos);
+- le stock de munitions (missiles, torpilles et hélicoptères);
 - les ressources défensives (leurres anti-missile, leurres anti-torpille, munitions de défense aérienne);
 - la liste des actions (mobilité, détection et tactique).
 
@@ -43,7 +43,7 @@ Cette zone contient :
 
 ## Le journal de bord
 
-Le journal de bord permet de suivre les événements de la mission. Vous pourrez ainsi exploiter les évènements passés pour anticiper vos prochaines manoeuvres.
+Le journal de bord permet de suivre les événements de la mission. Vous pourrez ainsi exploiter les évènements passés pour anticiper vos prochaines manœuvres.
 
 ![Journal de bord](./assets/journal.png)
 
