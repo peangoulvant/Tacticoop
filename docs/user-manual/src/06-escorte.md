@@ -22,7 +22,7 @@ Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix
 Lorsque toutes vos unités ont été jouées sans ordre donné au porte-avions, l'interface propose une dernière occasion d'en donner un.
 
 > [!NOTE]
-> Cloturer le cycle sans donner l'ordre informera le porte-avions à maintenir son dernier ordre reçu.
+> Clôturer le cycle sans donner l'ordre indique au porte-avions de maintenir son dernier ordre reçu.
 
 ![Dernière occasion avant la clôture du cycle](./assets/fin_porte_avions.png)
 

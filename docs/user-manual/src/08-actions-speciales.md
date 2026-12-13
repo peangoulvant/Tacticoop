@@ -10,13 +10,13 @@ Durant son activation, le bâtiment doit adopter une posture d'attaque ou de dé
 
 ## La posture d'attaque
 
-### La plannification du tir
+### La planification du tir
 
 Les commandes **Tirer un missile** et **Tirer une torpille** ouvrent une interface de préparation propre au jeu. Consultez les informations et avertissements affichés avant de confirmer ou d'annuler.
 
 Le stock correspondant est diminué lors d'un lancement confirmé.
 
-![Plannification du tir](./assets/prepare-attack.png)
+![Planification du tir](./assets/prepare-attack.png)
 
 ### Les projectiles
 
@@ -26,9 +26,9 @@ Consultez les symboles visibles et le journal de bord pour connaître les évén
 
 ## La posture de défense
 
-Le panel indique les stocks de leurres antimissile, de leurres antitorpille et de munitions de défense automatique disponibles sur le bâtiment.
+Le panneau indique les stocks de leurres antimissile, de leurres antitorpille et de munitions de défense automatique disponibles sur le bâtiment.
 
-La défense automatique est résolue par le moteur de jeu lorsqu'une situation compatible se présente. Son résultat apparaît dans le journal de bord lorsque la défense automatique a intercepté la projectile hostile.
+La défense automatique est résolue par le moteur de jeu lorsqu'une situation compatible se présente. Son résultat apparaît dans le journal de bord lorsque la défense automatique a intercepté le projectile hostile.
 
 ### Les leurres
 
@@ -36,9 +36,10 @@ La commande de leurre ouvre une interface de préparation et de confirmation. Le
 
 Les stocks sont limités et un leurre ne garantit pas la neutralisation d'une menace.
 
-![Plannification de défense](./assets/prepare-decoy.png)
+![Planification de défense](./assets/prepare-decoy.png)
+
 ![Synthèse du leurre sélectionné](./assets/decoy.png)
 
 ---
 
-[Chapitre précédent](07-detection.md) | [Chapitre suivant](09-defenses.md)
+[Chapitre précédent](07-detection.md) | [Chapitre suivant](09-degats-reparations.md)
