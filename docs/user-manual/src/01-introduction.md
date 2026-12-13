@@ -2,7 +2,7 @@
 
 ## Bienvenue à bord !
 
-![Banner](./assets/tactide_banner.png) 
+![Banner](./assets/tactide-banner.png) 
 
 TACTIDE est un wargame naval tactique simplifié au tour par tour. Vous prenez le commandement d'une force navale et prenez des décisions pour accomplir votre mission.
 

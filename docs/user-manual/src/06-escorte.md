@@ -15,7 +15,7 @@ Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix
 > [!NOTE]
 > Un seul ordre peut être transmis au porte-avions par cycle, tant qu'aucune unité alliée n'est activée.
 
-![Panneau de navigation du porte-avions](./assets/porte_avions.png)
+![Panneau de navigation du porte-avions](./assets/porte-avions.png)
 
 ## Clôture du cycle
 
@@ -24,7 +24,7 @@ Lorsque toutes vos unités ont été jouées sans ordre donné au porte-avions, 
 > [!NOTE]
 > Clôturer le cycle sans donner l'ordre indique au porte-avions de maintenir son dernier ordre reçu.
 
-![Dernière occasion avant la clôture du cycle](./assets/fin_porte_avions.png)
+![Dernière occasion avant la clôture du cycle](./assets/fin-porte-avions.png)
 
 ---
 

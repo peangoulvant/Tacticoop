@@ -22,3 +22,4 @@
 - [Fin de mission et débriefing](10-fin-mission.md)
 - [Sauvegarde et reprise](11-sauvegarde.md)
 - [Référence des symboles](12-symboles.md)
+- [Glossaire](13-glossaire.md)

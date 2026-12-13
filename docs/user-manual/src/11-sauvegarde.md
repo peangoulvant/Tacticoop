@@ -16,6 +16,9 @@ La sauvegarde est locale : elle n'est pas synchronisée entre les navigateurs ou
 
 Vous pouvez également choisir **Nouvelle partie**. La sauvegarde précédente sera remplacée au lancement d'une nouvelle mission.
 
+> [!WARNING]
+> **Piège à éviter :** lancer une nouvelle mission remplace la sauvegarde précédente.
+
 ## Abandonner une mission
 
 `<mettre image ici>`

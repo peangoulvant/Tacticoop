@@ -24,6 +24,9 @@ Les projectiles évoluent sur la carte au fil de la partie. Un lancement ne sign
 
 Consultez les symboles visibles et le journal de bord pour connaître les événements signalés par le jeu.
 
+> [!WARNING]
+> **Piège à éviter :** un lancement ne garantit pas l'impact.
+
 ## La posture de défense
 
 Le panneau indique les stocks de leurres antimissile, de leurres antitorpille et de munitions de défense automatique disponibles sur le bâtiment.

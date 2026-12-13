@@ -21,6 +21,9 @@ Avant de lancer une nouvelle partie, revenez sur les événements du journal de 
 
 Il n'existe pas encore d'écran de bilan ou de débriefing dédié.
 
+> [!TIP]
+> **Conseil :** le journal de bord reste la meilleure source pour reconstituer le déroulement de la mission avant de relancer une partie.
+
 ## Nouvelle partie
 
 Utilisez **Nouvelle partie** pour revenir à la préparation d'une mission.

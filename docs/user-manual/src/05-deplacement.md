@@ -19,7 +19,7 @@ Plusieurs causes peuvent restreindre le déplacement du bâtiment.
 - **Arbre de transmission dégradé:** l'état de ce composant empêche le déplacement du bâtiment;
 - **Un contact non identifié:** quelque chose de non identifié peut bloquer la destination finale du bâtiment : celui-ci se déplace jusqu'à son blocage. Le blocage est notifié dans le journal de bord.
 
-![Cas d'un terrain inaccessible](./assets/move_impossible.png)
+![Cas d'un terrain inaccessible](./assets/move-impossible.png)
 
 ---
 

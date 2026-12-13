@@ -28,5 +28,6 @@ Préparez votre mission, composez votre flotte et prenez les décisions nécessa
 - [10 — Fin de mission et débriefing](10-fin-mission.md)
 - [11 — Sauvegarde et reprise](11-sauvegarde.md)
 - [12 — Référence des symboles](12-symboles.md)
+- [13 — Glossaire](13-glossaire.md)
 
 Ce manuel est en cours de rédaction.

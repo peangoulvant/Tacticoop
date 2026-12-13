@@ -14,6 +14,11 @@ La carte affiche uniquement les informations obtenues au cours de la partie.
 
 Le résultat d'un balayage est indiqué sur la carte et dans le journal de bord. L'action est consommée même si aucun nouveau contact n'est découvert.
 
+![Confirmation d'un balayage et cases couvertes](./assets/sweep.png)
+
+> [!TIP]
+> **Conseil :** avant de confirmer, l'aperçu surligne les cases couvertes par le balayage.
+
 ## Les contacts
 
 Une zone suspecte représente une information de position approximative. Un contact identifié indique une position connue au moment de sa détection.
@@ -21,6 +26,9 @@ Une zone suspecte représente une information de position approximative. Un cont
 Un contact ancien ne représente pas nécessairement la position actuelle de l'unité. Les contacts peuvent être actualisés ou disparaître au fil des cycles.
 
 ![Une zone suspecte et un contact ancien](./assets/suspect-zone.png)
+
+> [!WARNING]
+> **Piège à éviter :** un contact ancien ne représente pas nécessairement la position actuelle de l'unité.
 
 ---
 

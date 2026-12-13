@@ -2,7 +2,7 @@
 
 ## Vue générale
 
-![Overview](./assets/overview_explained.png) 
+![Overview](./assets/overview-explained.png) 
 
 Cette page présente les principales zones de l'interface.
 
@@ -11,7 +11,7 @@ Cette page présente les principales zones de l'interface.
 La carte tactique représente l'environnement maritime sous forme d'hexagones.  
 Chaque case représente un type de terrain, et peut comporter une unité ou une information connue du joueur.
 
-![Types de case](./assets/type_case.png) 
+![Types de case](./assets/type-case.png) 
 
 ## La force navale
 

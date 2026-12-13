@@ -21,6 +21,9 @@ La commande **Réparer** permet de choisir un composant hors service et de confi
 
 Consultez le motif affiché si la commande est indisponible.
 
+> [!WARNING]
+> **Piège à éviter :** réparer un composant ne restitue pas les points de vie perdus.
+
 ## Destruction
 
 `<mettre image ici>`
