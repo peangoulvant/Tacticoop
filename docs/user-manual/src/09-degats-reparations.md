@@ -29,4 +29,4 @@ Lorsqu'un bâtiment est détruit, il ne peut plus être utilisé. Une épave peu
 
 ---
 
-[Chapitre précédent](09-defenses.md) | [Chapitre suivant](11-fin-mission.md)
+[Chapitre précédent](08-actions-speciales.md) | [Chapitre suivant](10-fin-mission.md)

@@ -14,12 +14,11 @@
 - [Déplacement](05-deplacement.md)
 - [Navigation du porte-avions](06-escorte.md)
 - [Détection et contacts](07-detection.md)
-- [Actions et combat](08-actions-combat.md)
-- [Défenses et contre-mesures](09-defenses.md)
-- [Dégâts et réparations](10-degats-reparations.md)
+- [Actions spéciales](08-actions-speciales.md)
+- [Dégâts et réparations](09-degats-reparations.md)
 
 # Fin de mission et annexes
 
-- [Fin de mission et débriefing](11-fin-mission.md)
-- [Sauvegarde et reprise](12-sauvegarde.md)
-- [Référence des symboles](13-symboles.md)
+- [Fin de mission et débriefing](10-fin-mission.md)
+- [Sauvegarde et reprise](11-sauvegarde.md)
+- [Référence des symboles](12-symboles.md)

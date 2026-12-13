@@ -39,4 +39,4 @@
 
 ---
 
-[Chapitre précédent](12-sauvegarde.md) | [Retour au sommaire](README.md)
+[Chapitre précédent](11-sauvegarde.md) | [Retour au sommaire](README.md)

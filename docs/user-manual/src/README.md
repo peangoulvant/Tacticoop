@@ -20,14 +20,13 @@ Préparez votre mission, composez votre flotte et prenez les décisions nécessa
 - [05 — Déplacement](05-deplacement.md)
 - [06 — Navigation du porte-avions](06-escorte.md)
 - [07 — Détection et contacts](07-detection.md)
-- [08 — Actions et combat](08-actions-combat.md)
-- [09 — Défenses et contre-mesures](09-defenses.md)
-- [10 — Dégâts et réparations](10-degats-reparations.md)
+- [08 — Actions spéciales](08-actions-speciales.md)
+- [09 — Dégâts et réparations](09-degats-reparations.md)
 
 ### Fin de mission et annexes
 
-- [11 — Fin de mission et débriefing](11-fin-mission.md)
-- [12 — Sauvegarde et reprise](12-sauvegarde.md)
-- [13 — Référence des symboles](13-symboles.md)
+- [10 — Fin de mission et débriefing](10-fin-mission.md)
+- [11 — Sauvegarde et reprise](11-sauvegarde.md)
+- [12 — Référence des symboles](12-symboles.md)
 
 Ce manuel est en cours de rédaction.

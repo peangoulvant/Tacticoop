@@ -7,7 +7,7 @@ Il ne dispose pas d'une activation classique.
 
 ## Les ordres de navigation
 
-Sélectionnez le porte-avions pour afficher son chemin planifié sur la carte et son panel de navigation.
+Sélectionnez le porte-avions pour afficher son chemin planifié sur la carte et son panneau de navigation.
 
 Les commandes permettent de poursuivre la navigation, de l'arrêter ou de modifier son itinéraire.  
 Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix.
@@ -19,7 +19,7 @@ Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix
 
 ## Clôture du cycle
 
-Après avoir joué toutes vos unités sans avoir donné l'ordre au porte-avions, l'interface vous propose une dernière occasion de donner un ordre.
+Lorsque toutes vos unités ont été jouées sans ordre donné au porte-avions, l'interface propose une dernière occasion d'en donner un.
 
 > [!NOTE]
 > Cloturer le cycle sans donner l'ordre informera le porte-avions à maintenir son dernier ordre reçu.

@@ -26,4 +26,4 @@ Le jeu ne propose pas d'export ou d'import manuel de sauvegarde dans cette versi
 
 ---
 
-[Chapitre précédent](11-fin-mission.md) | [Chapitre suivant](13-symboles.md)
+[Chapitre précédent](10-fin-mission.md) | [Chapitre suivant](12-symboles.md)

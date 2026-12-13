@@ -27,4 +27,4 @@ Utilisez **Nouvelle partie** pour revenir à la préparation d'une mission.
 
 ---
 
-[Chapitre précédent](10-degats-reparations.md) | [Chapitre suivant](12-sauvegarde.md)
+[Chapitre précédent](09-degats-reparations.md) | [Chapitre suivant](11-sauvegarde.md)
