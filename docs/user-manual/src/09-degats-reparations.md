@@ -18,8 +18,6 @@ La commande **Réparer** permet de choisir un composant hors service et de confi
 
 ## Destruction
 
-`<mettre image ici>`
-
 Lorsqu'un bâtiment est détruit, il ne peut plus être utilisé. Une épave peut apparaître sur la carte et les événements connus sont consignés dans le journal.
 
 ---

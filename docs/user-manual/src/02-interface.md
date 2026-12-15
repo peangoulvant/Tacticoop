@@ -49,4 +49,4 @@ Le journal de bord permet de suivre les événements de la mission. Vous pourrez
 
 ![Journal de bord](./assets/journal.png)
 
-[Chapitre précédent — Introduction](01-introduction.md) | [Chapitre suivant — Préparation de la mission](03-preparation.md)
+[Chapitre précédent](01-introduction.md) | [Chapitre suivant](03-preparation.md)
