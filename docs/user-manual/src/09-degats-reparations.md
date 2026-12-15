@@ -2,9 +2,8 @@
 
 ## L'état du bâtiment
 
-`<mettre image ici>`
-
-La barre de vie représente les points de vie restants. Les composants sont signalés comme fonctionnels (`OK`) ou hors service (`HS`).
+La barre de vie représente les points de vie restants.  
+Les composants sont signalés comme fonctionnels (`OK`) ou hors service (`HS`).
 
 | Composant | Effet lorsqu'il est hors service |
 |---|---|
@@ -15,14 +14,7 @@ La barre de vie représente les points de vie restants. Les composants sont sign
 
 ## Réparation
 
-`<mettre image ici>`
-
 La commande **Réparer** permet de choisir un composant hors service et de confirmer sa remise en service. Elle ne restitue pas les points de vie perdus.
-
-Consultez le motif affiché si la commande est indisponible.
-
-> [!WARNING]
-> **Piège à éviter :** réparer un composant ne restitue pas les points de vie perdus.
 
 ## Destruction
 

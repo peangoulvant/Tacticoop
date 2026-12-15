@@ -1,4 +1,4 @@
-# Fin de mission et débriefing
+# Fin de mission et débriefing (en cours de rédaction)
 
 ## Le résultat
 
