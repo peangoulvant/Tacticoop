@@ -124,3 +124,12 @@
   .navy .content img { box-shadow: none; break-inside: avoid; }
   .navy .content blockquote { background: white; }
 }
+
+/* Reference symbols: transparent illustrations without screenshot framing. */
+.content img[src*="assets/symboles/"],
+.navy .content img[src*="assets/symboles/"] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
