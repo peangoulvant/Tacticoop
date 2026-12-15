@@ -4,37 +4,37 @@
 
 | Illustration | Signification |
 |---|---|
-| `<mettre image ici>` | Unité alliée |
-| `<mettre image ici>` | Zone suspecte |
-| `<mettre image ici>` | Contact identifié |
-| `<mettre image ici>` | Contact ancien |
-| `<mettre image ici>` | Épave visible |
+| <img src="./assets/symboles/unite-alliee.svg" alt="" width="144"> | Unité alliée |
+| <img src="./assets/symboles/zone-suspecte.svg" alt="" width="144"> | Zone suspecte |
+| <img src="./assets/symboles/contact-identifie.svg" alt="" width="144"> | Contact identifié |
+| <img src="./assets/symboles/contact-ancien.svg" alt="" width="144"> | Contact ancien |
+| <img src="./assets/symboles/epave.svg" alt="" width="144"> | Épave visible |
 
 ## Carte et navigation
 
 | Illustration | Signification |
 |---|---|
-| `<mettre image ici>` | Unité sélectionnée |
-| `<mettre image ici>` | Case accessible |
-| `<mettre image ici>` | Trajet de déplacement |
-| `<mettre image ici>` | Destination du porte-avions |
+| <img src="./assets/symboles/unite-selectionnee.svg" alt="" width="144"> | Unité sélectionnée |
+| <img src="./assets/symboles/case-accessible.svg" alt="" width="144"> | Case accessible |
+| <img src="./assets/symboles/trajet.svg" alt="" width="144"> | Trajet de déplacement |
+| <img src="./assets/symboles/destination.svg" alt="" width="144"> | Destination du porte-avions |
 
 ## Projectiles et leurres
 
 | Illustration | Signification |
 |---|---|
-| `<mettre image ici>` | Missile |
-| `<mettre image ici>` | Torpille |
-| `<mettre image ici>` | Leurre antimissile |
-| `<mettre image ici>` | Leurre antitorpille |
+| <img src="./assets/symboles/missile.svg" alt="" width="144"> | Missile |
+| <img src="./assets/symboles/torpille.svg" alt="" width="144"> | Torpille |
+| <img src="./assets/symboles/leurre-antimissile.svg" alt="" width="144"> | Leurre antimissile |
+| <img src="./assets/symboles/leurre-antitorpille.svg" alt="" width="144"> | Leurre antitorpille |
 
 ## Commandes générales
 
 | Illustration | Signification |
 |---|---|
-| `<mettre image ici>` | Zoom avant / arrière |
-| `<mettre image ici>` | Vue précédente / suivante |
-| `<mettre image ici>` | Terminer l'activation |
+| <img src="./assets/symboles/zoom.svg" alt="" width="144"> | Zoom avant / arrière |
+| <img src="./assets/symboles/vues.svg" alt="" width="144"> | Vue précédente / suivante |
+| <img src="./assets/symboles/fin-activation.svg" alt="" width="144"> | Terminer l'activation |
 | `?` | Manuel du joueur |
 
 ---
