@@ -14,6 +14,12 @@
 
 | Illustration | Signification |
 |---|---|
+|`image à mettre`| Mer profonde |
+|`image à mettre`| Mer normale |
+|`image à mettre`| Mer côtière |
+|`image à mettre`| Plage |
+|`image à mettre`| Plaine |
+|`image à mettre`| Montagne |
 | <img src="./assets/symboles/unite-selectionnee.svg" alt="" width="144"> | Unité sélectionnée |
 | <img src="./assets/symboles/case-accessible.svg" alt="" width="144"> | Case accessible |
 | <img src="./assets/symboles/trajet.svg" alt="" width="144"> | Trajet de déplacement |
