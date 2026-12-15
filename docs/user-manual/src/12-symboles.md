@@ -15,7 +15,7 @@
 | Illustration | Signification |
 |---|---|
 | <img src="./assets/symboles/mer-profonde.svg" alt="" width="144"> | Mer profonde |
-| <img src="./assets/symboles/mer-normale.svg" alt="" width="144"> | Mer normale |
+| <img src="./assets/symboles/mer-normale.svg" alt="" width="144"> | Mer classique |
 | <img src="./assets/symboles/mer-cotiere.svg" alt="" width="144"> | Mer côtière |
 | <img src="./assets/symboles/plage.svg" alt="" width="144"> | Plage |
 | <img src="./assets/symboles/plaine.svg" alt="" width="144"> | Plaine |

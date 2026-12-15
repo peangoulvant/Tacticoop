@@ -22,12 +22,12 @@ Le résultat d'un balayage est indiqué sur la carte et dans le journal de bord.
 |---|---|
 |Zone suspecte|Une zone jaune représente une information de position approximative.|
 |Contact identifié|Un contact identifié (contour rouge) indique une position connue au moment de sa détection.|
-|Contact ancien|Un contact ancien (contour rouge pointillé) ne représente pas nécessairement la position actuelle de l'unité. C'est un contact qui avait été identifié lors des cycles précédents.|
+|Contact ancien|Un contact ancien (contour rouge en pointillés) ne représente pas nécessairement la position actuelle de l'unité. C'est un contact qui avait été identifié lors des cycles précédents.|
 
 Les contacts peuvent être actualisés ou disparaître au fil des cycles.
 
 > [!TIP]
-> L'image ci-contre montre une zone suspecte jaune et d'un contact ancien. Est-ce la même unité hostile ? Ou bien une deuxième unité hostile caché ? Le balayage est la seule solution pour confirmer l'une des hypothèses.
+> L'image ci-dessous montre une zone suspecte jaune et un contact ancien. Est-ce la même unité hostile ? Ou bien une deuxième unité hostile cachée ? Un balayage peut apporter des informations supplémentaires, sans garantir l'identification d'un nouveau contact.
 
 ![Une zone suspecte et un contact ancien](./assets/suspect-zone.png)
 

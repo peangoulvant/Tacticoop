@@ -4,7 +4,7 @@
 
 Le panneau de commandes présente les actions disponibles dans l'encart **Tactique**.
 
-Durant son activation, le bâtiment doit adopter une posture d'attaque ou de défense. Il est également possible de ne pas jouer de posture durant l'activation.
+Durant son activation, un bâtiment peut adopter une posture d'attaque ou de défense. Ce choix est facultatif. Une seule action tactique peut être exécutée par activation.
 
 ![Liste des actions spéciales depuis le panneau de commandes](./assets/tactic-commands.png)
 

@@ -13,16 +13,16 @@ Les commandes permettent de poursuivre la navigation, de l'arrêter ou de modifi
 Lors d'un changement d'itinéraire, consultez l'aperçu et confirmez votre choix.
 
 > [!NOTE]
-> Un seul ordre peut être transmis au porte-avions par cycle, tant qu'aucune unité alliée n'est activée.
+> Un seul ordre peut être transmis au porte-avions par cycle, à condition qu'aucune autre activation ne soit en cours.
 
 ![Panneau de navigation du porte-avions](./assets/porte-avions.png)
 
 ## Clôture du cycle
 
-Lorsque toutes vos unités ont été jouées sans ordre donné au porte-avions, l'interface propose une dernière occasion d'en donner un.
+Lorsque toutes vos unités ont terminé leur activation sans ordre donné au porte-avions, l'interface propose une dernière occasion d'en donner un.
 
 > [!NOTE]
-> Clôturer le cycle sans donner l'ordre indique au porte-avions de maintenir son dernier ordre reçu.
+> Clôturer le cycle sans donner de nouvel ordre permet au porte-avions de maintenir le dernier ordre reçu.
 
 ![Dernière occasion avant la clôture du cycle](./assets/fin-porte-avions.png)
 

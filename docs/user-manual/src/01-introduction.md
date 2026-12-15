@@ -23,7 +23,7 @@ Composez votre force en fonction de la mission et du budget.
 
 ## Seul ou en équipe face à l'ordinateur
 
-Discutez des choix possibles; utilisez la carte et le journal de bord pour anticiper les menaces et mener à bien votre mission.  
+Discutez des choix possibles ; utilisez la carte et le journal de bord pour anticiper les menaces et mener à bien votre mission.  
 En équipe, les joueurs partagent une même interface de jeu et prennent leurs décisions collectivement.
 
 [Chapitre suivant — Présentation de l'interface](02-interface.md)
