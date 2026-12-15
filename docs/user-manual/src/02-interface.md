@@ -2,49 +2,51 @@
 
 ## Vue générale
 
-![Overview](./assets/overview_explained.png) 
+![Overview](./assets/overview-explained.png) 
 
 Cette page présente les principales zones de l'interface.
 
 ## La carte
 
 La carte tactique représente l'environnement maritime sous forme d'hexagones.  
-Chaque case représente un type de terrain, et peut comporter une unité ou une information connue du joueur.
+Chaque case représente un type de terrain et peut comporter une unité ou une information connue du joueur.
 
-![Overview](./assets/type_case.png) 
+![Types de case](./assets/type-case.png) 
 
 ## La force navale
 
-La force navale précédemment composée avant le début de la mission, est représentée sous forme de liste.  
+La force navale, composée avant le début de la mission, est représentée sous forme de liste.  
 Chaque bâtiment affiche :
-- son état d'action : 
-  - `Disponible`, lorsque le bâtiment est prêt à être utilisé;
-  - `En cours`, lorsqu'un joueur utilise le bâtiment pour effectuer des actions;
-  - `Activée`, lorsque le bâtiment a terminé ses actions et sera disponible au prochain cycle.
-- son état des systèmes : le bâtiment dispose de ses points de vie ainsi que l'état de ses composants (arbre de transmission, capteurs de détections, système d’armements, structure du navire)
-- son stock de munitions : missiles, torpilles et hélicoptères prêts à être déployé.
+- son état d'activation : 
+  - `Disponible`, lorsque le bâtiment est prêt à être utilisé ;
+  - `En cours`, lorsqu'un joueur utilise le bâtiment pour effectuer des actions ;
+  - `Activée`, lorsque le bâtiment a terminé ses actions et sera disponible au prochain cycle ;
+- son état général : les points de vie restants et l'état de ses composants (arbre de transmission, capteurs de détection, système d’armement, structure du navire) ;
+- son stock de munitions : missiles et torpilles ;
+- ses moyens embarqués : hélicoptères disponibles.
 
-![Force](./assets/force.png) 
+![Force navale](./assets/force.png) 
 
-## Le panel
+## Le panneau de commandes
 
-Le panel affiche les informations relatives au bâtiment sélectionné depuis la carte ou depuis l'encart Force.  
+Le panneau de commandes affiche les informations relatives au bâtiment sélectionné depuis la carte ou depuis l'encart Force.  
 Cette zone contient :
-- Les commandes du panel;
-  - les deux directions (`<` et `>`) pour basculer à l'autre entité (Exemple d'une leurre et d'un bâtiment dans une même case);
-  - L'action de terminer `>|` l'activation du bâtiment (l'équivalent de terminer son tour).
-- L'état du bâtiment avec sa barre de vie;
-- L'état de ses composants (arbre de transmission, capteurs de détections, système d’armements, structure du navire);
-- Son stock de munitions (missiles, torpilles et hélicos);
-- Son stock défensif (leurres anti-missile, leurres anti-torpille, munitions de défense aérienne);
-- La liste des actions (mobilité, détection et tactique).
+- les commandes générales :
+  - les deux flèches (`<` et `>`) pour basculer vers une autre entité (exemple d'un leurre et d'un bâtiment dans une même case) ;
+  - l'action de terminer l'activation du bâtiment `>|` (c'est l'équivalent de terminer son tour) ;
+- l'état du bâtiment avec sa barre de vie ;
+- l'état de ses composants (arbre de transmission, capteurs de détection, système d’armement, structure du navire) ;
+- le stock de munitions (missiles et torpilles) ;
+- les moyens embarqués (hélicoptères, dont le déploiement n'est pas disponible dans cette version) ;
+- les ressources défensives (leurres antimissile, leurres antitorpille, munitions de défense aérienne) ;
+- la liste des actions (mobilité, détection et tactique).
 
-![Panel](./assets/panel.png)
+![Panneau de commandes](./assets/panel.png)
 
 ## Le journal de bord
 
-Le journal de bord permet de suivre les événements de la mission. Vous pourrez ainsi exploiter les évènements passés pour anticiper vos prochaines manoeuvres.
+Le journal de bord permet de suivre les événements de la mission. Vous pourrez ainsi exploiter les événements passés pour anticiper vos prochaines manœuvres.
 
-![Panel](./assets/journal.png)
+![Journal de bord](./assets/journal.png)
 
-[Chapitre précédent — Introduction](01-introduction.md)
+[Chapitre précédent](01-introduction.md) | [Chapitre suivant](03-preparation.md)

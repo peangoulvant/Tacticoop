@@ -45,7 +45,7 @@ export function FleetPanel({ units }: { units: engine.Unit[] }) {
       }}
     >
       <Typography variant="h6" sx={{ mb: 1 }}>
-        Forces alliées
+        Force navale
       </Typography>
       <Box
         sx={{
