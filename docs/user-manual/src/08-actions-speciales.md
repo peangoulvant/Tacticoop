@@ -20,12 +20,10 @@ Le stock correspondant est diminué lors d'un lancement confirmé.
 
 ### Les projectiles
 
-Les projectiles évoluent sur la carte au fil de la partie. Un lancement ne signifie pas qu'un impact a déjà eu lieu.
+Les projectiles évoluent sur la carte au fil de la partie.  
+Un lancement ne signifie pas qu'un impact a déjà eu lieu.
 
 Consultez les symboles visibles et le journal de bord pour connaître les événements signalés par le jeu.
-
-> [!WARNING]
-> **Piège à éviter :** un lancement ne garantit pas l'impact.
 
 ## La posture de défense
 
