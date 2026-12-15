@@ -14,12 +14,12 @@
 
 | Illustration | Signification |
 |---|---|
-|`image à mettre`| Mer profonde |
-|`image à mettre`| Mer normale |
-|`image à mettre`| Mer côtière |
-|`image à mettre`| Plage |
-|`image à mettre`| Plaine |
-|`image à mettre`| Montagne |
+| <img src="./assets/symboles/mer-profonde.svg" alt="" width="144"> | Mer profonde |
+| <img src="./assets/symboles/mer-normale.svg" alt="" width="144"> | Mer normale |
+| <img src="./assets/symboles/mer-cotiere.svg" alt="" width="144"> | Mer côtière |
+| <img src="./assets/symboles/plage.svg" alt="" width="144"> | Plage |
+| <img src="./assets/symboles/plaine.svg" alt="" width="144"> | Plaine |
+| <img src="./assets/symboles/montagne.svg" alt="" width="144"> | Montagne |
 | <img src="./assets/symboles/unite-selectionnee.svg" alt="" width="144"> | Unité sélectionnée |
 | <img src="./assets/symboles/case-accessible.svg" alt="" width="144"> | Case accessible |
 | <img src="./assets/symboles/trajet.svg" alt="" width="144"> | Trajet de déplacement |
@@ -41,7 +41,7 @@
 | <img src="./assets/symboles/zoom.svg" alt="" width="144"> | Zoom avant / arrière |
 | <img src="./assets/symboles/vues.svg" alt="" width="144"> | Vue précédente / suivante |
 | <img src="./assets/symboles/fin-activation.svg" alt="" width="144"> | Terminer l'activation |
-| `?` | Manuel du joueur |
+| <img src="./assets/symboles/manuel.svg" alt="" width="144"> | Manuel du joueur |
 
 ---
 
