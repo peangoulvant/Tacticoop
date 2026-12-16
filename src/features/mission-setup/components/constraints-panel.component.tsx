@@ -31,7 +31,8 @@ function ConstraintCard({
         alignItems: 'flex-start',
         justifyContent: 'flex-start',
         gap: 1,
-        p: 1,
+        px: 1,
+        py: 'var(--setup-item-py)',
         textAlign: 'left',
         borderRadius: 1,
         border: 1,
@@ -78,7 +79,7 @@ export function ConstraintsPanel({ setup }: { setup: engine.MissionSetup }) {
       <Box
         sx={{
           display: 'grid',
-          gap: 1,
+          gap: 'calc(var(--setup-gap) / 2)',
           gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
         }}
       >
@@ -96,7 +97,7 @@ export function ConstraintsPanel({ setup }: { setup: engine.MissionSetup }) {
           );
         })}
       </Box>
-      <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: 'center' }}>
+      <Stack direction="row" spacing={1} sx={{ mt: 'var(--setup-head-mb)', alignItems: 'center' }}>
         <Typography variant="body2">Tirage aléatoire :</Typography>
         {Array.from({ length: max + 1 }, (_, count) => (
           <Button

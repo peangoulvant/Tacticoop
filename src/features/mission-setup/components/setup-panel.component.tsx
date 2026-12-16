@@ -12,14 +12,14 @@ export function SetupPanel({
   children: ReactNode;
 }) {
   return (
-    <Paper component="section" sx={{ p: { xs: 1.5, lg: 2 } }}>
+    <Paper component="section" sx={{ p: 'var(--setup-pad)' }}>
       <Box
         sx={{
           display: 'flex',
           alignItems: 'baseline',
           justifyContent: 'space-between',
           gap: 1,
-          mb: 1.5,
+          mb: 'var(--setup-head-mb)',
         }}
       >
         <Typography

@@ -33,7 +33,11 @@ export function MissionPanel({ setup }: { setup: engine.MissionSetup }) {
         }}
       >
         {engine.MISSIONS.map((m) => (
-          <ToggleButton key={m} value={m} sx={{ py: 1, border: 1, borderColor: 'divider' }}>
+          <ToggleButton
+            key={m}
+            value={m}
+            sx={{ py: 'calc(var(--setup-item-py) + 4px)', border: 1, borderColor: 'divider' }}
+          >
             {labels.missionLabel[m]}
           </ToggleButton>
         ))}
@@ -41,7 +45,7 @@ export function MissionPanel({ setup }: { setup: engine.MissionSetup }) {
       <Stack
         direction="row"
         spacing={1.5}
-        sx={{ mt: 1.5, alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
+        sx={{ mt: 'var(--setup-head-mb)', alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}
       >
         <Typography variant="body2" color="text.secondary">
           Difficulté de l’IA ennemie

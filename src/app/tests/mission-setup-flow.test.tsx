@@ -21,6 +21,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Ligne de la synthèse du dossier dont le texte (balises comprises) contient `text`. */
+function summaryLine(text: string) {
+  return screen.getByText((_, el) => el?.tagName === 'P' && !!el.textContent?.includes(text));
+}
+
 describe('préparation de mission', () => {
   it('bloque le lancement sans bâtiment, puis lance la mission et ouvre l’écran tactique', async () => {
     const user = userEvent.setup();
@@ -77,9 +82,9 @@ describe('préparation de mission', () => {
       'aria-pressed',
       'true',
     );
-    expect(screen.getByText('Expert', { selector: 'p' })).toBeInTheDocument();
+    expect(summaryLine('Difficulté : Expert')).toBeInTheDocument();
     await user.click(difficulties.getByRole('button', { name: 'Classique' }));
-    expect(screen.getByText('Classique', { selector: 'p' })).toBeInTheDocument();
+    expect(summaryLine('Difficulté : Classique')).toBeInTheDocument();
   });
 
   it('refuse un achat qui dépasse le budget et dit pourquoi, sans modifier la force', async () => {

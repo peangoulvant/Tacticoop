@@ -33,7 +33,7 @@ function ShipRow({
           md: '"icon info cost controls"',
         },
         px: 1,
-        py: { xs: 0.75, lg: 1 },
+        py: 'var(--setup-item-py)',
         borderRadius: 1,
         border: 1,
         borderColor: selected ? 'primary.main' : 'divider',
@@ -97,7 +97,7 @@ export function ForcePanel({ setup }: { setup: engine.MissionSetup }) {
           Le porte-avions est fourni par le scénario, hors budget.
         </Typography>
       )}
-      <Box sx={{ display: 'grid', gap: 0.75, mt: 1.5 }}>
+      <Box sx={{ display: 'grid', gap: 'calc(var(--setup-gap) / 2)', mt: 'var(--setup-head-mb)' }}>
         {engine.PURCHASABLE_CLASSES.map((cls) => (
           <ShipRow key={cls} shipClass={cls} setup={setup} available={budget.available} />
         ))}

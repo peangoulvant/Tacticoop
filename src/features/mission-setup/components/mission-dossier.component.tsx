@@ -7,9 +7,11 @@ import * as engine from '../../../engine';
 import * as assets from '../../../shared/assets.config';
 import * as labels from '../../../shared/ui.label';
 import { useGameStore } from '../../../store/game.store';
+import { COMPACT_HEIGHT_QUERY } from '../services/setup-density.config';
 import { newSeed } from '../services/random-seed.service';
 import { SetupPanel } from './setup-panel.component';
 
+/** Rubrique du briefing : titre au-dessus du texte, ou sur la même ligne en mode compact. */
 function Section({
   title,
   color,
@@ -19,12 +21,23 @@ function Section({
   color: string;
   children: ReactNode;
 }) {
+  const inlineWhenCompact = { display: 'block', [COMPACT_HEIGHT_QUERY]: { display: 'inline' } };
   return (
-    <Box sx={{ mb: 1.25 }}>
-      <Typography variant="overline" sx={{ color, fontWeight: 700, lineHeight: 1.6 }}>
+    <Box sx={{ mb: 'var(--setup-section-mb)' }}>
+      <Typography
+        variant="overline"
+        component="span"
+        sx={{
+          ...inlineWhenCompact,
+          color,
+          fontWeight: 700,
+          lineHeight: 1.5,
+          [COMPACT_HEIGHT_QUERY]: { display: 'inline', mr: 0.75 },
+        }}
+      >
         {title}
       </Typography>
-      <Typography variant="body2" component="div">
+      <Typography variant="body2" component="span" sx={inlineWhenCompact}>
         {children}
       </Typography>
     </Box>
@@ -57,7 +70,10 @@ function Briefing({ mission }: { mission: engine.MissionKind }) {
 function BigFigure({ value, label }: { value: number; label: string }) {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
-      <Typography component="span" sx={{ fontSize: '2.5rem', fontWeight: 700, lineHeight: 1 }}>
+      <Typography
+        component="span"
+        sx={{ fontSize: 'var(--setup-figure-size)', fontWeight: 700, lineHeight: 1 }}
+      >
         {value}
       </Typography>
       <Typography component="span" color="text.secondary">
@@ -77,7 +93,11 @@ function ForceLine({
   detail: string;
 }) {
   return (
-    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', py: 0.25 }}>
+    <Stack
+      direction="row"
+      spacing={1.5}
+      sx={{ alignItems: 'center', py: 'calc(var(--setup-item-py) / 4)' }}
+    >
       <Box
         component="img"
         src={assets.shipIcon[shipClass]}
@@ -99,7 +119,7 @@ function ForceLines({ setup }: { setup: engine.MissionSetup }) {
   const { ships } = engine.defaultConfig;
   const chosen = engine.PURCHASABLE_CLASSES.filter((cls) => setup.force[cls] > 0);
   return (
-    <Box sx={{ my: 1 }}>
+    <Box sx={{ my: 0.5 }}>
       {setup.mission === 'escort' && (
         <ForceLine
           shipClass="carrier"
@@ -137,10 +157,8 @@ function ForceSummary({ setup }: { setup: engine.MissionSetup }) {
       </Stack>
       <ForceLines setup={setup} />
       <Typography variant="body2">
-        <b>Mission :</b> {labels.missionLabel[setup.mission]}
-      </Typography>
-      <Typography variant="body2">
-        <b>Difficulté :</b> {labels.difficultyLabel[setup.difficulty]}
+        <b>Mission :</b> {labels.missionLabel[setup.mission]} · <b>Difficulté :</b>{' '}
+        {labels.difficultyLabel[setup.difficulty]}
       </Typography>
       <Stack
         direction="row"
@@ -201,12 +219,12 @@ export function MissionDossier({ setup }: { setup: engine.MissionSetup }) {
   return (
     <SetupPanel title="Dossier de mission">
       <Briefing mission={setup.mission} />
-      <Divider sx={{ my: 1.5 }} />
+      <Divider sx={{ my: 'var(--setup-head-mb)' }} />
       <ForceSummary setup={setup} />
-      <Divider sx={{ my: 1.5 }} />
+      <Divider sx={{ my: 'var(--setup-head-mb)' }} />
       {lastError && (
         // Refus du moteur (budget, contraintes…) : ici, dans le panneau toujours visible.
-        <Alert severity="error" sx={{ mb: 1.5 }}>
+        <Alert severity="error" sx={{ mb: 'var(--setup-head-mb)', py: 0 }}>
           {labels.errorMessage(lastError)}
         </Alert>
       )}
@@ -216,7 +234,7 @@ export function MissionDossier({ setup }: { setup: engine.MissionSetup }) {
         size="large"
         variant="contained"
         startIcon={<RocketLaunchIcon />}
-        sx={{ mt: 1.5, py: 1.25, fontWeight: 700 }}
+        sx={{ mt: 'var(--setup-head-mb)', py: 1, fontWeight: 700 }}
         disabled={blockers.length > 0}
         onClick={() => dispatch({ type: 'LAUNCH_MISSION', seed: newSeed() })}
       >

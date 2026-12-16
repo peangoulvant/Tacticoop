@@ -1,5 +1,6 @@
 import { Box, Container } from '@mui/material';
 import * as engine from '../../../engine';
+import { STICKY_DOSSIER_QUERY, setupDensityVars } from '../services/setup-density.config';
 import { ConstraintsPanel } from './constraints-panel.component';
 import { ForcePanel } from './force-panel.component';
 import { MissionDossier } from './mission-dossier.component';
@@ -17,26 +18,29 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
   return (
     <Container
       maxWidth={false}
-      sx={{ maxWidth: 1680, py: { xs: 1, md: 2 }, px: { xs: 1, md: 2, lg: 3 } }}
+      sx={{
+        ...setupDensityVars,
+        maxWidth: 1680,
+        py: 'var(--setup-gap)',
+        px: { xs: 1, md: 2, lg: 3 },
+      }}
     >
       <SetupBanner />
-      <Box sx={{ mt: 1 }}>
-        <ResumeBanner />
-      </Box>
+      <ResumeBanner />
       <Box
         sx={{
           display: 'grid',
-          gap: { xs: 1.5, lg: 2 },
+          gap: 'var(--setup-gap)',
           alignItems: 'start',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 13fr) minmax(0, 7fr)' },
         }}
       >
-        <Box sx={{ display: 'grid', gap: { xs: 1.5, lg: 2 }, minWidth: 0 }}>
+        <Box sx={{ display: 'grid', gap: 'var(--setup-gap)', minWidth: 0 }}>
           {/* Mission et contraintes côte à côte dès `lg` : gagne une rangée de hauteur. */}
           <Box
             sx={{
               display: 'grid',
-              gap: { xs: 1.5, lg: 2 },
+              gap: 'var(--setup-gap)',
               gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 3fr)' },
             }}
           >
@@ -47,11 +51,11 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
         </Box>
         <Box
           sx={{
-            // Dossier fixe pendant le défilement seulement si la fenêtre est assez haute pour le
-            // contenir : sinon le bouton de lancement serait coupé.
-            '@media (min-width: 900px) and (min-height: 760px)': {
+            // Dossier fixe pendant le défilement dès 600 px de haut : en mode compact il
+            // mesure environ 500 px, le bouton de lancement n'est donc jamais coupé.
+            [STICKY_DOSSIER_QUERY]: {
               position: 'sticky',
-              top: 16,
+              top: 'var(--setup-gap)',
             },
           }}
         >
