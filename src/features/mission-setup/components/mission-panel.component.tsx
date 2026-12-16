@@ -25,7 +25,12 @@ export function MissionPanel({ setup }: { setup: engine.MissionSetup }) {
         value={setup.mission}
         onChange={(_, mission) => mission && dispatch({ type: 'SELECT_MISSION', mission })}
         aria-label="Mission"
-        sx={{ gap: 1, '& .MuiToggleButton-root': { borderRadius: 1, ...selectedStyle } }}
+        sx={{
+          gap: 1,
+          // Étroit (deux panneaux côte à côte) : les missions s'empilent.
+          flexDirection: { xs: 'row', lg: 'column' },
+          '& .MuiToggleButton-root': { borderRadius: 1, ...selectedStyle },
+        }}
       >
         {engine.MISSIONS.map((m) => (
           <ToggleButton key={m} value={m} sx={{ py: 1, border: 1, borderColor: 'divider' }}>

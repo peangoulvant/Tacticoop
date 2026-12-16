@@ -32,8 +32,17 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
         }}
       >
         <Box sx={{ display: 'grid', gap: { xs: 1.5, lg: 2 }, minWidth: 0 }}>
-          <MissionPanel setup={setup} />
-          <ConstraintsPanel setup={setup} />
+          {/* Mission et contraintes côte à côte dès `lg` : gagne une rangée de hauteur. */}
+          <Box
+            sx={{
+              display: 'grid',
+              gap: { xs: 1.5, lg: 2 },
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 3fr)' },
+            }}
+          >
+            <MissionPanel setup={setup} />
+            <ConstraintsPanel setup={setup} />
+          </Box>
           <ForcePanel setup={setup} />
         </Box>
         <Box

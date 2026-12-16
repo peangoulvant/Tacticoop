@@ -75,7 +75,13 @@ export function ConstraintsPanel({ setup }: { setup: engine.MissionSetup }) {
         </Typography>
       }
     >
-      <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 1,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+        }}
+      >
         {engine.CONSTRAINTS.map((c) => {
           const selected = setup.constraints.includes(c);
           return (
