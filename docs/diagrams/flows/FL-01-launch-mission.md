@@ -1,6 +1,6 @@
 # FL-01 — Préparer et lancer une mission
 
-**Déclencheur :** le joueur configure la mission puis confirme le récapitulatif.
+**Déclencheur :** le joueur configure la mission puis lance depuis le dossier de mission.
 
 **Code couleur :**  
 🟦 Interface · 🟩 Moteur · 🟪 Store · 🟧 Persistance · ⬜ Résultat / Autre
@@ -9,7 +9,7 @@
 flowchart LR
     A["`**Choisir mission, contraintes et force**<br>—<br>*MissionSetupScreen*`"]
     B["`**Mettre à jour la préparation**<br>—<br>*dispatch / executePreparationCommand*`"]
-    C["`**Confirmer le lancement**<br>—<br>*Recap / LAUNCH_MISSION*`"]
+    C["`**Confirmer le lancement**<br>—<br>*MissionDossier / LAUNCH_MISSION*`"]
     D{"`**Lancement autorisé ?**<br>—<br>*launchBlockers*`"}
     R["`**Afficher le motif**`"]
     E["`**Générer carte et forces**<br>—<br>*launchMission*`"]
@@ -45,7 +45,7 @@ flowchart LR
 |---|---|
 | Configurer | [mission-setup-screen.component.tsx](../../../src/features/mission-setup/components/mission-setup-screen.component.tsx) : `MissionSetupScreen` |
 | Préparer | [preparation-commands.service.ts](../../../src/engine/core/preparation-commands.service.ts) : `executePreparationCommand` |
-| Confirmer | [recap.component.tsx](../../../src/features/mission-setup/components/recap.component.tsx) : `Recap / newSeed` |
+| Confirmer | [mission-dossier.component.tsx](../../../src/features/mission-setup/components/mission-dossier.component.tsx) : `MissionDossier`<br>[random-seed.service.ts](../../../src/features/mission-setup/services/random-seed.service.ts) : `newSeed` |
 | Valider | [setup.service.ts](../../../src/engine/missions/setup.service.ts) : `launchBlockers` |
 | Générer | [launch.service.ts](../../../src/engine/missions/launch.service.ts) : `launchMission` |
 | Publier | [game.store.ts](../../../src/store/game.store.ts) : `dispatch` |
