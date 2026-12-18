@@ -74,7 +74,7 @@ Interface : `ResumeBanner` (écran de préparation) et `SaveStatus` (barre du ha
 - La sauvegarde contient l'**état réel**, donc la cible interne des contacts (`source`) comme les unités hostiles ; elle n'est jamais exposée telle quelle à l'interface (qui passe par `observeFriend()`), et son journal n'en contient aucune trace (testé). L'état du générateur de hasard est conservé dans `MissionState.rngState` : voir « État du hasard » dans [MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md).
 
 > [!NOTE]
-> **Évolution décidée (AB-66, RETEX R-01).** Les identifiants stables et les destinations persistantes imposent une nouvelle version du schéma, **sans migration** (sauvegardes antérieures traitées comme absentes). La vitesse d'animation n'est jamais persistée (AB-62).
+> **Évolution décidée (AB-66, RETEX R-01).** Les identifiants stables et les destinations persistantes imposent une nouvelle version du schéma, **sans migration** (sauvegardes antérieures traitées comme absentes). Le schéma v15 est anticipé dès le premier incrément (identifiants, champs d'événements, destination des unités) pour ne monter la version qu'une fois. La vitesse d'animation n'est jamais persistée (AB-62).
 
 ## Limite connue
 
