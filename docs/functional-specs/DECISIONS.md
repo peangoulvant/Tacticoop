@@ -8,7 +8,7 @@ Ce registre centralise les choix restant à arbitrer. Les SF-01 à SF-08 décriv
 
 Ces décisions sont retenues pour la v1.0 ; les chiffres sont des **paramètres provisoires configurables**, à équilibrer par les tests, sans prétention de réalisme militaire. Retenu ne veut pas dire validé définitivement : les éléments `PROPOSÉ` (valeurs de tir, de torpille et de panne ; comportements de l'IA) attendent la confirmation du propriétaire, en jeu ou par équilibrage (liste dans le [registre Game Design](../game-design/DECISIONS.md#décisions-acquises--ne-pas-rouvrir)).
 
-- **D-01 / D-02 — Projectiles :** *(révisé par AB-58 et AB-57)* tous les missiles et torpilles présents sur la carte progressent après chaque action exécutée, alliée ou hostile, et une fois de plus à la clôture du cycle ; la fin d'une activation, les activations ennemies restantes et la navigation automatique du porte-avions ne déclenchent pas de progression propre. Défenses et impacts sont résolus selon les règles existantes.
+- **D-01 / D-02 — Projectiles :** *(révisé par AB-58 et AB-57 ; confirmé par AB-61)* tous les missiles et torpilles présents sur la carte progressent après chaque action exécutée, alliée ou hostile, et une fois de plus à la clôture du cycle ; la fin d'une activation, les activations ennemies restantes et la navigation automatique du porte-avions ne déclenchent pas de progression propre. Défenses et impacts sont résolus selon les règles existantes.
 - **D-03 — Catalogue :** FREMM multimission (35 points, 110 PV, mouvement 3, 4 missiles, 4 torpilles, 1 hélicoptère ASM) ; frégate DA (25 points, 100 PV, mouvement 3, 6 missiles, 2 torpilles, 1 hélicoptère) ; frégate ASM (25 points, 100 PV, mouvement 3, 2 missiles, 6 torpilles, 2 hélicoptères) ; sous-marin (50 points, 80 PV, mouvement 2, 0 missile, 4 torpilles) ; porte-avions de scénario hors budget (200 PV, navigation automatique 0 à 2 hexagones). Mouvement exprimé en hexagones. Les dotations sont des stocks initiaux de test.
 - **Spécialisations :** FREMM plus chère et polyvalente ; DA et ASM de même coût ; défense antiaérienne supérieure pour DA, torpilles et hélicoptères supplémentaires pour ASM. Les capacités de défense (stocks de défense active et de leurres) sont arbitrées (AB-59, AB-60). **Un seul hélicoptère est utilisable à la fois par frégate** : le second d'une ASM est en réserve et peut remplacer le premier après destruction, en conservant les règles existantes d'activation et de récupération.
 - **D-05 — Armes (valeurs actuelles, `PROPOSÉ`, équilibrage G-03.1.5) :** missile : portée 8 hexagones, progression de 2 hexagones, dégâts 30 à 50 PV (moyenne 40), impact 75 % ; torpille : portée 4 hexagones (AB-53), autonomie 6, progression de 1 hexagone, dégâts 40 à 60 PV (moyenne 50), impact 70 %. Pannes, coque, interception et leurres : AB-54, AB-55, AB-59, AB-60. *Historique : à l'origine, dégâts fixes de 40 PV (missile) et 50 PV (torpille) ; portée de la torpille 5, puis 3 (AB-43), puis 4 (AB-53) ; plages de dégâts depuis AB-47.*
@@ -35,6 +35,18 @@ Ces décisions sont retenues pour la v1.0 ; les chiffres sont des **paramètres 
 
 Les éléments non précisés ci-dessus ou dans le [registre Game Design](../game-design/DECISIONS.md) (cas limites de l'IA et de la détection, par exemple) ne sont pas automatiquement validés.
 
+## Arbitrages — RETEX R-01 (AB-61 à AB-66)
+
+- **Temporalité et résolution (AB-61 ; R-02.1, R-02.3, R-02.7) :** AB-58 maintenu sans révision ; résolution des projectiles probabiliste, abstraite et ludique ; missiles et torpilles conservés comme entités mobiles sur la carte. Aucune valeur ne change.
+- **Restitution animée (AB-62 ; R-02.2, R-02.4, R-02.8 à R-02.10) :** couche de présentation indépendante du moteur, automatique et chronologique, pour tous les événements visibles, lancements et déploiements compris ; interactions bloquées pendant l'animation ; vitesse ×1 (défaut) ou ×2 dans le menu supérieur, sans persistance. Détail dans le [registre Game Design](../game-design/DECISIONS.md), G-06.7 et SF-03 §5bis.
+- **Identifiants (AB-63 ; R-02.5, R-02.11) :** `F001`, `H001`, `MSL-F001`, `MSL-H001`, `TPL-F001`, `TPL-H001` ; stables, attribués à l'initialisation (unités) ; identifiants hostiles révélés à l'identification ; zones suspectes sans identifiant public ; nuances de jaune pour les chevauchements. Révise AB-21, AB-23, AB-26 et l'étiquette d'AB-30 (SF-04, SF-07).
+- **Journal interactif (AB-64 ; R-02.12) :** identifiants cliquables, filtre des événements directement associés, aucun replay. Révise AB-56 (colonne « Unité », absence de filtre).
+- **Destinations et mobilité (AB-65 ; R-02.6, R-02.13) :** destination persistante, trois statuts, trois commandes de Mobilité (Poursuivre, Modifier la destination, Immobiliser), une par activation, trajet planifié affiché à la sélection ; règles du porte-avions conservées. Remplace l'action « Déplacement » (SF-02 §6, SF-03 §1).
+- **Sauvegarde (AB-66 ; R-02.14) :** nouveau schéma versionné, sans migration ni rétrocompatibilité.
+
+Ces arbitrages sont **documentés mais non implémentés** : la [matrice de traçabilité](../TRACEABILITY.md) les suit. Leurs points résiduels sont D-15 à D-17.
+
+
 ## Priorité 1 — Cohérence des règles et version jouable
 
 | ID | Références | Sujet | Déjà arbitré | Reste à décider |
@@ -50,10 +62,13 @@ Les éléments non précisés ci-dessus ou dans le [registre Game Design](../gam
 |---|---|---|---|---|
 | D-09 | G-08, SF-04 | Balayage et discrétion, obstacles, types de mer, contacts anciens. | Surcroît du sous-marin côtier pour la veille (AB-22, principe AB-15) ; contacts anciens (AB-27) ; aucun effet de discrétion du balayage en v1.0 (AB-29). | Effets des obstacles et des types de mer sur la détection. |
 | D-10 | G-09, SF-05 | Passage répété dans la zone d'un leurre ; nouvelle tentative d'interception après échec. | **Clôturée.** Un seul test par couple projectile et leurre ; nouvelle tentative d'interception à un cycle ultérieur (AB-60, G-09.9.11). | Aucune. |
-| D-11 | G-12, SF-07 | Catalogue des événements, champs du journal, synthèses, parcours historique. | Journal en tableau (AB-56) ; événements de contact (AB-21) et de balayage (AB-28). | Synthèses de cycle ; niveau de détail du parcours historique. |
+| D-11 | G-12, SF-07 | Catalogue des événements, champs du journal, synthèses, parcours historique. | Journal en tableau (AB-56) ; événements de contact (AB-21) et de balayage (AB-28) ; journal interactif, filtre par identifiant, aucun replay (AB-64). | Synthèses de cycle ; niveau de détail du parcours historique. |
 | D-12 | G-12, G-13, SF-08 | Statistiques factuelles, révélation des événements ennemis après la mission, conservation des résultats. | — | Tout le sujet. |
 | D-13 | G-10, SF-06 | Sélection et départage des unités ennemies, cibles, comportements sans contact. | Symétrie avec le joueur, météo seule contrainte commune, renseignements de départ, choix de l'unité, tour par tour (AB-35 à AB-40) ; algorithme de trajectoire (AB-42). **`PROPOSÉ`, à valider en jeu** : balayage (AB-40, AB-42), engagement (AB-50), réparation (AB-55), leurres (AB-60). | Réaction aux contacts anciens ; Classique / Expert (D-08) ; validation en jeu des comportements `PROPOSÉ`. |
 | D-14 | SF-04 à SF-08 | Confirmer ou amender les choix de présentation et de consultation proposés dans les SF (zones, fiches, confirmations, journal, bilan, retour au menu). | Affichage des contacts (AB-23) ; déroulé du balayage (AB-30). | Autres choix de présentation proposés dans les SF. |
+| D-15 | G-06, SF-03, SF-07 | Restitution animée : contrôle de vitesse pendant l'animation, durée de 4 secondes du retour du balayage (AB-30), réinitialisation de la vitesse, ordre avec l'écran de fin, reprise pendant une animation (GD-12). | Principe, périmètre, blocage, vitesses ×1 et ×2, absence de persistance (AB-62). | Les cinq points listés. |
+| D-16 | G-05, G-08, G-12, SF-04, SF-07 | Identifiants et journal interactif : numérotation (ordre des `H`, compteur des projectiles), identifiants du porte-avions, des sous-marins et des leurres, identification d'office d'un projectile hostile, « événements directement associés », nuances de jaune et tracé (GD-13). | Nomenclature, stabilité, révélation, zones sans identifiant, filtrage, absence de replay (AB-63, AB-64). | Les points listés. |
+| D-17 | G-07, SF-02, SF-03 | Mobilité : effet de « Modifier la destination » sur la position, distance maximale d'une destination, devenir de la destination après interruption ou route bloquée, destination sur un ennemi non détecté, IA, état initial, annulation d'un ordre confirmé du porte-avions (GD-14). | Destination persistante, trois statuts, trois commandes, une par activation, trajet planifié (AB-65). | Les points listés. |
 
 ## Cohérence documentaire repérée
 
@@ -62,6 +77,11 @@ Les éléments non précisés ci-dessus ou dans le [registre Game Design](../gam
 - **G-13 / G-03 / SF-08 :** l'arrivée en B ne clôt pas la mission avant la résolution des phases encore applicables. L'ancienne mention « à définir » sur le principe de cette vérification est obsolète ; D-02 concerne uniquement la progression de projectile supplémentaire.
 - **G-06 / G-09 :** la progression après chaque séquence alliée/réaction ennemie, validée à l'origine, est **remplacée par la progression après chaque action exécutée (AB-58)**.
 - **SF-06 / SF-01 :** les seules difficultés v1.0 sont **Classique** et **Expert**.
+- **AB-26 / AB-23 / AB-21 / AB-28 / AB-30 / SF-04 §5bis :** les étiquettes `C-n` (zones et contacts identifiés), les quatre teintes ambre selon le numéro et l'étiquette « F C-n » / « SM C-n » sont **remplacées** par des zones sans identifiant public, des nuances de jaune et l'identifiant hostile révélé à l'identification (AB-63). Ne pas implémenter l'ancienne variante.
+- **AB-56 / SF-07 :** « jamais une unité hostile » dans la colonne Unité et « pas de filtre » sont **remplacés** par AB-64 : unité hostile identifiée autorisée, filtre par identifiant autorisé.
+- **AB-58 / G-07 / SF-02 §6 / SF-03 §1 :** l'action « Déplacement » est **remplacée** par les trois commandes de Mobilité d'AB-65 ; le créneau, la limite d'une commande par activation et la progression des projectiles restent ceux d'AB-58.
+- **AB-30 :** la durée fixe de 4 secondes du retour du balayage est **à confronter** aux vitesses ×1 et ×2 (D-15) ; aucune valeur n'est fixée ici.
+
 
 ## Règle de lecture
 

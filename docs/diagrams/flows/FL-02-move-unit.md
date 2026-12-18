@@ -58,6 +58,12 @@ flowchart LR
 `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Le « Déplacement » est remplacé par trois commandes de Mobilité (Poursuivre, Modifier la destination, Immobiliser) et une **destination persistante**, une seule commande par activation (AB-65).
+> - Le trajet planifié est affiché dès la sélection de l'unité, avec le mécanisme du porte-avions.
+> - Points ouverts : effet de « Modifier la destination » sur la position, devenir de la destination après « Déplacement interrompu » (GD-14).
+
 **Références :**  
 - [SF-02 §6–7](../../functional-specs/SF-02.md)
 - [SF-03](../../functional-specs/SF-03.md)

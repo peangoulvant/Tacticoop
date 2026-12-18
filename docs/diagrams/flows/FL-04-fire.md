@@ -68,6 +68,11 @@ flowchart LR
 `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Le moteur résout le tir, puis une **restitution animée indépendante du moteur** rejoue le lancement et les événements visibles, interactions bloquées (AB-62).
+> - Le projectile reçoit un identifiant stable (`MSL-F001`, `TPL-H001`…) à sa création (AB-63). Résolution probabiliste et projectile mobile conservés (AB-61).
+
 **Références :**  
 - [SF-05](../../functional-specs/SF-05.md)
 - [G-09](../../game-design/G-09.md)

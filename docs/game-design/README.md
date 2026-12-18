@@ -18,7 +18,7 @@ Les chapitres décrivent les règles retenues, sans détailler le déroulement d
 | [G-03](G-03.md) | Scénarios |
 | [G-04](G-04.md) | Carte et coordonnées |
 | [G-05](G-05.md) | Forces et unités |
-| [G-06](G-06.md) | Cycles tactiques et activations |
+| [G-06](G-06.md) | Cycles tactiques, activations et restitution animée |
 | [G-07](G-07.md) | Actions des unités |
 | [G-08](G-08.md) | Détection et brouillard de guerre |
 | [G-09](G-09.md) | Système de combat naval |
