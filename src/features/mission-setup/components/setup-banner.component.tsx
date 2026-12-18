@@ -1,17 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import * as assets from '../../../shared/assets.config';
 
-/*
- * L'image d'origine fait 3:1 : en `cover` sur la largeur de la page, elle serait haute de plus de
- * 500 px ; réduite à 150–200 px, elle coupait l'ancre et les hexagones du logo. La bannière est donc
- * composée de deux couches :
- *  - le décor (vagues, repères) : les bords gauche et droit de l'image, agrandis pour remplir la
- *    largeur et estompés vers le centre (ils ne contiennent aucun élément du logo) ;
- *  - le visuel principal : l'image entière, centrée, à ses proportions, calée à la hauteur de la
- *    bannière. Seules ses marges décoratives (haut et bas) sont rognées.
- * Le dégradé vers le fond de l'application ne touche que le bas, sous les hexagones.
- */
-
 /** Part de la hauteur de l'image conservée (de 12 % à 82 %) : le logo occupe de 23 % à 72 %. */
 const VISIBLE_RATIO = 0.7;
 const VISIBLE_TOP = 0.12;

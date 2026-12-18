@@ -1,4 +1,4 @@
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import * as engine from '../../../engine';
@@ -6,6 +6,56 @@ import * as assets from '../../../shared/assets.config';
 import { useGameStore } from '../../../store/game.store';
 import { BudgetBar } from './budget-bar.component';
 import { SetupPanel } from './setup-panel.component';
+
+type ScopedChipProps = {
+  label: string;
+  value: string | number;
+};
+
+export function ScopedChip({ label, value }: ScopedChipProps) {
+  const isZero = value === 0;
+
+  return (
+    <Box
+      sx={{
+        display: 'inline-flex',
+        borderRadius: 10,
+        overflow: 'hidden',
+        border: 1,
+        borderColor: 'divider',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <Typography
+        variant="caption"
+        sx={{
+          px: 1,
+          py: 0.25,
+          bgcolor: 'background.paper',
+          color: isZero ? 'text.disabled' : 'text.primary',
+        }}
+      >
+        {label}
+      </Typography>
+
+      <Typography
+        variant="caption"
+        sx={{
+          minWidth: '3ch',
+          px: 1,
+          py: 0.25,
+          textAlign: 'center',
+          fontWeight: 600,
+          fontVariantNumeric: 'tabular-nums',
+          bgcolor: isZero ? 'action.selected' : 'primary.dark',
+          color: isZero ? 'text.secondary' : 'primary.contrastText',
+        }}
+      >
+        {value}
+      </Typography>
+    </Box>
+  );
+}
 
 /** Ligne compacte d'un bâtiment : silhouette, fiche, coût et quantité ; les valeurs viennent de la configuration. */
 function ShipRow({
@@ -54,9 +104,19 @@ function ShipRow({
           {spec.label}
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-          {spec.description} PV {spec.maxHp} · Mvt {spec.movement} · {spec.missiles} missiles ·{' '}
-          {spec.torpedoes} torpilles · {spec.helicopters} hélico.
+          {spec.description}
         </Typography>
+        <Stack spacing={1} direction="row">
+          <ScopedChip label="PV" value={spec.maxHp} />
+          <ScopedChip label="Mouvement" value={spec.movement} />
+          <ScopedChip label="Missiles" value={spec.missiles} />
+          <ScopedChip label="Torpilles" value={spec.torpedoes} />
+          <ScopedChip label="Hélico" value={spec.helicopters} />
+        </Stack>
+        {/* <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+          PV {spec.maxHp} - Mouvement {spec.movement} - {spec.missiles} missiles -{' '}
+          {spec.torpedoes} torpilles - {spec.helicopters} hélico.
+        </Typography> */}
       </Box>
       <Typography
         sx={{ gridArea: 'cost', fontWeight: 600, minWidth: 56 }}
@@ -95,11 +155,6 @@ export function ForcePanel({ setup }: { setup: engine.MissionSetup }) {
   return (
     <SetupPanel title="Force navale">
       <BudgetBar setup={setup} />
-      {setup.mission === 'escort' && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-          Le porte-avions est fourni par le scénario, hors budget.
-        </Typography>
-      )}
       <Box
         sx={{
           flex: '1 1 auto',
