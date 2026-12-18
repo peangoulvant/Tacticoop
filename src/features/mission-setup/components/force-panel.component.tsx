@@ -30,7 +30,7 @@ export function ScopedChip({ label, value }: ScopedChipProps) {
         variant="caption"
         sx={{
           px: 1,
-          py: 0.25,
+          py: 0,
           bgcolor: 'background.paper',
           color: isZero ? 'text.disabled' : 'text.primary',
         }}
@@ -43,7 +43,7 @@ export function ScopedChip({ label, value }: ScopedChipProps) {
         sx={{
           minWidth: '3ch',
           px: 1,
-          py: 0.25,
+          py: 0,
           textAlign: 'center',
           fontWeight: 600,
           fontVariantNumeric: 'tabular-nums',
@@ -103,20 +103,27 @@ function ShipRow({
         <Typography component="div" sx={{ fontWeight: 600, lineHeight: 1.2 }}>
           {spec.label}
         </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-          {spec.description}
-        </Typography>
-        <Stack spacing={1} direction="row">
-          <ScopedChip label="PV" value={spec.maxHp} />
-          <ScopedChip label="Mouvement" value={spec.movement} />
-          <ScopedChip label="Missiles" value={spec.missiles} />
-          <ScopedChip label="Torpilles" value={spec.torpedoes} />
-          <ScopedChip label="Hélico" value={spec.helicopters} />
-        </Stack>
-        {/* <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-          PV {spec.maxHp} - Mouvement {spec.movement} - {spec.missiles} missiles -{' '}
-          {spec.torpedoes} torpilles - {spec.helicopters} hélico.
-        </Typography> */}
+        {/* Description et caractéristiques sur une ligne tant que la place le permet (gain de hauteur). */}
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            columnGap: 1.5,
+            rowGap: 0.25,
+          }}
+        >
+          <Typography variant="caption" color="text.secondary">
+            {spec.description}
+          </Typography>
+          <Stack direction="row" spacing={0.75} sx={{ flexWrap: 'wrap', rowGap: 0.25 }}>
+            <ScopedChip label="PV" value={spec.maxHp} />
+            <ScopedChip label="Mouvement" value={spec.movement} />
+            <ScopedChip label="Missiles" value={spec.missiles} />
+            <ScopedChip label="Torpilles" value={spec.torpedoes} />
+            <ScopedChip label="Hélico" value={spec.helicopters} />
+          </Stack>
+        </Box>
       </Box>
       <Typography
         sx={{ gridArea: 'cost', fontWeight: 600, minWidth: 56 }}

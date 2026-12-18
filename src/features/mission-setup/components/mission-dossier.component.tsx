@@ -141,12 +141,11 @@ function ForceSummary({ setup }: { setup: engine.MissionSetup }) {
         Synthèse de la force
       </Typography>
       <Stack direction="row" sx={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-        {
-          setup.mission === 'escort' ?
-            <BigFigure value={engine.shipCount(setup)} label="bâtiment(s) d'escorte" />
-          :
-            <BigFigure value={engine.shipCount(setup)} label="bâtiment(s)" />
-        }
+        {setup.mission === 'escort' ? (
+          <BigFigure value={engine.shipCount(setup)} label="bâtiment(s) d'escorte" />
+        ) : (
+          <BigFigure value={engine.shipCount(setup)} label="bâtiment(s)" />
+        )}
         <BigFigure
           value={budget.overrun ? -budget.overrun : budget.available}
           label={budget.overrun ? 'pts en dépassement' : 'pts libres'}
