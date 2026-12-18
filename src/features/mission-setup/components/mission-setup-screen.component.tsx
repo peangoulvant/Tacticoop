@@ -1,6 +1,6 @@
 import { Box, Container } from '@mui/material';
 import * as engine from '../../../engine';
-import { STICKY_DOSSIER_QUERY, setupDensityVars } from '../services/setup-density.config';
+import { setupLayoutVars } from '../services/setup-layout.config';
 import { ConstraintsPanel } from './constraints-panel.component';
 import { ForcePanel } from './force-panel.component';
 import { MissionDossier } from './mission-dossier.component';
@@ -9,17 +9,22 @@ import { ResumeBanner } from './resume-banner.component';
 import { SetupBanner } from './setup-banner.component';
 
 /**
- * Préparation de mission (SF-01) sur une seule page : trois panneaux de configuration (≈ 65 %) et le
- * dossier de mission (≈ 35 %). Sous le seuil `md` (900 px de largeur CSS, quelle que soit la taille
- * physique de l'écran), tout passe sur une colonne et le dossier suit les panneaux. L'écran
- * n'affiche que ce que le moteur calcule.
+ * Préparation de mission (SF-01) sur une seule page, calée sur la hauteur de la fenêtre : la page
+ * occupe au moins `100dvh` et sa grille prend tout l'espace restant sous la bannière. La colonne de
+ * gauche (mission + contraintes, puis force navale) et le dossier de mission s'étirent donc jusqu'au
+ * même bas, avec le bouton de lancement en pied de dossier. Si le contenu dépasse la fenêtre, la page
+ * grandit et défile naturellement. Largeur : deux colonnes (≈ 65 / 35) dès `md`, une seule en dessous.
+ * L'écran n'affiche que ce que le moteur calcule.
  */
 export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
   return (
     <Container
       maxWidth={false}
       sx={{
-        ...setupDensityVars,
+        ...setupLayoutVars,
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100dvh',
         maxWidth: 1680,
         py: 'var(--setup-gap)',
         px: { xs: 1, md: 2, lg: 3 },
@@ -29,14 +34,22 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
       <ResumeBanner />
       <Box
         sx={{
+          flex: '1 1 auto',
           display: 'grid',
           gap: 'var(--setup-gap)',
-          alignItems: 'start',
           gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 13fr) minmax(0, 7fr)' },
         }}
       >
-        <Box sx={{ display: 'grid', gap: 'var(--setup-gap)', minWidth: 0 }}>
-          {/* Mission et contraintes côte à côte dès `lg` : gagne une rangée de hauteur. */}
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 'var(--setup-gap)',
+            minWidth: 0,
+            // Mission et contraintes à leur hauteur ; la force navale reçoit le reste.
+            gridTemplateRows: 'auto 1fr',
+          }}
+        >
+          {/* Mission et contraintes côte à côte dès `lg`. */}
           <Box
             sx={{
               display: 'grid',
@@ -49,18 +62,7 @@ export function MissionSetupScreen({ setup }: { setup: engine.MissionSetup }) {
           </Box>
           <ForcePanel setup={setup} />
         </Box>
-        <Box
-          sx={{
-            // Dossier fixe pendant le défilement dès 600 px de haut : en mode compact il
-            // mesure environ 500 px, le bouton de lancement n'est donc jamais coupé.
-            [STICKY_DOSSIER_QUERY]: {
-              position: 'sticky',
-              top: 'var(--setup-gap)',
-            },
-          }}
-        >
-          <MissionDossier setup={setup} />
-        </Box>
+        <MissionDossier setup={setup} />
       </Box>
     </Container>
   );

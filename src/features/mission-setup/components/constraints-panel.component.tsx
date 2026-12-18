@@ -80,7 +80,7 @@ export function ConstraintsPanel({ setup }: { setup: engine.MissionSetup }) {
         sx={{
           display: 'grid',
           gap: 'calc(var(--setup-gap) / 2)',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(max(190px, 45%), 1fr))',
         }}
       >
         {engine.CONSTRAINTS.map((c) => {

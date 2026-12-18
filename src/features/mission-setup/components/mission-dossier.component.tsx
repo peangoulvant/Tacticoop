@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Alert, Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Stack, Typography } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
@@ -7,11 +7,10 @@ import * as engine from '../../../engine';
 import * as assets from '../../../shared/assets.config';
 import * as labels from '../../../shared/ui.label';
 import { useGameStore } from '../../../store/game.store';
-import { COMPACT_HEIGHT_QUERY } from '../services/setup-density.config';
 import { newSeed } from '../services/random-seed.service';
 import { SetupPanel } from './setup-panel.component';
 
-/** Rubrique du briefing : titre au-dessus du texte, ou sur la même ligne en mode compact. */
+/** Rubrique du briefing : le titre coloré précède le texte sur la même ligne (gain de hauteur). */
 function Section({
   title,
   color,
@@ -21,23 +20,16 @@ function Section({
   color: string;
   children: ReactNode;
 }) {
-  const inlineWhenCompact = { display: 'block', [COMPACT_HEIGHT_QUERY]: { display: 'inline' } };
   return (
     <Box sx={{ mb: 'var(--setup-section-mb)' }}>
       <Typography
         variant="overline"
         component="span"
-        sx={{
-          ...inlineWhenCompact,
-          color,
-          fontWeight: 700,
-          lineHeight: 1.5,
-          [COMPACT_HEIGHT_QUERY]: { display: 'inline', mr: 0.75 },
-        }}
+        sx={{ color, fontWeight: 700, lineHeight: 1.5, mr: 0.75 }}
       >
         {title}
       </Typography>
-      <Typography variant="body2" component="span" sx={inlineWhenCompact}>
+      <Typography variant="body2" component="span">
         {children}
       </Typography>
     </Box>
@@ -48,7 +40,7 @@ function Section({
 function Briefing({ mission }: { mission: engine.MissionKind }) {
   const text = labels.briefing[mission];
   return (
-    <>
+    <Box>
       <Section title="Briefing" color="text.secondary">
         {text.context}
         <br />
@@ -63,7 +55,7 @@ function Briefing({ mission }: { mission: engine.MissionKind }) {
       <Section title="Renseignement initial" color="text.secondary">
         Aucun. La force ennemie est inconnue.
       </Section>
-    </>
+    </Box>
   );
 }
 
@@ -216,30 +208,39 @@ export function MissionDossier({ setup }: { setup: engine.MissionSetup }) {
   const dispatch = useGameStore((s) => s.dispatch);
   const lastError = useGameStore((s) => s.lastError);
   const blockers = engine.launchBlockers(setup, engine.defaultConfig);
+  // Trois groupes répartis sur toute la hauteur : le lancement reste en pied de dossier, aligné sur
+  // le bas de la force navale, et l'éventuel surplus d'espace se partage entre les groupes.
+  const group = { borderTop: 1, borderColor: 'divider', pt: 'var(--setup-head-mb)' };
   return (
     <SetupPanel title="Dossier de mission">
-      <Briefing mission={setup.mission} />
-      <Divider sx={{ my: 'var(--setup-head-mb)' }} />
-      <ForceSummary setup={setup} />
-      <Divider sx={{ my: 'var(--setup-head-mb)' }} />
-      {lastError && (
-        // Refus du moteur (budget, contraintes…) : ici, dans le panneau toujours visible.
-        <Alert severity="error" sx={{ mb: 'var(--setup-head-mb)', py: 0 }}>
-          {labels.errorMessage(lastError)}
-        </Alert>
-      )}
-      <Validation blockers={blockers} />
-      <Button
-        fullWidth
-        size="large"
-        variant="contained"
-        startIcon={<RocketLaunchIcon />}
-        sx={{ mt: 'var(--setup-head-mb)', py: 1, fontWeight: 700 }}
-        disabled={blockers.length > 0}
-        onClick={() => dispatch({ type: 'LAUNCH_MISSION', seed: newSeed() })}
+      <Box
+        sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
       >
-        Lancer la mission
-      </Button>
+        <Briefing mission={setup.mission} />
+        <Box sx={group}>
+          <ForceSummary setup={setup} />
+        </Box>
+        <Box sx={group}>
+          {lastError && (
+            // Refus du moteur (budget, contraintes…) : ici, dans le panneau toujours visible.
+            <Alert severity="error" sx={{ mb: 'var(--setup-head-mb)', py: 0 }}>
+              {labels.errorMessage(lastError)}
+            </Alert>
+          )}
+          <Validation blockers={blockers} />
+          <Button
+            fullWidth
+            size="large"
+            variant="contained"
+            startIcon={<RocketLaunchIcon />}
+            sx={{ mt: 'var(--setup-head-mb)', py: 1, fontWeight: 700 }}
+            disabled={blockers.length > 0}
+            onClick={() => dispatch({ type: 'LAUNCH_MISSION', seed: newSeed() })}
+          >
+            Lancer la mission
+          </Button>
+        </Box>
+      </Box>
     </SetupPanel>
   );
 }

@@ -24,6 +24,9 @@ function ShipRow({
   return (
     <Box
       sx={{
+        flex: '1 1 auto',
+        // Plafond : une ligne ne s'étire pas indéfiniment sur un très grand écran.
+        maxHeight: '8rem',
         display: 'grid',
         alignItems: 'center',
         columnGap: { xs: 1, md: 1.5 },
@@ -97,7 +100,16 @@ export function ForcePanel({ setup }: { setup: engine.MissionSetup }) {
           Le porte-avions est fourni par le scénario, hors budget.
         </Typography>
       )}
-      <Box sx={{ display: 'grid', gap: 'calc(var(--setup-gap) / 2)', mt: 'var(--setup-head-mb)' }}>
+      <Box
+        sx={{
+          flex: '1 1 auto',
+          display: 'flex',
+          // Les lignes se partagent la hauteur disponible (voir `maxHeight` d'une ligne).
+          flexDirection: 'column',
+          gap: 'calc(var(--setup-gap) / 2)',
+          mt: 'var(--setup-head-mb)',
+        }}
+      >
         {engine.PURCHASABLE_CLASSES.map((cls) => (
           <ShipRow key={cls} shipClass={cls} setup={setup} available={budget.available} />
         ))}

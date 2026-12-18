@@ -37,6 +37,7 @@ export function SetupBanner() {
         overflow: 'hidden',
         borderRadius: 1,
         height: 'var(--setup-banner-h)',
+        flexShrink: 0,
         mb: 'var(--setup-gap)',
       }}
     >

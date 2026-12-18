@@ -12,7 +12,10 @@ export function SetupPanel({
   children: ReactNode;
 }) {
   return (
-    <Paper component="section" sx={{ p: 'var(--setup-pad)' }}>
+    <Paper
+      component="section"
+      sx={{ p: 'var(--setup-pad)', display: 'flex', flexDirection: 'column', minWidth: 0 }}
+    >
       <Box
         sx={{
           display: 'flex',
@@ -31,7 +34,8 @@ export function SetupPanel({
         </Typography>
         {action}
       </Box>
-      {children}
+      {/* Le contenu prend la hauteur restante : les panneaux voisins s'alignent par le bas. */}
+      <Box sx={{ flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>{children}</Box>
     </Paper>
   );
 }
