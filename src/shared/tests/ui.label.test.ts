@@ -41,7 +41,7 @@ describe('textes du balayage (AB-28, AB-30)', () => {
     sweepActionLabel({
       type: 'SWEEP_PERFORMED',
       cycle: 5,
-      unitId: 'friend-frigate_da-1',
+      unitId: 'F001',
       shipClass: 'frigate_da',
       identified,
     });
@@ -52,14 +52,21 @@ describe('textes du balayage (AB-28, AB-30)', () => {
 
   it('journalise une identification avec son type et sa position exacte', () => {
     expect(
-      performed([{ contactId: 'C-5', targetType: 'submarine', position: { col: 14, row: 22 } }]),
+      performed([
+        {
+          contactId: 'C-5',
+          targetType: 'submarine',
+          position: { col: 14, row: 22 },
+          unitId: 'H001',
+        },
+      ]),
     ).toBe('balayage, contact identifié C-5, sous-marin en (14, 22)');
   });
 
   it('tient plusieurs identifications dans une seule entrée, sans citer la classe', () => {
     const text = performed([
-      { contactId: 'C-5', targetType: 'submarine', position: { col: 14, row: 22 } },
-      { contactId: 'C-6', targetType: 'frigate', position: { col: 15, row: 20 } },
+      { contactId: 'C-5', targetType: 'submarine', position: { col: 14, row: 22 }, unitId: 'H001' },
+      { contactId: 'C-6', targetType: 'frigate', position: { col: 15, row: 20 }, unitId: 'H002' },
     ]);
     expect(text).toBe(
       'balayage, contacts identifiés C-5, sous-marin en (14, 22) ; C-6, frégate en (15, 20)',
@@ -133,6 +140,7 @@ describe('texte du journal de chaque événement (D-11)', () => {
         unitId: 'a',
         shipClass: 'frigate_da',
         weapon: 'torpedo',
+        projectileId: 'TPL-F001',
         contactId: 'C-2',
         hex: from,
       }),
@@ -233,6 +241,7 @@ describe('texte du journal de chaque événement (D-11)', () => {
       cycle: 2,
       unitId: 'a',
       shipClass: 'fremm',
+      decoyId: 'L-F001',
       hex: { col: 3, row: 4 },
     } as const;
     expect(eventLabel({ ...deployed, weapon: 'missile' })).toContain('leurre antimissile déployé');
@@ -241,6 +250,7 @@ describe('texte du journal de chaque événement (D-11)', () => {
       type: 'DECOY_DIVERTED',
       cycle: 2,
       projectileId: 'P-4',
+      decoyId: 'L-F001',
       shipClass: 'frigate_da',
     } as const;
     expect(eventLabel({ ...diverted, weapon: 'missile' })).toBe(

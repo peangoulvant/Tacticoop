@@ -60,6 +60,19 @@ export interface Unit {
   /** Un déplacement a déjà été exécuté pendant l'activation en cours (un seul par activation). */
   hasMoved: boolean;
   /**
+   * Destination persistante d'une unité du joueur (AB-65), conservée d'un cycle à l'autre jusqu'à
+   * son atteinte, sa modification ou son annulation ; `null` : unité immobilisée. Toujours `null`
+   * pour l'IA et pour le porte-avions, qui n'ont pas de navigation persistante.
+   */
+  destination: Hex | null;
+  /**
+   * Cycle où « Modifier la destination » a été exécuté (AB-65), ou `null`. Le statut « destination
+   * mise à jour » dure jusqu'à la fin de cette activation : il se déduit de ce cycle et de
+   * `activation` (voir G-07), sans drapeau à remettre à zéro à chaque fin d'activation, d'ouverture
+   * de cycle ou de destruction, comme `lastSpecialActionCycle` pour les créneaux.
+   */
+  destinationUpdatedCycle: number | null;
+  /**
    * Cycle du dernier usage de chaque action spéciale ; sert au délai de récupération, au bruit du
    * balayage (AB-33, AB-34) et aux créneaux de l'activation : un créneau est pris quand une de ses
    * actions a été faite ce cycle (`isSlotUsed`, AB-58). Une action jamais utilisée n'a pas d'entrée.
@@ -120,8 +133,24 @@ export function createUnit(
     disabledComponents: [],
     activation: initialActivation(side, spec.category),
     hasMoved: false,
+    destination: null,
+    destinationUpdatedCycle: null,
     lastSpecialActionCycle: {},
   };
+}
+
+/**
+ * Ordre stable des unités pour les départages (AB-38, AB-59) : par classe, puis par identifiant. Les
+ * identifiants `F001` / `H001` ne portent plus la classe (AB-63) ; ce classement conserve l'ordre
+ * qu'avaient les anciens identifiants `friend-<classe>-<n>` et `hostile-<classe>-<n>`, donc le
+ * comportement de l'IA.
+ */
+export function compareByClassThenId(
+  a: { shipClass: ShipClass; id: string },
+  b: { shipClass: ShipClass; id: string },
+): number {
+  if (a.shipClass !== b.shipClass) return a.shipClass < b.shipClass ? -1 : 1;
+  return a.id === b.id ? 0 : a.id < b.id ? -1 : 1;
 }
 
 /** Le composant de l'unité est hors service. Exemple : après une panne de l'arbre de transmission, `true`. */

@@ -40,8 +40,8 @@ function launched(): engine.MissionState {
 function mission(down: engine.ComponentKind[]): engine.MissionState {
   const base = launched();
   const placed: Record<string, engine.Hex> = {
-    'friend-frigate_da-1': { col: 5, row: 5 },
-    'friend-submarine-1': { col: 5, row: 8 },
+    F001: { col: 5, row: 5 },
+    F002: { col: 5, row: 8 },
   };
   return {
     ...base,
@@ -49,7 +49,7 @@ function mission(down: engine.ComponentKind[]): engine.MissionState {
     units: base.units.map((u) => ({
       ...u,
       position: placed[u.id] ?? u.position,
-      ...(u.id === 'friend-frigate_da-1' && { disabledComponents: down }),
+      ...(u.id === 'F001' && { disabledComponents: down }),
     })),
   };
 }
@@ -151,7 +151,7 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
   it('un déplacement rend le groupe Mobilité « Fait », sans prendre les autres créneaux', async () => {
     const state = mission(['hull']);
     const user = await startAndSelect(state);
-    const unit = state.units.find((u) => u.id === 'friend-frigate_da-1')!;
+    const unit = state.units.find((u) => u.id === 'F001')!;
     const [destination] = engine.reachableHexes(
       engine.observeFriend(state),
       unit,
@@ -176,7 +176,7 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     act(() =>
       useGameStore
         .getState()
-        .restore({ ...state, units: state.units.filter((u) => u.id !== 'friend-frigate_da-1') }, [
+        .restore({ ...state, units: state.units.filter((u) => u.id !== 'F001') }, [
           { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 },
         ]),
     );

@@ -81,7 +81,7 @@ La déclarer dans l'interface de `GameConfig`, lui donner sa valeur dans `defaul
 
 ### Ajouter un champ à l'état (`MissionState`, `Unit`, `GameEvent`)
 1. Mettre à jour le type et sa création (`createUnit`, `launchMission`…).
-2. **Monter `SAVE_SCHEMA_VERSION`** (`persistence/format/save-format.service.ts`) : les anciennes sauvegardes sont alors traitées comme absentes (AB-08). Mettre à jour le validateur correspondant (`unit.validator.ts`, `contact.validator.ts`, `projectile.validator.ts`, `decoy.validator.ts`, `event.validator.ts`, `save.validator.ts`) : un champ non validé n'est pas contrôlé.
+2. **Monter `SAVE_SCHEMA_VERSION`** (`persistence/format/save-format.service.ts`) : les anciennes sauvegardes sont alors traitées comme absentes (AB-08). Mettre à jour le validateur correspondant (`unit.validator.ts`, `contact.validator.ts`, `projectile.validator.ts`, `decoy.validator.ts`, `event.validator.ts`, `id-counter.validator.ts`, `save.validator.ts`) : un champ non validé n'est pas contrôlé. Un identifiant d'entité (unité, missile, torpille, leurre) n'est jamais fabriqué à la main : il vient de `entityId()` ou de `takeEntityId()` (`engine/core/entity-id.service.ts`) et son compteur est persisté (AB-63).
 3. Ajouter le test d'aller-retour dans `persistence/format/tests/`.
 
 ### Faire jouer l'IA (AB-42)

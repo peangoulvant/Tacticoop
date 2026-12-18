@@ -8,6 +8,7 @@ import type { Hex } from '../../map/hex.service';
 import type { Terrain } from '../../map/terrain.model';
 import { initialSetup, type MissionKind } from '../../missions/setup.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
+import { initialIdCounters } from '../../core/entity-id.service';
 
 /**
  * Unité d'essai à sa dotation de départ, sans contrainte, **sans munitions de défense active ni
@@ -73,6 +74,7 @@ export function missionOf({
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 7,
   };

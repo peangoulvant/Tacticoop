@@ -109,8 +109,8 @@ describe('durée de vie (AB-60)', () => {
   const fremm = makeUnit('a', 'friend', 'fremm', { col: 5, row: 4 });
 
   it('existe le cycle du déploiement et les deux suivants, puis disparaît à la clôture du troisième', () => {
-    const placed = deployedDecoy(fremm, 'torpedo', { col: 6, row: 4 }, 4, defaultConfig);
-    expect(placed).toMatchObject({ id: 'D-a-4', weapon: 'torpedo', lastCycle: 6, side: 'friend' });
+    const placed = deployedDecoy('L-F001', fremm, 'torpedo', { col: 6, row: 4 }, 4, defaultConfig);
+    expect(placed).toMatchObject({ id: 'L-F001', weapon: 'torpedo', lastCycle: 6, side: 'friend' });
     const at = (cycle: number) => expireDecoys(mission([placed], [], [], cycle)).decoys;
     expect(at(4)).toHaveLength(1);
     expect(at(5)).toHaveLength(1);
@@ -119,6 +119,7 @@ describe('durée de vie (AB-60)', () => {
 
   it('suit la durée paramétrée', () => {
     const placed = deployedDecoy(
+      'L-F001',
       fremm,
       'missile',
       { col: 6, row: 4 },
@@ -140,6 +141,7 @@ describe('diversion d’un projectile (G-09 §4, AB-60)', () => {
         type: 'DECOY_DIVERTED',
         cycle: 1,
         projectileId: 'P-1',
+        decoyId: 'D-a-1',
         weapon: 'missile',
         shipClass: 'fremm',
       },
@@ -337,7 +339,14 @@ describe('cycles restants d’un leurre (AB-60)', () => {
   const units = [makeUnit('a', 'friend', 'fremm', { col: 4, row: 4 })];
 
   it('compte le cycle courant : 3 le cycle du déploiement, 1 le dernier cycle', () => {
-    const placed = deployedDecoy(units[0]!, 'missile', { col: 6, row: 4 }, 4, defaultConfig);
+    const placed = deployedDecoy(
+      'L-F001',
+      units[0]!,
+      'missile',
+      { col: 6, row: 4 },
+      4,
+      defaultConfig,
+    );
     const left = (cycle: number) =>
       observedDecoys(mission([placed], [], units, cycle), 'friend', defaultConfig)[0]?.cyclesLeft;
     expect([left(4), left(5), left(6)]).toEqual([3, 2, 1]);
@@ -345,6 +354,7 @@ describe('cycles restants d’un leurre (AB-60)', () => {
 
   it('suit la durée paramétrée', () => {
     const placed = deployedDecoy(
+      'L-F001',
       units[0]!,
       'missile',
       { col: 6, row: 4 },

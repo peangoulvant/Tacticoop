@@ -10,6 +10,7 @@ import {
   type Json,
   type Problem,
 } from './guards.validator';
+import { checkIdCounters } from './id-counter.validator';
 import { checkCombat } from './projectile.validator';
 import { checkUnits } from './unit.validator';
 
@@ -111,5 +112,6 @@ export function checkMissionState(state: unknown): Problem {
     () => checkCarrierNavigation(state, map, escort),
     () => checkDetection(state, map),
     () => checkCombat(state, map),
+    () => checkIdCounters(state),
   ]);
 }

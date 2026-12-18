@@ -9,6 +9,12 @@ import { SaveErrorCode, parseSave, serializeSave } from '../save-format.service'
 const SAVED_AT = new Date('2026-11-17T12:00:00.000Z');
 
 /** Lance une mission de lutte navale, puis y pose un projectile en vol et une perte. */
+/** Compteurs après un lancement de chaque type et de chaque camp : couvrent les numéros 001 cités. */
+const USED_COUNTERS: engine.IdCounters = {
+  friend: { missile: 2, torpedo: 2, decoy: 2 },
+  hostile: { missile: 2, torpedo: 2, decoy: 2 },
+};
+
 function combatMission(): engine.MissionState {
   let current: engine.GameState = { status: 'preparation', setup: engine.initialSetup() };
   for (const command of [
@@ -23,15 +29,15 @@ function combatMission(): engine.MissionState {
   }
   if (current.status !== 'in_progress') throw new Error('mission non lancée');
   const projectile: engine.Projectile = {
-    id: 'P-3',
+    id: 'TPL-H001',
     launchNumber: 3,
     weapon: 'torpedo',
     side: 'hostile',
-    launcherId: 'detruit-1',
+    launcherId: 'H050',
     launchCycle: 1,
     position: { col: 10, row: 10 },
     aimedHex: { col: 12, row: 10 },
-    targetId: 'friend-fremm-1',
+    targetId: 'F001',
     onSuspectZone: false,
     route: [
       { col: 11, row: 10 },
@@ -46,9 +52,10 @@ function combatMission(): engine.MissionState {
     ...current,
     projectiles: [projectile],
     nextLaunchNumber: 4,
+    idCounters: USED_COUNTERS,
     losses: [
       {
-        unitId: 'detruit-1',
+        unitId: 'H050',
         side: 'hostile',
         shipClass: 'frigate_da',
         cycle: 1,
@@ -105,44 +112,46 @@ describe('aller-retour du combat', () => {
       {
         type: 'SHOT_FIRED',
         cycle: 1,
-        unitId: 'a',
+        unitId: 'F001',
         shipClass: 'fremm',
         weapon: 'missile',
+        projectileId: 'MSL-F001',
         contactId: 'C-1',
       },
       {
         type: 'SHOT_FIRED',
         cycle: 1,
-        unitId: 'a',
+        unitId: 'F001',
         shipClass: 'fremm',
         weapon: 'torpedo',
+        projectileId: 'TPL-F001',
         contactId: 'C-2',
         hex: { col: 3, row: 3 },
       },
       {
         type: 'PROJECTILE_DETECTED',
         cycle: 1,
-        projectileId: 'P-2',
+        projectileId: 'TPL-H001',
         weapon: 'torpedo',
         position: { col: 4, row: 4 },
       },
       {
         type: 'PROJECTILE_IMPACT',
         cycle: 1,
-        projectileId: 'P-2',
+        projectileId: 'TPL-H001',
         weapon: 'torpedo',
         result: 'destroyed',
-        victim: { side: 'friend', unitId: 'a', shipClass: 'fremm' },
+        victim: { side: 'friend', unitId: 'F001', shipClass: 'fremm' },
       },
       {
         type: 'PROJECTILE_IMPACT',
         cycle: 1,
-        projectileId: 'P-1',
+        projectileId: 'MSL-F001',
         weapon: 'missile',
         result: 'hit',
         victim: { side: 'hostile' },
       },
-      { type: 'PROJECTILE_NEUTRALISED', cycle: 1, projectileId: 'P-1', weapon: 'missile' },
+      { type: 'PROJECTILE_NEUTRALISED', cycle: 1, projectileId: 'MSL-F001', weapon: 'missile' },
       { type: 'MISSION_LOST', cycle: 2, cause: 'carrier_destroyed' },
     ];
     const result = parseSave(serializeSave(combatMission(), events, SAVED_AT));
@@ -155,7 +164,7 @@ describe('aller-retour du combat', () => {
       ...state,
       hostileContacts: [],
       friendContacts: [
-        { kind: 'suspect', id: 'C-1', cycle: 1, zone: [{ col: 20, row: 20 }], source: 'detruit-1' },
+        { kind: 'suspect', id: 'C-1', cycle: 1, zone: [{ col: 20, row: 20 }], source: 'H050' },
       ],
       nextContactNumber: 2,
     };
@@ -246,10 +255,10 @@ describe('refus d’un combat incohérent', () => {
     const friend: engine.GameEvent = {
       type: 'PROJECTILE_IMPACT',
       cycle: 1,
-      projectileId: 'P-1',
+      projectileId: 'MSL-F001',
       weapon: 'missile',
       result: 'hit',
-      victim: { side: 'friend', unitId: 'a', shipClass: 'fremm' },
+      victim: { side: 'friend', unitId: 'F001', shipClass: 'fremm' },
       componentDisabled: 'sensors',
     };
     const roundTrip = parseSave(serializeSave(combatMission(), [friend], SAVED_AT));
@@ -274,14 +283,14 @@ describe('refus d’un combat incohérent', () => {
     const repaired: engine.GameEvent = {
       type: 'COMPONENT_REPAIRED',
       cycle: 2,
-      unitId: 'a',
+      unitId: 'F001',
       shipClass: 'fremm',
       component: 'weapon-system',
     };
     const hull: engine.GameEvent = {
       type: 'HULL_DAMAGED',
       cycle: 2,
-      unitId: 'a',
+      unitId: 'F001',
       shipClass: 'fremm',
       hpLost: 10,
       destroyed: false,
@@ -308,15 +317,15 @@ describe('refus d’un combat incohérent', () => {
     const attempted: engine.GameEvent = {
       type: 'INTERCEPTION_ATTEMPTED',
       cycle: 2,
-      unitId: 'a',
+      unitId: 'F001',
       shipClass: 'frigate_da',
-      projectileId: 'P-4',
+      projectileId: 'MSL-H001',
       intercepted: true,
     };
     const lost: engine.GameEvent = {
       type: 'PROJECTILE_SIGNAL_LOST',
       cycle: 2,
-      projectileId: 'P-4',
+      projectileId: 'MSL-H001',
       weapon: 'missile',
       shipClass: 'fremm',
     };
@@ -349,7 +358,11 @@ describe('refus d’un combat incohérent', () => {
     );
     expectInvalid(
       parseTampered(
-        (s) => (s.state.units[0].defenseAttempts = { cycle: 1, projectileIds: ['P-1', 'P-1'] }),
+        (s) =>
+          (s.state.units[0].defenseAttempts = {
+            cycle: 1,
+            projectileIds: ['MSL-H001', 'MSL-H001'],
+          }),
       ),
       /interception/,
     );
@@ -361,14 +374,14 @@ describe('refus d’un combat incohérent', () => {
 
   it('fait l’aller-retour des leurres en place et refuse leurs altérations (AB-60)', () => {
     const decoy: engine.Decoy = {
-      id: 'D-friend-fremm-1-2',
-      ownerId: 'friend-fremm-1',
+      id: 'L-F001',
+      ownerId: 'F001',
       side: 'friend',
       weapon: 'torpedo',
       shipClass: 'fremm',
       position: { col: 4, row: 4 },
       lastCycle: 4,
-      testedProjectileIds: ['P-3'],
+      testedProjectileIds: ['TPL-H001'],
     };
     const state = { ...combatMission(), decoys: [decoy] };
     const result = parseSave(serializeSave(state, [], SAVED_AT));
@@ -396,7 +409,7 @@ describe('refus d’un combat incohérent', () => {
       /testés/,
     );
     expectInvalid(
-      tamper((d) => (d.testedProjectileIds = ['P-3', 'P-3'])),
+      tamper((d) => (d.testedProjectileIds = ['TPL-H001', 'TPL-H001'])),
       /testés/,
     );
     expectInvalid(
@@ -429,15 +442,17 @@ describe('refus d’un combat incohérent', () => {
     const deployed: engine.GameEvent = {
       type: 'DECOY_DEPLOYED',
       cycle: 2,
-      unitId: 'a',
+      unitId: 'F001',
       shipClass: 'fremm',
       weapon: 'missile',
+      decoyId: 'L-F001',
       hex: { col: 3, row: 3 },
     };
     const diverted: engine.GameEvent = {
       type: 'DECOY_DIVERTED',
       cycle: 2,
-      projectileId: 'P-4',
+      projectileId: 'TPL-H001',
+      decoyId: 'L-F001',
       weapon: 'torpedo',
       shipClass: 'fremm',
     };
@@ -457,7 +472,7 @@ describe('refus d’un combat incohérent', () => {
     const bad: engine.GameEvent = {
       type: 'PROJECTILE_IMPACT',
       cycle: 1,
-      projectileId: 'P-1',
+      projectileId: 'MSL-F001',
       weapon: 'missile',
       result: 'hit',
       victim: { side: 'hostile' },
@@ -519,11 +534,11 @@ function carrierDestroyedMission(): engine.MissionState {
   config.combat.weapons.torpedo.impactProbability = 1;
   config.combat.weapons.torpedo.damage = { min: carrier.hp, max: carrier.hp };
   const torpedo: engine.Projectile = {
-    id: 'P-1',
+    id: 'TPL-H001',
     launchNumber: 1,
     weapon: 'torpedo',
     side: 'hostile',
-    launcherId: 'hostile-submarine-1',
+    launcherId: 'H001',
     launchCycle: 1,
     position: { col: carrier.position.col - 1, row: carrier.position.row },
     aimedHex: carrier.position,
@@ -540,6 +555,7 @@ function carrierDestroyedMission(): engine.MissionState {
     carrierNavigation: { ...current.carrierNavigation, mode: 'stop' },
     projectiles: [torpedo],
     nextLaunchNumber: 2,
+    idCounters: USED_COUNTERS,
   };
   const result = engine.executeCommand(staged, { type: 'END_CYCLE_EARLY' }, config);
   if (!result.ok || result.state.status !== 'in_progress') throw new Error('clôture refusée');
@@ -596,7 +612,7 @@ function playedCombat(distance = 2): {
     current = result.state;
   }
   if (current.status !== 'in_progress') throw new Error('mission non lancée');
-  const fremm = current.units.find((u) => u.id === 'friend-fremm-1');
+  const fremm = current.units.find((u) => u.shipClass === 'fremm');
   const hostile = current.units.find((u) => u.side === 'hostile');
   if (!fremm || !hostile) throw new Error('unités absentes');
   // Un ennemi à `distance` cases de la FREMM : le balayage l'identifie, la torpille l'atteint.
@@ -637,7 +653,7 @@ function playedCombat(distance = 2): {
   play({ type: 'FIRE', unitId, weapon: 'torpedo', target: { contactId: candidate.contactId } });
   // Le tir prend le créneau tactique de la FREMM : le leurre est déployé par la frégate DA.
   play({ type: 'END_ACTIVATION', unitId });
-  const escort = mission.units.find((u) => u.id === 'friend-frigate_da-1')!;
+  const escort = mission.units.find((u) => u.shipClass === 'frigate_da')!;
   const [hex] = engine.deployableHexes(mission.map, escort, config);
   if (!hex) throw new Error('aucun hexagone de leurre');
   play({ type: 'DEPLOY_DECOY', unitId: escort.id, weapon: 'missile', hex });
@@ -688,6 +704,7 @@ describe('cap d’une torpille : six directions voisines (AB-47)', () => {
 /** Fait du projectile de la sauvegarde un missile valide : ligne droite jusqu'à la case visée. */
 function asMissile(p: Tampered): void {
   p.weapon = 'missile';
+  p.id = 'MSL-H001';
   p.heading = null;
   p.autonomyLeft = null;
   p.tracking = false;
@@ -703,7 +720,7 @@ describe('invariants des projectiles selon leur arme (AB-47)', () => {
     ['un cap', (p: Tampered) => (p.heading = { q: 1, r: 0 })],
     ['une autonomie', (p: Tampered) => (p.autonomyLeft = 3)],
     ['un autodirecteur', (p: Tampered) => ((p.tracking = true), (p.targetId = 'x'))],
-    ['une cible désignée', (p: Tampered) => (p.targetId = 'friend-fremm-1')],
+    ['une cible désignée', (p: Tampered) => (p.targetId = 'F001')],
     ['aucun trajet restant', (p: Tampered) => (p.route = [])],
     [
       'une ligne qui n’arrive pas à la case visée',
@@ -784,7 +801,10 @@ describe('reprise en plein combat', () => {
     const play = (from: engine.MissionState) => {
       const refused = engine.executeCommand(
         from,
-        { type: 'SWEEP', unitId: 'friend-fremm-1' },
+        {
+          type: 'SWEEP',
+          unitId: restored.save.state.units.find((u) => u.shipClass === 'fremm')!.id,
+        },
         config,
       );
       const closed = engine.executeCommand(from, { type: 'END_CYCLE_EARLY' }, config);

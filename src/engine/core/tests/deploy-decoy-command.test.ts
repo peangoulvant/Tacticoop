@@ -63,7 +63,7 @@ describe('déploiement accepté', () => {
     const { state } = accepted(mission(), deploy);
     expect(state.decoys).toEqual([
       {
-        id: 'D-a-1',
+        id: 'L-F001',
         ownerId: 'a',
         side: 'friend',
         weapon: 'missile',
@@ -95,6 +95,7 @@ describe('déploiement accepté', () => {
         unitId: 'a',
         shipClass: 'fremm',
         weapon: 'missile',
+        decoyId: 'L-F001',
         hex: { col: 5, row: 4 },
       },
     ]);

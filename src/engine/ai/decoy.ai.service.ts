@@ -31,10 +31,10 @@ export function chooseDecoy(
         unit.decoys[p.weapon] > 0 &&
         hexDistance(unit.position, p.position) <= range,
     )
+    // Le tri est stable et les projectiles observés sont déjà dans l'ordre de lancement (AB-48) :
+    // à égale distance, le plus ancien passe en premier.
     .sort(
-      (a, b) =>
-        hexDistance(unit.position, a.position) - hexDistance(unit.position, b.position) ||
-        a.id.localeCompare(b.id),
+      (a, b) => hexDistance(unit.position, a.position) - hexDistance(unit.position, b.position),
     );
   if (!threat) return null;
   const hex = deployableHexes(observation.map, unit, config).reduce<Hex | null>(

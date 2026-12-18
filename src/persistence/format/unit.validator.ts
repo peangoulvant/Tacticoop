@@ -13,9 +13,13 @@ import {
 } from './guards.validator';
 
 function checkUnitIdentity(unit: Json): Problem {
-  if (typeof unit.id !== 'string' || unit.id === '') return 'identifiant d’unité invalide';
-  if (!isOneOf(engine.SIDES, unit.side)) return `camp inconnu pour l’unité ${unit.id}`;
-  return isShipClass(unit.shipClass) ? null : `classe de bâtiment inconnue pour l’unité ${unit.id}`;
+  if (!isOneOf(engine.SIDES, unit.side)) return `camp inconnu pour l’unité ${String(unit.id)}`;
+  // Identifiant canonique du camp : `F001` pour un allié, `H001` pour un hostile (AB-63).
+  if (engine.entityNumber('unit', unit.side, unit.id) === null)
+    return 'identifiant d’unité invalide';
+  return isShipClass(unit.shipClass)
+    ? null
+    : `classe de bâtiment inconnue pour l’unité ${String(unit.id)}`;
 }
 
 const UNIT_COUNTERS = [
@@ -45,7 +49,9 @@ function checkDefenseAttempts(unit: Json): Problem {
     isRecord(attempts) &&
     isCount(attempts.cycle) &&
     Array.isArray(attempts.projectileIds) &&
-    attempts.projectileIds.every((id) => typeof id === 'string' && /^P-[1-9]\d*$/.test(id)) &&
+    attempts.projectileIds.every(
+      (id) => typeof id === 'string' && engine.isEntityId('missile', id),
+    ) &&
     new Set(attempts.projectileIds).size === attempts.projectileIds.length;
   return valid ? null : `tentatives d’interception invalides pour l’unité ${String(unit.id)}`;
 }
@@ -66,6 +72,22 @@ function checkActivationFlags(unit: Json): Problem {
   return typeof unit.hasMoved === 'boolean' ? null : 'état de déplacement illisible';
 }
 
+/**
+ * Destination persistante et cycle de sa dernière modification (AB-65) : sur la carte, ou absentes.
+ * Seules les unités alliées autres que le porte-avions en ont une : l'IA et le porte-avions gardent
+ * leur navigation actuelle.
+ */
+function checkDestination(unit: Json, map: engine.GameMap): Problem {
+  const { destination, destinationUpdatedCycle } = unit;
+  const cycleOk = destinationUpdatedCycle === null || isPositive(destinationUpdatedCycle);
+  const destinationOk = destination === null || isHexOn(map, destination);
+  const allowed = unit.side === 'friend' && unit.shipClass !== 'carrier';
+  const absent = destination === null && destinationUpdatedCycle === null;
+  return cycleOk && destinationOk && (allowed || absent)
+    ? null
+    : `destination invalide pour l’unité ${String(unit.id)}`;
+}
+
 function checkUnitState(unit: Json, map: engine.GameMap): Problem {
   if (!isHexOn(map, unit.position)) return `unité ${String(unit.id)} hors de la carte`;
   if (!UNIT_COUNTERS.every((key) => isCount(unit[key]))) {
@@ -73,6 +95,7 @@ function checkUnitState(unit: Json, map: engine.GameMap): Problem {
   }
   return (
     checkActivationFlags(unit) ??
+    checkDestination(unit, map) ??
     checkSpecialActionCycles(unit) ??
     checkDisabledComponents(unit) ??
     checkDefenseAttempts(unit) ??

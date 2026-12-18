@@ -8,7 +8,7 @@
  * jeu.
  */
 export { executeCommand } from './core/execute-command.service';
-export { DEFEAT_CAUSES, VICTORY_CAUSES } from './core/game.types';
+export { DEFEAT_CAUSES, MOBILITY_ORDERS, VICTORY_CAUSES } from './core/game.types';
 export type {
   CommandResult,
   DefeatCause,
@@ -84,6 +84,8 @@ export { AXIAL_DIRECTIONS, hexDistance, sameHex } from './map/hex.service';
 export { TERRAINS } from './map/terrain.model';
 export type { Terrain } from './map/terrain.model';
 export { ACTIVATION_STATUSES, SIDES, isDisabled } from './units/unit.model';
+export { entityNumber, isEntityId } from './core/entity-id.service';
+export type { IdCounters } from './core/entity-id.service';
 export type { ActivationStatus, Side, Unit } from './units/unit.model';
 export { MOVE_REFUSAL_MESSAGES, planMove, reachableHexes } from './units/unit-movement.service';
 export {

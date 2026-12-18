@@ -11,6 +11,7 @@ import {
 import { defaultConfig } from '../../config/game.config';
 import type { Contact } from '../../detection/contact.types';
 import type { Unit } from '../../units/unit.model';
+import { initialIdCounters } from '../entity-id.service';
 import { executeCommand } from '../execute-command.service';
 import type { CommandResult, GameCommand, MissionState } from '../game.types';
 import { fire } from '../unit-commands.service';
@@ -64,7 +65,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
     const { state } = accepted(mission(), fireMissile);
     expect(state.projectiles).toHaveLength(1);
     expect(state.projectiles[0]).toMatchObject({
-      id: 'P-1',
+      id: 'MSL-F001',
       launchNumber: 1,
       weapon: 'missile',
       side: 'friend',
@@ -140,6 +141,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
         unitId: 'fremm',
         shipClass: 'fremm',
         weapon: 'missile',
+        projectileId: 'MSL-F001',
         contactId: 'C-1',
       },
     ]);
@@ -152,10 +154,14 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
 
   it('numérote les lancements successifs sans réutiliser un numéro', () => {
     const state = mission({
-      projectiles: [aProjectile({ id: 'P-4', launchNumber: 4, route: rowRoute(4, 0, 8) })],
+      projectiles: [aProjectile({ id: 'MSL-F004', launchNumber: 4, route: rowRoute(4, 0, 8) })],
       nextLaunchNumber: 5,
+      idCounters: { ...initialIdCounters(), friend: { missile: 5, torpedo: 1, decoy: 1 } },
     });
-    expect(accepted(state, fireMissile).state.projectiles.map((p) => p.id)).toEqual(['P-4', 'P-5']);
+    expect(accepted(state, fireMissile).state.projectiles.map((p) => p.id)).toEqual([
+      'MSL-F004',
+      'MSL-F005',
+    ]);
   });
 });
 
@@ -185,9 +191,11 @@ describe('créneaux de l’activation et délai de récupération (G-07.1, AB-44
     };
     const second = accepted(nextCycle, fireMissile).state;
     expect(unitOf(second, 'fremm').missiles).toBe(2);
-    // P-1, déjà arrivé à sa case visée par la progression du second tir, est résolu (AB-58).
+    // MSL-F001, déjà arrivé à sa case visée par la progression du second tir, est résolu (AB-58).
     expect(second.nextLaunchNumber).toBe(3);
-    expect(second.projectiles.map((p) => p.id)).toEqual(['P-2']);
+    // Le numéro du projectile disparu n'est pas réattribué (AB-63).
+    expect(second.projectiles.map((p) => p.id)).toEqual(['MSL-F002']);
+    expect(second.idCounters.friend.missile).toBe(3);
   });
 });
 

@@ -6,6 +6,7 @@ import { initialSetup } from '../../missions/setup.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
 import { executeCommand } from '../execute-command.service';
 import type { CommandResult, GameCommand, GameEvent, MissionState } from '../game.types';
+import { initialIdCounters } from '../entity-id.service';
 
 function make(id: string, side: Side, shipClass: ShipClass, position: Hex): Unit {
   return createUnit(id, side, shipClass, position, defaultConfig, {
@@ -45,6 +46,7 @@ function mission(): MissionState {
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 7,
     units: [
@@ -52,7 +54,7 @@ function mission(): MissionState {
       make('b', 'friend', 'frigate_da', { col: 3, row: 7 }),
       make('carrier', 'friend', 'carrier', { col: 0, row: 4 }),
       // Désarmé : ces tests portent sur le balayage et son délai, pas sur les tirs de l'IA.
-      { ...make('hostile-submarine-1', 'hostile', 'submarine', { col: 6, row: 4 }), torpedoes: 0 },
+      { ...make('H001', 'hostile', 'submarine', { col: 6, row: 4 }), torpedoes: 0 },
     ],
   };
 }
@@ -191,7 +193,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
     expect(refusedCode(state, search('zzz'))).toBe('UNIT_NOT_FOUND');
     expect(refusedCode(state, search('carrier'))).toBe('UNIT_NOT_ACTIVABLE');
     // Une unité hostile n'obéit pas au joueur et son existence n'est pas confirmée.
-    expect(refusedCode(state, search('hostile-submarine-1'))).toBe('UNIT_NOT_FOUND');
+    expect(refusedCode(state, search('H001'))).toBe('UNIT_NOT_FOUND');
     const done = accepted(state, { type: 'END_ACTIVATION', unitId: 'a' }).state;
     expect(refusedCode(done, search('a'))).toBe('UNIT_ALREADY_ACTIVATED');
     const engaged = accepted(state, {
@@ -232,31 +234,38 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
 });
 
 describe('non-divulgation de la cible (AB-26, AB-28)', () => {
-  /** Le texte de tout ce que le joueur peut recevoir ne contient jamais l'identité réelle de la cible. */
+  /**
+   * Le texte de tout ce que le joueur peut recevoir ne contient jamais l'identité réelle de la
+   * cible, hormis l'identifiant que l'identification révèle elle-même (AB-63) : on le retire des
+   * seuls champs `identified[].unitId` avant de vérifier qu'il ne fuit nulle part ailleurs.
+   */
   function exposed(state: MissionState, events: readonly GameEvent[]): string {
-    return JSON.stringify([observeFriend(state), events]);
+    return JSON.stringify([observeFriend(state), events]).replaceAll(
+      '"unitId":"H001","targetType"',
+      '"targetType"',
+    );
   }
 
   it('la projection amie et les événements ne contiennent ni source, ni identifiant, ni classe', () => {
     const { state, events } = accepted(mission(), search());
     const text = exposed(state, events);
-    expect(state.friendContacts[0]).toHaveProperty('source', 'hostile-submarine-1');
+    expect(state.friendContacts[0]).toHaveProperty('source', 'H001');
     expect(text).not.toContain('source');
-    expect(text).not.toContain('hostile-submarine-1');
+    expect(text).not.toContain('H001');
     expect(observeFriend(state).units.every((u) => u.side === 'friend')).toBe(true);
     expect(text).toContain('"targetType":"submarine"');
   });
 
   it('aucune des deux issues (réussite, échec) ne laisse échapper la cible', () => {
     for (let seed = 1; seed <= 200; seed++) {
-      const frigate = make('hostile-frigate_asm-1', 'hostile', 'frigate_asm', { col: 6, row: 4 });
+      const frigate = make('H001', 'hostile', 'frigate_asm', { col: 6, row: 4 });
       const start = mission();
       const units = start.units.map((u) => (u.side === 'hostile' ? frigate : u));
       const result = executeCommand({ ...start, units, rngState: seed }, search(), defaultConfig);
       if (!result.ok || result.state.status !== 'in_progress') throw new Error('commande refusée');
       const text = exposed(result.state, result.events);
       expect(text).not.toContain('source');
-      expect(text).not.toContain('hostile-');
+      expect(text).not.toContain('H001');
       // Le type (« frigate ») est révélé, jamais la classe (« frigate_asm »).
       expect(text).not.toContain('frigate_asm');
     }

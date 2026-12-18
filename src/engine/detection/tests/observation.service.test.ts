@@ -5,6 +5,7 @@ import { initialSetup } from '../../missions/setup.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
 import type { Contact } from '../contact.types';
 import { observeFriend, observeHostile } from '../observation.service';
+import { initialIdCounters } from '../../core/entity-id.service';
 
 function make(id: string, side: Side, shipClass: ShipClass, position: Hex): Unit {
   return createUnit(id, side, shipClass, position, defaultConfig, {
@@ -32,6 +33,7 @@ function missionWithHostiles(): MissionState {
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 1,
     units: [

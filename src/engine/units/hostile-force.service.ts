@@ -5,6 +5,7 @@ import type {
   GameConfig,
   ShipClass,
 } from '../config/game.config';
+import { entityId } from '../core/entity-id.service';
 import { pickWeighted, randomInt, type Rng } from '../core/rng.service';
 import { indexOf, terrainAt, type GameMap } from '../map/game-map.service';
 import type { ScenarioMap } from '../map/generate.service';
@@ -151,18 +152,16 @@ export function createHostileUnits(
   rng: Rng,
 ): Unit[] {
   const occupied = new Set(taken);
-  const counters = new Map<ShipClass, number>();
-  return classes.map((cls) => {
+  // Identifiants H001, H002… attribués à l'initialisation, dans l'ordre de la composition tirée.
+  return classes.map((cls, index) => {
     const candidates = candidateHexes(map, zone, config.ships[cls].category, occupied);
     if (candidates.length === 0) {
       throw new Error(`Aucun hexagone de départ ennemi disponible pour la classe ${cls}`);
     }
     const position = candidates[randomInt(rng, candidates.length)] as Hex;
     occupied.add(indexOf(map, position));
-    const n = (counters.get(cls) ?? 0) + 1;
-    counters.set(cls, n);
     return createUnit(
-      `hostile-${cls}-${n}`,
+      entityId('unit', 'hostile', index + 1),
       'hostile',
       cls,
       position,

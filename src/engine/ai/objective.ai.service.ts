@@ -9,7 +9,7 @@ import { contactHexes, type ObservedContact } from '../detection/contact.types';
 import type { HostileObservation } from '../detection/observation.types';
 import { nearestNavigableHex } from '../map/game-map.service';
 import { hexDistance, type Hex } from '../map/hex.service';
-import type { Unit } from '../units/unit.model';
+import { compareByClassThenId, type Unit } from '../units/unit.model';
 
 /** Ce que veut faire une unité : le point visé, sa raison, et la distance (en pas) où elle s'arrête. */
 export interface Intent {
@@ -67,15 +67,15 @@ function nearestContact(
  * activation, sans état conservé : le rang, déduit des identifiants, donne le même résultat à
  * chaque fois et reste le même quelle que soit l'unité activée (reproductible, AB-38).
  *
- * Exemple : parmi `hostile-fremm-1`, `hostile-submarine-1`, `hostile-submarine-2`, la
- * seconde a le rang 1 sur 3.
+ * Exemple : parmi une FREMM `H001` et deux sous-marins `H002` et `H003`, le sous-marin `H002`
+ * a le rang 1 sur 3 (classe, puis identifiant : l'ordre ne change pas avec les identifiants AB-63).
  */
 function rankAmongOwn(
   observation: HostileObservation,
   unit: Unit,
 ): { rank: number; count: number } {
-  const ids = observation.units.map((u) => u.id).sort();
-  return { rank: ids.indexOf(unit.id), count: ids.length };
+  const ordered = [...observation.units].sort(compareByClassThenId);
+  return { rank: ordered.findIndex((u) => u.id === unit.id), count: ordered.length };
 }
 
 /**

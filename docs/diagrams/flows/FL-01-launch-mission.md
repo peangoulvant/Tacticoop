@@ -55,6 +55,7 @@ flowchart LR
 - Les commandes de préparation sont validées par le moteur ; un refus laisse les choix inchangés.
 - La graine est fournie au lancement ; l'état du générateur est conservé dans la mission.
 - La force hostile existe dans l'état réel mais n'est pas affichée directement.
+- Les unités reçoivent leur identifiant stable au lancement : `F001`… pour les alliées dans l'ordre du déploiement (le porte-avions de l'escorte prend un numéro `F`), `H001`… pour les hostiles ; les compteurs des projectiles et des leurres démarrent à 1 (AB-63).
 - Le journal reçoit MISSION_LAUNCHED ; l'écran change selon le statut de la mission.
 
 **Références :**  

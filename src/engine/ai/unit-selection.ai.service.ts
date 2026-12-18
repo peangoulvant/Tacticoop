@@ -6,7 +6,7 @@
  */
 import type { GameConfig } from '../config/game.config';
 import type { HostileObservation } from '../detection/observation.types';
-import type { Unit } from '../units/unit.model';
+import { compareByClassThenId, type Unit } from '../units/unit.model';
 import { isOutOfAmmo } from './engagement.ai.service';
 import { freshIdentifiedContacts, intentOf } from './objective.ai.service';
 import { stepsLeft } from './unit-movement.ai.service';
@@ -47,7 +47,7 @@ export function chooseHostileUnit(
     }))
     .sort(
       (a, b) =>
-        a.sweeper - b.sweeper || a.priority - b.priority || (a.unit.id < b.unit.id ? -1 : 1),
+        a.sweeper - b.sweeper || a.priority - b.priority || compareByClassThenId(a.unit, b.unit),
     );
   return ranked[0]?.unit ?? null;
 }

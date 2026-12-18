@@ -10,7 +10,7 @@
  *                                          │
  *                                          └─► CommandResult { ok, state, events } ou { ok: false, error }
  *
- * Exemple : { type: 'MOVE_UNIT', unitId: 'friend-fremm-1', destination: { col: 4, row: 2 } }
+ * Exemple : { type: 'MOVE_UNIT', unitId: 'F001', destination: { col: 4, row: 2 } }
  * accepté produit un état où la FREMM est en (4, 2) et l'événement UNIT_MOVED.
  */
 
@@ -23,6 +23,7 @@ import type {
 import type { Decoy } from '../combat/decoy.types';
 import type { FireRefusal, Loss, Projectile, ShotTarget } from '../combat/projectile.types';
 import type { Contact, Identification } from '../detection/contact.types';
+import type { IdCounters } from './entity-id.service';
 import type { GameMap } from '../map/game-map.service';
 import type { Hex } from '../map/hex.service';
 import type {
@@ -40,6 +41,10 @@ import type {
 } from '../missions/setup.service';
 import type { MoveRefusal } from '../units/unit-movement.service';
 import type { Unit } from '../units/unit.model';
+
+/** Commande de Mobilité d'un déplacement du joueur (AB-65) : « Poursuivre » ou « Modifier la destination ». */
+export const MOBILITY_ORDERS = ['pursue', 'change_destination'] as const;
+export type MobilityOrder = (typeof MOBILITY_ORDERS)[number];
 
 /** Cause principale d'une victoire, affichée avec le résultat (G-13.2 Q2). */
 export const VICTORY_CAUSES = ['carrier_arrived', 'hostile_fleet_destroyed'] as const;
@@ -92,6 +97,11 @@ export interface MissionState {
   decoys: Decoy[];
   /** Numéro du prochain lancement : l'ordre fixe des projectiles (AB-48). */
   nextLaunchNumber: number;
+  /**
+   * Prochains numéros d'identifiant des missiles, torpilles et leurres, par camp (AB-63). Jamais
+   * réduits : un identifiant n'est pas réattribué après la disparition de son entité.
+   */
+  idCounters: IdCounters;
   /** Navires détruits des deux camps, dans l'ordre des destructions (G-13.3). */
   losses: Loss[];
   /** État du générateur de hasard, conservé pour que la reprise poursuive la même suite (AB-24). */
@@ -135,7 +145,12 @@ export type GameEvent =
       cycle: number;
       /** Déplacement interrompu avant la destination par un obstacle inconnu du joueur (SF-02.15). */
       interrupted?: true;
+      /** Commande de Mobilité qui a produit le déplacement et destination visée (AB-65) ; absents pour le déplacement simple. */
+      order?: MobilityOrder;
+      destination?: Hex;
     }
+  /** Destination supprimée par « Immobiliser » (AB-65) : pas de déplacement, une seule entrée par commande. */
+  | { type: 'UNIT_IMMOBILISED'; unitId: string; shipClass: ShipClass; cycle: number }
   | { type: 'CYCLE_STARTED'; cycle: number }
   | { type: 'CARRIER_ORDERED'; order: CarrierOrder; cycle: number }
   | { type: 'CARRIER_MOVED'; from: Hex; to: Hex; cycle: number }
@@ -159,6 +174,8 @@ export type GameEvent =
       unitId: string;
       shipClass: ShipClass;
       weapon: WeaponKind;
+      /** Projectile lancé par ce tir (AB-63) : relie le tir à ses événements ultérieurs. */
+      projectileId: string;
       contactId: string;
       hex?: Hex;
     }
@@ -194,6 +211,7 @@ export type GameEvent =
   | {
       type: 'DECOY_DEPLOYED';
       cycle: number;
+      decoyId: string;
       unitId: string;
       shipClass: ShipClass;
       weapon: WeaponKind;
@@ -203,6 +221,8 @@ export type GameEvent =
   | {
       type: 'DECOY_DIVERTED';
       cycle: number;
+      /** Leurre allié qui a détourné le projectile (AB-63). */
+      decoyId: string;
       projectileId: string;
       weapon: WeaponKind;
       shipClass: ShipClass;

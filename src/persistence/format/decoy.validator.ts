@@ -19,9 +19,10 @@ import {
 
 function checkDecoyIdentity(decoy: Json): Problem {
   const valid =
-    typeof decoy.id === 'string' &&
-    typeof decoy.ownerId === 'string' &&
     isOneOf(engine.SIDES, decoy.side) &&
+    // Identifiant canonique du camp : `L-F001` ou `L-H001` (AB-63).
+    engine.entityNumber('decoy', decoy.side, decoy.id) !== null &&
+    engine.entityNumber('unit', decoy.side, decoy.ownerId) !== null &&
     isOneOf(engine.WEAPON_KINDS, decoy.weapon) &&
     isShipClass(decoy.shipClass);
   return valid ? null : 'identité de leurre invalide';
@@ -41,7 +42,7 @@ function checkTestedProjectiles(decoy: Json): Problem {
   const tested = decoy.testedProjectileIds;
   const valid =
     Array.isArray(tested) &&
-    tested.every((id) => typeof id === 'string' && /^P-[1-9]\d*$/.test(id)) &&
+    tested.every((id) => engine.isEntityId(decoy.weapon as engine.WeaponKind, id)) &&
     new Set(tested).size === tested.length;
   return valid ? null : `projectiles testés invalides pour le leurre ${String(decoy.id)}`;
 }

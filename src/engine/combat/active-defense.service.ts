@@ -2,7 +2,7 @@ import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState } from '../core/game.types';
 import type { Rng } from '../core/rng.service';
 import { hexDistance } from '../map/hex.service';
-import { isDisabled, type Unit } from '../units/unit.model';
+import { compareByClassThenId, isDisabled, type Unit } from '../units/unit.model';
 import type { Projectile } from './projectile.types';
 
 /*
@@ -73,7 +73,7 @@ export function interceptMissile(
     .sort(
       (a, b) =>
         hexDistance(a.position, missile.position) - hexDistance(b.position, missile.position) ||
-        a.id.localeCompare(b.id),
+        compareByClassThenId(a, b),
     );
   let current = state;
   const events: GameEvent[] = [];

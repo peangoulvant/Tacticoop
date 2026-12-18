@@ -39,6 +39,11 @@ export interface IdentifiedContact extends ContactBase {
 /** Navire identifié par un balayage : ce que l'événement et le journal peuvent dire (AB-28). */
 export interface Identification {
   contactId: string;
+  /**
+   * Identifiant du navire hostile, révélé par cette identification (AB-63) : il n'est connu du
+   * joueur qu'à partir de là.
+   */
+  unitId: string;
   targetType: ContactTargetType;
   position: Hex;
 }

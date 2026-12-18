@@ -11,7 +11,7 @@ import type { Side } from '../units/unit.model';
 
 /** Un leurre en place, tel que le moteur le conserve (état réel : jamais exposé tel quel). */
 export interface Decoy {
-  /** `D-<identifiant de l'unité>-<cycle du déploiement>` : une unité n'en déploie qu'un par cycle (créneau tactique). */
+  /** `L-F001` / `L-H001` (AB-63) : numéro propre au camp, jamais réattribué (compteur de l'état). */
   id: string;
   /** Camp du bâtiment qui l'a déployé : le leurre ne détourne que les projectiles du camp adverse. */
   side: Side;

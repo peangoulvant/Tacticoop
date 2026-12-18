@@ -28,11 +28,13 @@ function isHeading(value: unknown): boolean {
 
 /** Identité du projectile : numéro de lancement, arme, camp, tireur. */
 function checkProjectileIdentity(p: Json): Problem {
-  if (!isPositive(p.launchNumber) || p.id !== `P-${String(p.launchNumber)}`) {
-    return 'identifiant de projectile invalide';
-  }
   if (!isOneOf(engine.WEAPON_KINDS, p.weapon)) return `arme inconnue pour ${String(p.id)}`;
   if (!isOneOf(engine.SIDES, p.side)) return `camp inconnu pour ${String(p.id)}`;
+  // Identifiant canonique de l'arme et du camp : `MSL-F001`, `TPL-H002`… (AB-63). Le numéro de
+  // lancement, lui, ne fait que l'ordre de résolution (AB-48).
+  if (!isPositive(p.launchNumber) || engine.entityNumber(p.weapon, p.side, p.id) === null) {
+    return 'identifiant de projectile invalide';
+  }
   return typeof p.launcherId === 'string' && isPositive(p.launchCycle)
     ? null
     : `tireur invalide pour ${String(p.id)}`;
@@ -125,9 +127,9 @@ function checkLosses(state: Json, map: engine.GameMap): Problem {
   const valid = losses.every(
     (l) =>
       isRecord(l) &&
-      typeof l.unitId === 'string' &&
-      !live.has(l.unitId) &&
       isOneOf(engine.SIDES, l.side) &&
+      engine.entityNumber('unit', l.side, l.unitId) !== null &&
+      !live.has(l.unitId as string) &&
       isShipClass(l.shipClass) &&
       isPositive(l.cycle) &&
       isHexOn(map, l.position) &&
