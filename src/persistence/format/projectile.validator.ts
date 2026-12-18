@@ -4,6 +4,7 @@ import {
   firstProblem,
   isCount,
   isHexOn,
+  isIncrementable,
   isOneOf,
   isPositive,
   isRecord,
@@ -145,11 +146,14 @@ function checkLosses(state: Json, map: engine.GameMap): Problem {
 function checkProjectiles(state: Json, map: engine.GameMap): Problem {
   const { projectiles, nextLaunchNumber } = state;
   if (!Array.isArray(projectiles)) return 'projectiles illisibles';
-  if (!isPositive(nextLaunchNumber)) return 'compteur de lancement invalide';
+  if (!isIncrementable(nextLaunchNumber)) return 'compteur de lancement invalide';
   const invalid = projectiles.map((p) => checkProjectile(p, map)).find((problem) => problem);
   if (invalid) return invalid;
   const numbers = (projectiles as Json[]).map((p) => p.launchNumber as number);
   if (new Set(numbers).size !== numbers.length) return 'projectiles en double';
+  // Les identifiants (AB-63) et les numéros de lancement (AB-48) sont deux informations indépendantes.
+  const ids = (projectiles as Json[]).map((p) => p.id);
+  if (new Set(ids).size !== ids.length) return 'identifiants de projectile en double';
   return numbers.every((n) => n < nextLaunchNumber) ? null : 'compteur de lancement incohérent';
 }
 

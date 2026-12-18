@@ -1,5 +1,5 @@
 import * as engine from '../../engine';
-import { isPositive, isRecord, type Json, type Problem } from './guards.validator';
+import { isIncrementable, isRecord, type Json, type Problem } from './guards.validator';
 
 /*
  * Validation des compteurs d'identifiants (AB-63) : un numéro attribué n'est jamais réattribué, y
@@ -10,13 +10,13 @@ import { isPositive, isRecord, type Json, type Problem } from './guards.validato
 
 const COUNTER_KINDS = ['missile', 'torpedo', 'decoy'] as const;
 
-/** Forme des compteurs : deux camps, trois types, des entiers à partir de 1. */
+/** Forme des compteurs : deux camps, trois types, des entiers sûrs à partir de 1, incrémentables. */
 function hasValidShape(counters: unknown): counters is engine.IdCounters {
   return (
     isRecord(counters) &&
     engine.SIDES.every((side) => {
       const own = counters[side];
-      return isRecord(own) && COUNTER_KINDS.every((kind) => isPositive(own[kind]));
+      return isRecord(own) && COUNTER_KINDS.every((kind) => isIncrementable(own[kind]));
     })
   );
 }

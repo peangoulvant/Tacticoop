@@ -89,6 +89,14 @@ describe('refus des sauvegardes incompatibles', () => {
     ['un compteur nul', (s: Tampered) => (s.state.idCounters.friend.missile = 0)],
     ['un compteur fractionnaire', (s: Tampered) => (s.state.idCounters.hostile.decoy = 1.5)],
     ['un camp manquant', (s: Tampered) => delete s.state.idCounters.hostile],
+    [
+      'un compteur au-delà des entiers sûrs',
+      (s: Tampered) => (s.state.idCounters.friend.missile = 1e300),
+    ],
+    [
+      'un compteur non incrémentable',
+      (s: Tampered) => (s.state.idCounters.hostile.torpedo = Number.MAX_SAFE_INTEGER),
+    ],
     ['un type manquant', (s: Tampered) => delete s.state.idCounters.friend.torpedo],
   ])('refuse %s', (_name, mutate) => {
     expectInvalid(parseTampered(mutate), /compteurs/);
@@ -180,6 +188,42 @@ describe('aucune réattribution après suppression ou rechargement', () => {
     expectInvalid(
       parseTampered(() => undefined, launched(), [deployed]),
       /journal/,
+    );
+  });
+});
+
+describe('unicité des identifiants de projectile', () => {
+  it('refuse deux projectiles de même identifiant, même avec des numéros de lancement distincts', () => {
+    const base = launched();
+    const make = (launchNumber: number): engine.Projectile => ({
+      id: 'MSL-F001',
+      launchNumber,
+      weapon: 'missile',
+      side: 'friend',
+      launcherId: 'F002',
+      launchCycle: 1,
+      position: { col: 10, row: 10 },
+      aimedHex: { col: 12, row: 10 },
+      targetId: null,
+      onSuspectZone: true,
+      route: [
+        { col: 11, row: 10 },
+        { col: 12, row: 10 },
+      ],
+      tracking: false,
+      heading: null,
+      autonomyLeft: null,
+      detected: false,
+    });
+    const state = {
+      ...base,
+      nextLaunchNumber: 3,
+      projectiles: [make(1), make(2)],
+      idCounters: { ...base.idCounters, friend: { ...base.idCounters.friend, missile: 2 } },
+    };
+    expectInvalid(
+      parseTampered(() => undefined, state),
+      /identifiants de projectile en double/,
     );
   });
 });
