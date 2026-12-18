@@ -59,7 +59,7 @@ flowchart LR
 > [!NOTE]
 > **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
 > - Une réaction hostile est restituée comme une action du joueur, pour les seuls événements visibles, interactions bloquées (AB-62).
-> - Usage des destinations persistantes par l'IA : ouvert (GD-14).
+> - L'IA n'utilise pas les destinations persistantes : son déplacement reste inchangé (AB-65).
 
 **Références :**  
 - [SF-06](../../functional-specs/SF-06.md)

@@ -60,9 +60,8 @@ La sauvegarde automatique est déclenchée par le changement d'état, uniquement
 
 > [!NOTE]
 > **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
-> - Le « Déplacement » est remplacé par trois commandes de Mobilité (Poursuivre, Modifier la destination, Immobiliser) et une **destination persistante**, une seule commande par activation (AB-65).
+> - Pour le joueur, le « Déplacement » est remplacé par trois commandes de Mobilité (Poursuivre, Modifier la destination avec **déplacement immédiat**, Immobiliser) et une **destination persistante** sur toute la carte, conservée après interruption ou blocage ; une seule commande par activation (AB-65). L'IA et le porte-avions sont inchangés.
 > - Le trajet planifié est affiché dès la sélection de l'unité, avec le mécanisme du porte-avions.
-> - Points ouverts : effet de « Modifier la destination » sur la position, devenir de la destination après « Déplacement interrompu » (GD-14).
 
 **Références :**  
 - [SF-02 §6–7](../../functional-specs/SF-02.md)
