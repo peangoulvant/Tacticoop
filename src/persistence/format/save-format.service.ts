@@ -1,6 +1,7 @@
 import * as engine from '../../engine';
 import { isRecord } from './guards.validator';
 import { checkEvents } from './event.validator';
+import { checkJournalIds } from './id-counter.validator';
 import { checkMissionState } from './save.validator';
 
 /**
@@ -21,8 +22,11 @@ import { checkMissionState } from './save.validator';
  *   12 munitions de la défense active automatique, tentatives par cycle, signal perdu (AB-59)
  *   13 stocks de leurres des unités, leurres en place et leurs événements (AB-60)
  *   14 déployeur de chaque leurre, pour sa source (AB-60)
+ *   15 identifiants stables `F001`, `H001`, `MSL-…`, `TPL-…`, `L-…` et leurs compteurs ; projectile
+ *      et leurre cités par les événements de tir et de leurre ; destination persistante des unités
+ *      et événements de mobilité (AB-63, AB-65, AB-66)
  */
-export const SAVE_SCHEMA_VERSION = 14;
+export const SAVE_SCHEMA_VERSION = 15;
 
 /** Pourquoi une sauvegarde est refusée (diagnostic ; aucun message n'est affiché au joueur, voir AB-08). */
 export const SaveErrorCode = {
@@ -73,7 +77,12 @@ function saveProblem(raw: Record<string, unknown>): string | null {
   if (typeof raw.savedAt !== 'string' || Number.isNaN(Date.parse(raw.savedAt))) {
     return 'date de sauvegarde invalide';
   }
-  return checkMissionState(raw.state) ?? checkEvents(raw.events);
+  return (
+    checkMissionState(raw.state) ??
+    checkEvents(raw.events) ??
+    // Le journal est valide : ses identifiants ne doivent pas dépasser les compteurs de l'état.
+    checkJournalIds(raw.state as Record<string, unknown>, raw.events as Record<string, unknown>[])
+  );
 }
 
 /**

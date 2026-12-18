@@ -6,6 +6,7 @@ import { planMove, reachableHexes } from '../../units/unit-movement.service';
 import { createUnit, type Side, type Unit } from '../../units/unit.model';
 import { executeCommand } from '../execute-command.service';
 import type { CommandResult, GameCommand, MissionState } from '../game.types';
+import { initialIdCounters } from '../entity-id.service';
 
 function make(id: string, side: Side, shipClass: ShipClass, position: Hex): Unit {
   return createUnit(id, side, shipClass, position, defaultConfig, {
@@ -36,12 +37,13 @@ function mission(hostileAt: Hex): MissionState {
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 1,
     units: [
       make('a', 'friend', 'fremm', { col: 2, row: 4 }),
       make('b', 'friend', 'frigate_da', { col: 2, row: 7 }),
-      make('hostile-1', 'hostile', 'frigate_da', hostileAt),
+      make('H001', 'hostile', 'frigate_da', hostileAt),
     ],
   };
 }
@@ -129,8 +131,8 @@ describe('déplacement confirmé : obstacle non détecté (SF-02.15, SF-02.16)',
     expect(text).not.toContain('hostile');
     expect(text).not.toContain('"col":4,"row":4');
     if (result.state.status !== 'in_progress') return;
-    const hostile = result.state.units.find((u) => u.id === 'hostile-1');
-    expect(hostile).toEqual(start.units.find((u) => u.id === 'hostile-1'));
+    const hostile = result.state.units.find((u) => u.id === 'H001');
+    expect(hostile).toEqual(start.units.find((u) => u.id === 'H001'));
   });
 
   it("n'interrompt rien quand aucun obstacle n'est sur le trajet : événement inchangé", () => {
@@ -154,7 +156,7 @@ describe('ce que l’IA détecte reste caché au joueur (AB-35, SF-06 §2)', () 
           make('escort', 'friend', 'frigate_da', { col: 0, row: 8 }),
           // Immobile et en récupération de balayage : seule la veille agit (50 %).
           {
-            ...make('hostile-1', 'hostile', 'frigate_da', { col: 4, row: 4 }),
+            ...make('H001', 'hostile', 'frigate_da', { col: 4, row: 4 }),
             movement: 0,
             lastSpecialActionCycle: { sweep: 1 },
           },
@@ -171,5 +173,52 @@ describe('ce que l’IA détecte reste caché au joueur (AB-35, SF-06 §2)', () 
     // Environ 50 % de détections : le test n'est pas vide.
     expect(aiDetections).toBeGreaterThan(30);
     expect(aiDetections).toBeLessThan(70);
+  });
+});
+
+describe('identifiants internes et brouillard de guerre (AB-63)', () => {
+  const hostileProjectile = {
+    id: 'MSL-H001',
+    launchNumber: 1,
+    weapon: 'missile' as const,
+    side: 'hostile' as const,
+    launcherId: 'H001',
+    launchCycle: 1,
+    position: { col: 6, row: 4 },
+    aimedHex: { col: 3, row: 4 },
+    targetId: null,
+    onSuspectZone: true,
+    route: [{ col: 5, row: 4 }],
+    tracking: false,
+    heading: null,
+    autonomyLeft: null,
+    detected: true,
+  };
+
+  it('la projection amie ne porte aucun identifiant hostile, même avec un projectile et un leurre hostiles', () => {
+    const base = mission({ col: 8, row: 4 });
+    const state: MissionState = {
+      ...base,
+      projectiles: [hostileProjectile],
+      decoys: [
+        {
+          id: 'L-H001',
+          ownerId: 'H001',
+          side: 'hostile',
+          weapon: 'missile',
+          shipClass: 'frigate_da',
+          position: { col: 8, row: 3 },
+          lastCycle: 3,
+          testedProjectileIds: [],
+        },
+      ],
+      idCounters: {
+        friend: { missile: 1, torpedo: 1, decoy: 1 },
+        hostile: { missile: 2, torpedo: 1, decoy: 2 },
+      },
+    };
+    const text = JSON.stringify(observeFriend(state));
+    expect(text).not.toMatch(/MSL-H|TPL-H|L-H|"H\d{3}"/);
+    expect(text).not.toContain('idCounters');
   });
 });

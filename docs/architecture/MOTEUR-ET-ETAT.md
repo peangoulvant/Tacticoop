@@ -42,8 +42,10 @@ Le moteur produit depuis `GameState` des projections autorisées :
 
 L'interface, les contacts et les événements affichés ne doivent pas révéler d'informations masquées. L'IA prend ses décisions à partir de `HostileObservation`, sans accéder directement aux positions réelles non détectées. Les critères de décision non arbitrés restent ouverts dans le registre fonctionnel.
 
+**Identifiants (AB-63, implémenté).** `engine/core/entity-id.service.ts` attribue des identifiants stables : unités `F001` / `H001` au lancement (le porte-avions prend un numéro `F`), puis, en cours de mission, missiles, torpilles et leurres via `MissionState.idCounters` (compteurs par camp et par type, jamais réattribués). Ces identifiants sont **internes** au moteur : l'état réel les porte tous, mais un identifiant hostile n'atteint le joueur que par l'identification (`Identification.unitId`, événement `SWEEP_PERFORMED`) ; `observeFriend()` n'en expose aucun. `launchNumber` reste l'ordre global de résolution des projectiles (AB-48). L'ordre de départage de l'IA et du combat (`compareByClassThenId`) reste celui de l'ancien identifiant `camp-classe-numéro`.
+
 > [!NOTE]
-> **Évolution décidée (RETEX R-01, non implémentée).** La restitution animée (AB-62) est une couche de présentation indépendante du moteur : elle rejoue des événements déjà résolus à partir de ce que `observeFriend()` autorise, sans écrire dans l'état ni consommer le hasard. Les identifiants hostiles (AB-63) ne sortent de cette projection qu'à l'identification de l'entité.
+> **Évolution décidée (RETEX R-01, partiellement implémentée).** La restitution animée (AB-62), non implémentée, est une couche de présentation indépendante du moteur : elle rejoue des événements déjà résolus à partir de ce que `observeFriend()` autorise, sans écrire dans l'état ni consommer le hasard. Le mécanisme exact de production des images intermédiaires est choisi et justifié (simplicité, performances, maintenabilité, testabilité) dans la mini-conception de l'incrément d'animation. Les identifiants hostiles (AB-63) ne sortent de cette projection qu'à l'identification de l'entité.
 
 **Limite du frontend autonome :** les outils de développement du navigateur peuvent exposer les données locales complètes. Ce filtrage garantit le comportement attendu du jeu, pas une protection contre l'inspection volontaire.
 

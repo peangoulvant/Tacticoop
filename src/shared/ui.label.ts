@@ -579,6 +579,12 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
       ? `${interruptedMoveText} (de ${hexLabel(event.from)} à ${hexLabel(event.to)})`
       : `déplacement de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
   }),
+  UNIT_IMMOBILISED: (event) => ({
+    category: 'navigation',
+    tone: 'neutral',
+    unit: shipLabelOf(event.shipClass),
+    action: 'immobilisation, destination supprimée',
+  }),
   CYCLE_STARTED: (event) => ({
     category: 'mission',
     tone: 'neutral',

@@ -9,6 +9,7 @@ import { sweepArea, effectiveSweepRange, resolveSweep } from '../sweep.service';
 import type { Contact } from '../contact.types';
 import { observeFriend } from '../observation.service';
 import { resolveWatch } from '../watch-sensor.service';
+import { initialIdCounters } from '../../core/entity-id.service';
 
 const SIZE = 15;
 const AT: Hex = { col: 7, row: 7 };
@@ -60,6 +61,7 @@ function mission(
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: createRng(seed).state(),
   };

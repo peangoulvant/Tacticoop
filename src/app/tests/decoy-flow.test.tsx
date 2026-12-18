@@ -20,8 +20,8 @@ import { App } from '../App';
  * moteur puis repositionnée sur une mer ouverte : le résultat ne dépend ni du relief ni du hasard.
  */
 
-const FRIGATE = 'friend-frigate_da-1';
-const SUBMARINE = 'friend-submarine-1';
+const FRIGATE = 'F001';
+const SUBMARINE = 'F002';
 const FRIGATE_AT = { col: 5, row: 5 };
 
 function launched(): engine.MissionState {
@@ -208,7 +208,7 @@ describe('stocks défensifs de la fiche', () => {
 
 describe('fiche d’un leurre (AB-60)', () => {
   const owned = (patch: Partial<engine.Decoy> = {}): engine.Decoy => ({
-    id: 'D-friend-frigate_da-1-1',
+    id: 'L-F001',
     ownerId: FRIGATE,
     side: 'friend',
     weapon: 'torpedo',
@@ -225,7 +225,7 @@ describe('fiche d’un leurre (AB-60)', () => {
 
   it('montre le titre, le statut et la source d’un leurre allié, « Terminer l’activation » désactivé', async () => {
     await startAndSelect(mission({}, { decoys: [owned()] }));
-    select('D-friend-frigate_da-1-1');
+    select('L-F001');
     expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
     expect(screen.getByLabelText('Statut')).toHaveTextContent('ACTIVE');
     expect(screen.getByLabelText('Source')).toHaveTextContent('Frégate DA');
@@ -271,7 +271,7 @@ describe('fiche d’un leurre (AB-60)', () => {
 
   it('dit « 1 cycle » au dernier cycle du leurre, « 2 cycles » le cycle précédent', async () => {
     await startAndSelect(mission({}, { cycle: 3, decoys: [owned({ lastCycle: 3 })] }));
-    select('D-friend-frigate_da-1-1');
+    select('L-F001');
     expect(screen.getByLabelText('Durée restante')).toHaveTextContent('1 cycle');
     expect(screen.getByLabelText('Durée restante')).not.toHaveTextContent('1 cycles');
     act(() =>

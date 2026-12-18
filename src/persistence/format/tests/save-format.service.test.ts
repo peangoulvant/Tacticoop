@@ -567,8 +567,13 @@ describe('balayage (version 3) et délai de récupération (version 4)', () => {
     const saved = JSON.parse(serializeSave(state, events, SAVED_AT));
     const text = JSON.stringify(saved.events);
     expect(text).not.toContain('source');
+    // AB-63 : l'identification révèle l'identifiant de la cible identifiée, et d'elle seule.
+    const revealed = events.flatMap((e) =>
+      e.type === 'SWEEP_PERFORMED' ? e.identified.map((i) => i.unitId) : [],
+    );
+    expect(revealed.length).toBeGreaterThan(0);
     for (const unit of state.units.filter((u) => u.side === 'hostile')) {
-      expect(text).not.toContain(unit.id);
+      if (!revealed.includes(unit.id)) expect(text).not.toContain(unit.id);
     }
   });
 
@@ -580,16 +585,23 @@ describe('balayage (version 3) et délai de récupération (version 4)', () => {
         {
           type: 'SWEEP_PERFORMED',
           cycle: 1,
-          unitId: 'x',
+          unitId: 'F001',
           shipClass: 'fremm',
           identified: [],
         },
         {
           type: 'SWEEP_PERFORMED',
           cycle: 1,
-          unitId: 'x',
+          unitId: 'F001',
           shipClass: 'fremm',
-          identified: [{ contactId: 'C-1', targetType: 'frigate', position: { col: 4, row: 4 } }],
+          identified: [
+            {
+              contactId: 'C-1',
+              unitId: 'H001',
+              targetType: 'frigate',
+              position: { col: 4, row: 4 },
+            },
+          ],
         },
       );
     });

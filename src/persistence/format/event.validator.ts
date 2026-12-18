@@ -15,6 +15,11 @@ import {
  * `Record` de `EVENT_CHECKS` impose un contrôle pour chaque type d'événement du moteur.
  */
 
+/** Identifiant d'une unité alliée : seules les unités alliées figurent dans le journal (AB-63). */
+function isFriendUnitId(id: unknown): boolean {
+  return engine.entityNumber('unit', 'friend', id) !== null;
+}
+
 function isCarrierOrder(order: unknown): boolean {
   if (!isRecord(order)) return false;
   if (order.kind === engine.CarrierOrderKind.REROUTE) return isHex(order.waypoint);
@@ -27,11 +32,18 @@ function isCarrierOrder(order: unknown): boolean {
 /** Une unité, de la case `from` à la case `to` (déplacement d'unité). */
 function isMove(event: Json): boolean {
   return (
-    typeof event.unitId === 'string' &&
+    isFriendUnitId(event.unitId) &&
     isShipClass(event.shipClass) &&
     isHex(event.from) &&
     isHex(event.to)
   );
+}
+
+/** Commande de Mobilité et destination visée, facultatives et cohérentes entre elles (AB-65). */
+function isMobilityInfo(event: Json): boolean {
+  const orderOk = event.order === undefined || isOneOf(engine.MOBILITY_ORDERS, event.order);
+  const destinationOk = event.destination === undefined || isHex(event.destination);
+  return orderOk && destinationOk && (event.order !== undefined || event.destination === undefined);
 }
 
 /** Zone de contact : de 1 à `zoneSize` hexagones. */
@@ -55,6 +67,8 @@ function isIdentification(item: unknown): boolean {
     isRecord(item) &&
     typeof item.contactId === 'string' &&
     engine.CONTACT_ID_PATTERN.test(item.contactId) &&
+    // Navire hostile révélé par l'identification : le seul endroit où le journal porte un `H001`.
+    engine.entityNumber('unit', 'hostile', item.unitId) !== null &&
     isOneOf(engine.CONTACT_TARGET_TYPES, item.targetType) &&
     isHex(item.position)
   );
@@ -63,7 +77,7 @@ function isIdentification(item: unknown): boolean {
 /** Balayage : unité émettrice et navires identifiés, éventuellement aucun (AB-28). */
 function isSweep(event: Json): boolean {
   return (
-    typeof event.unitId === 'string' &&
+    isFriendUnitId(event.unitId) &&
     isShipClass(event.shipClass) &&
     isPositive(event.cycle) &&
     Array.isArray(event.identified) &&
@@ -75,9 +89,9 @@ function isSweep(event: Json): boolean {
 function isProjectileEvent(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.projectileId === 'string' &&
-    /^P-[1-9]\d*$/.test(e.projectileId) &&
-    isOneOf(engine.WEAPON_KINDS, e.weapon)
+    isOneOf(engine.WEAPON_KINDS, e.weapon) &&
+    // L'identifiant est celui d'un projectile de cette arme, d'un camp ou de l'autre (AB-63).
+    engine.isEntityId(e.weapon, e.projectileId)
   );
 }
 
@@ -85,9 +99,7 @@ function isProjectileEvent(e: Json): boolean {
 function isVictim(victim: unknown): boolean {
   if (!isRecord(victim)) return false;
   if (victim.side === 'hostile') return Object.keys(victim).length === 1;
-  return (
-    victim.side === 'friend' && typeof victim.unitId === 'string' && isShipClass(victim.shipClass)
-  );
+  return victim.side === 'friend' && isFriendUnitId(victim.unitId) && isShipClass(victim.shipClass);
 }
 
 /**
@@ -118,26 +130,30 @@ function isSignalLost(e: Json): boolean {
 function isDecoyDeployed(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.unitId === 'string' &&
+    isFriendUnitId(e.unitId) &&
     isShipClass(e.shipClass) &&
     isOneOf(engine.WEAPON_KINDS, e.weapon) &&
+    engine.entityNumber('decoy', 'friend', e.decoyId) !== null &&
     isHex(e.hex)
   );
 }
 
 /** Projectile ennemi détourné par un leurre allié (AB-60). */
 function isDecoyDiverted(e: Json): boolean {
-  return isProjectileEvent(e) && isShipClass(e.shipClass);
+  return (
+    isProjectileEvent(e) &&
+    isShipClass(e.shipClass) &&
+    engine.entityNumber('decoy', 'friend', e.decoyId) !== null
+  );
 }
 
 /** Tentative d'interception d'un missile par un bâtiment allié (AB-59). */
 function isInterception(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.unitId === 'string' &&
+    isFriendUnitId(e.unitId) &&
     isShipClass(e.shipClass) &&
-    typeof e.projectileId === 'string' &&
-    /^P-[1-9]\d*$/.test(e.projectileId) &&
+    engine.isEntityId('missile', e.projectileId) &&
     typeof e.intercepted === 'boolean'
   );
 }
@@ -146,7 +162,7 @@ function isInterception(e: Json): boolean {
 function isRepair(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.unitId === 'string' &&
+    isFriendUnitId(e.unitId) &&
     isShipClass(e.shipClass) &&
     isOneOf(engine.COMPONENT_KINDS, e.component)
   );
@@ -156,7 +172,7 @@ function isRepair(e: Json): boolean {
 function isHullDamage(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.unitId === 'string' &&
+    isFriendUnitId(e.unitId) &&
     isShipClass(e.shipClass) &&
     isCount(e.hpLost) &&
     typeof e.destroyed === 'boolean'
@@ -167,9 +183,11 @@ function isHullDamage(e: Json): boolean {
 function isShot(e: Json): boolean {
   return (
     isPositive(e.cycle) &&
-    typeof e.unitId === 'string' &&
+    isFriendUnitId(e.unitId) &&
     isShipClass(e.shipClass) &&
     isOneOf(engine.WEAPON_KINDS, e.weapon) &&
+    // Le projectile lancé est celui d'une arme, du camp ami (AB-63).
+    engine.entityNumber(e.weapon, 'friend', e.projectileId) !== null &&
     typeof e.contactId === 'string' &&
     engine.CONTACT_ID_PATTERN.test(e.contactId) &&
     (e.hex === undefined || isHex(e.hex))
@@ -178,7 +196,10 @@ function isShot(e: Json): boolean {
 
 const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> = {
   MISSION_LAUNCHED: (e) => isOneOf(engine.MISSIONS, e.mission) && isPositive(e.cycle),
-  UNIT_MOVED: (e) => isMove(e) && isPositive(e.cycle) && isAbsentOrTrue(e.interrupted),
+  UNIT_MOVED: (e) =>
+    isMove(e) && isPositive(e.cycle) && isAbsentOrTrue(e.interrupted) && isMobilityInfo(e),
+  UNIT_IMMOBILISED: (e) =>
+    isFriendUnitId(e.unitId) && isShipClass(e.shipClass) && isPositive(e.cycle),
   CYCLE_STARTED: (e) => isPositive(e.cycle),
   CARRIER_ORDERED: (e) => isCarrierOrder(e.order) && isPositive(e.cycle),
   CARRIER_MOVED: (e) => isHex(e.from) && isHex(e.to) && isPositive(e.cycle),

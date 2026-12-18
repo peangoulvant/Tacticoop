@@ -2,7 +2,7 @@ import type { GameConfig, WeaponKind } from '../config/game.config';
 import type { GameEvent, MissionState } from '../core/game.types';
 import type { Rng } from '../core/rng.service';
 import { hexDistance, type Hex } from '../map/hex.service';
-import type { Side, Unit } from '../units/unit.model';
+import { compareByClassThenId, type Side, type Unit } from '../units/unit.model';
 import type { Contact } from '../detection/contact.types';
 import type { Decoy, DecoySource, ObservedDecoy } from './decoy.types';
 import type { Projectile } from './projectile.types';
@@ -47,8 +47,9 @@ export function deployableHexes(map: MissionState['map'], unit: Unit, config: Ga
   return hexes;
 }
 
-/** Leurre que `unit` dépose au cycle courant : il existe ce cycle et les suivants, `lifetimeCycles` en tout. */
+/** Leurre `id` (identifiant attribué par la commande, AB-63) que `unit` dépose au cycle courant : il existe ce cycle et les suivants, `lifetimeCycles` en tout. */
 export function deployedDecoy(
+  id: string,
   unit: Unit,
   weapon: WeaponKind,
   position: Hex,
@@ -56,7 +57,7 @@ export function deployedDecoy(
   config: GameConfig,
 ): Decoy {
   return {
-    id: `D-${unit.id}-${cycle}`,
+    id,
     ownerId: unit.id,
     side: unit.side,
     weapon,
@@ -86,7 +87,14 @@ function decoysTesting(state: MissionState, projectile: Projectile, config: Game
     .sort(
       (a, b) =>
         hexDistance(a.position, projectile.position) -
-          hexDistance(b.position, projectile.position) || a.id.localeCompare(b.id),
+          hexDistance(b.position, projectile.position) ||
+        // Départage à égale distance : l'unité déployeuse (classe puis identifiant), comme avant
+        // les identifiants F001 / H001 qui ne portent plus la classe (AB-59, AB-63).
+        compareByClassThenId(
+          { shipClass: a.shipClass, id: a.ownerId },
+          { shipClass: b.shipClass, id: b.ownerId },
+        ) ||
+        a.id.localeCompare(b.id),
     );
 }
 
@@ -97,6 +105,7 @@ function divertedEvents(state: MissionState, decoy: Decoy, projectile: Projectil
         {
           type: 'DECOY_DIVERTED',
           cycle: state.cycle,
+          decoyId: decoy.id,
           projectileId: projectile.id,
           weapon: projectile.weapon,
           shipClass: decoy.shipClass,

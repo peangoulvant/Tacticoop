@@ -17,6 +17,11 @@ export function isPositive(value: unknown): value is number {
   return isCount(value) && value >= 1;
 }
 
+/** Entier à partir de 1 dont le suivant reste un entier sûr : un compteur qu'on peut incrémenter. */
+export function isIncrementable(value: unknown): value is number {
+  return isPositive(value) && Number.isSafeInteger(value + 1);
+}
+
 /** La valeur est l'une des chaînes de la liste. */
 export function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
   return typeof value === 'string' && (values as readonly string[]).includes(value);

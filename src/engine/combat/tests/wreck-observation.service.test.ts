@@ -8,7 +8,7 @@ import { makeUnit, missionOf, openSea } from './combat-fixture.model';
 
 function loss(patch: Partial<Loss>): Loss {
   return {
-    unitId: 'hostile-frigate_da-1',
+    unitId: 'H001',
     side: 'hostile',
     shipClass: 'frigate_da',
     cycle: 1,
@@ -67,8 +67,8 @@ describe('épaves connues du joueur (AB-52)', () => {
   });
 
   it('ne dit ni l’identifiant ni la classe du navire détruit', () => {
-    const seen = observeFriend(mission([loss({ unitId: 'hostile-secret-7' })])).wrecks;
-    expect(JSON.stringify(seen)).not.toMatch(/hostile-secret|frigate_da|unitId|shipClass/);
+    const seen = observeFriend(mission([loss({ unitId: 'H007' })])).wrecks;
+    expect(JSON.stringify(seen)).not.toMatch(/H007|frigate_da|unitId|shipClass/);
   });
 
   it('la projection de l’IA ne porte pas d’épave (hors périmètre de la V1)', () => {

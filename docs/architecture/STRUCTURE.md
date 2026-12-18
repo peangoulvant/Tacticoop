@@ -10,7 +10,7 @@ Architecture de **monolithe frontend modulaire**. L'arborescence est indicative 
 src/
   app/                   # Initialisation React et thème Material UI
   engine/
-    core/                # Types métier, commandes, résultats
+    core/                # Types métier, commandes, résultats, identifiants stables des entités (compteurs)
     map/                 # Calculs hexagonaux et déplacements
     units/               # Modèle et comportement des unités : déplacement, porte-avions (ordres et navigation), force hostile au lancement
     detection/           # Contacts et observations filtrées

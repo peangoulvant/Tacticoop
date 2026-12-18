@@ -1,5 +1,5 @@
 import { defaultConfig } from '../../config/game.config';
-import { createUnit, unitAt } from '../unit.model';
+import { compareByClassThenId, createUnit, unitAt } from '../unit.model';
 
 const position = { col: 0, row: 0 };
 function make(
@@ -77,5 +77,43 @@ describe('unitAt', () => {
   it('ne rend rien pour une case vide', () => {
     expect(unitAt(units, { col: 0, row: 0 })).toBeUndefined();
     expect(unitAt([], { col: 2, row: 3 })).toBeUndefined();
+  });
+});
+
+describe('compareByClassThenId (AB-63)', () => {
+  const unit = (id: string, shipClass: Parameters<typeof createUnit>[2]) =>
+    createUnit(id, 'friend', shipClass, position, defaultConfig, {
+      ammoFactor: 1,
+      movementCap: null,
+    });
+
+  it('range par classe puis par identifiant, comme l’ancien identifiant « camp-classe-numéro »', () => {
+    const units = [
+      unit('F003', 'submarine'),
+      unit('F002', 'fremm'),
+      unit('F001', 'frigate_da'),
+      unit('F004', 'fremm'),
+    ];
+    expect([...units].sort(compareByClassThenId).map((u) => u.id)).toEqual([
+      'F002',
+      'F004',
+      'F001',
+      'F003',
+    ]);
+  });
+
+  it('ne dépend pas de l’ordre de départ', () => {
+    const a = unit('F001', 'fremm');
+    const b = unit('F002', 'fremm');
+    expect(compareByClassThenId(a, b)).toBeLessThan(0);
+    expect(compareByClassThenId(b, a)).toBeGreaterThan(0);
+    expect(compareByClassThenId(a, a)).toBe(0);
+  });
+
+  it('crée une unité sans destination mémorisée (AB-65)', () => {
+    expect(unit('F001', 'fremm')).toMatchObject({
+      destination: null,
+      destinationUpdatedCycle: null,
+    });
   });
 });

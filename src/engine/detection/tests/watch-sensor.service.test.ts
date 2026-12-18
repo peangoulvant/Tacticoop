@@ -9,6 +9,7 @@ import type { Contact } from '../contact.types';
 import { contactHexes } from '../contact.types';
 import { observeFriend } from '../observation.service';
 import { resolveWatch } from '../watch-sensor.service';
+import { initialIdCounters } from '../../core/entity-id.service';
 
 const SIZE = 15;
 const NO_MODIFIERS = { ammoFactor: 1, movementCap: null } as const;
@@ -47,6 +48,7 @@ function mission(
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: createRng(seed).state(),
   };

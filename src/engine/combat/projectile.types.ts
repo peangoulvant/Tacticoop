@@ -10,7 +10,7 @@ import type { Side } from '../units/unit.model';
 
 /** Un projectile en vol, tel que le moteur le conserve (état réel : jamais exposé tel quel). */
 export interface Projectile {
-  /** `P-<numéro de lancement>` : jamais réutilisé. */
+  /** `MSL-F001` / `TPL-H001` (AB-63) : numéro propre à l'arme et au camp, jamais réattribué ; l'ordre de résolution est `launchNumber`. */
   id: string;
   /**
    * Numéro de lancement, croissant dans toute la partie et indépendant du camp : c'est l'ordre

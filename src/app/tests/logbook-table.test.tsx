@@ -16,6 +16,7 @@ const events: engine.GameEvent[] = [
     unitId: 'a',
     shipClass: 'frigate_da',
     weapon: 'torpedo',
+    projectileId: 'TPL-F001',
     contactId: 'C-8',
   },
   {

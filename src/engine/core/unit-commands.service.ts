@@ -12,6 +12,7 @@
  * dépendance circulaire.
  */
 import * as labelEngine from '../../shared/engine.label';
+import { takeEntityId } from './entity-id.service';
 import { deployedDecoy, isDeployableHex } from '../combat/decoy.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { planShot } from '../combat/shot-plan.service';
@@ -197,16 +198,16 @@ export function sweep(
  * le numéro de lancement suivant. Une torpille part avec toute son autonomie.
  */
 function launchedProjectile(
+  id: string,
   mission: MissionState,
   unit: Unit,
   weapon: WeaponKind,
   plan: ShotPlanAccepted,
   config: GameConfig,
 ): Projectile {
-  const launchNumber = mission.nextLaunchNumber;
   return {
-    id: `P-${launchNumber}`,
-    launchNumber,
+    id,
+    launchNumber: mission.nextLaunchNumber,
     weapon,
     side: unit.side,
     launcherId: unit.id,
@@ -229,6 +230,7 @@ function shotFiredEvent(
   unit: Unit,
   weapon: WeaponKind,
   target: ShotTarget,
+  projectileId: string,
 ): GameEvent {
   return {
     type: 'SHOT_FIRED',
@@ -236,6 +238,7 @@ function shotFiredEvent(
     unitId: unit.id,
     shipClass: unit.shipClass,
     weapon,
+    projectileId,
     contactId: target.contactId,
     ...(target.hex && { hex: target.hex }),
   };
@@ -266,7 +269,9 @@ export function fire(
       fireRefusal: plan.reason,
     });
   }
-  const projectile = launchedProjectile(mission, unit, weapon, plan, config);
+  // Identifiant du projectile : prochain numéro de ce type et de ce camp (AB-63).
+  const taken = takeEntityId(mission.idCounters, weapon, unit.side);
+  const projectile = launchedProjectile(taken.id, mission, unit, weapon, plan, config);
   const stock =
     weapon === 'missile' ? { missiles: unit.missiles - 1 } : { torpedoes: unit.torpedoes - 1 };
   // `recordSpecialAction` rend une copie complète de l'unité : le stock s'écrit donc après elle.
@@ -279,10 +284,11 @@ export function fire(
     ...engaged,
     projectiles: [...engaged.projectiles, projectile],
     nextLaunchNumber: mission.nextLaunchNumber + 1,
+    idCounters: taken.counters,
   };
   return acceptWithProgression(
     launched,
-    actor === 'friend' ? [shotFiredEvent(mission, unit, weapon, target)] : [],
+    actor === 'friend' ? [shotFiredEvent(mission, unit, weapon, target, projectile.id)] : [],
     config,
   );
 }
@@ -356,13 +362,16 @@ export function deployDecoy(
     decoys: { ...unit.decoys, [weapon]: unit.decoys[weapon] - 1 },
     activation: 'in_progress',
   });
+  const taken = takeEntityId(mission.idCounters, 'decoy', unit.side);
   const placed: MissionState = {
     ...engaged,
-    decoys: [...engaged.decoys, deployedDecoy(unit, weapon, hex, mission.cycle, config)],
+    decoys: [...engaged.decoys, deployedDecoy(taken.id, unit, weapon, hex, mission.cycle, config)],
+    idCounters: taken.counters,
   };
   const event: GameEvent = {
     type: 'DECOY_DEPLOYED',
     cycle: mission.cycle,
+    decoyId: taken.id,
     unitId,
     shipClass: unit.shipClass,
     weapon,

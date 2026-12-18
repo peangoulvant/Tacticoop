@@ -74,7 +74,7 @@ function rngStateWhere(identifies: boolean, hostileAt: engine.Hex): number {
   for (let seed = 1; seed < 200; seed++) {
     const result = engine.executeCommand(
       mission(hostileAt, seed),
-      { type: 'SWEEP', unitId: 'friend-frigate_da-1' },
+      { type: 'SWEEP', unitId: 'F001' },
       engine.defaultConfig,
     );
     const found =
@@ -114,7 +114,7 @@ describe('état des composants (SF-03.6, AB-54)', () => {
     const damaged: engine.MissionState = {
       ...base,
       units: base.units.map((u) =>
-        u.id === 'friend-frigate_da-1' ? { ...u, disabledComponents: ['sensors', 'hull'] } : u,
+        u.id === 'F001' ? { ...u, disabledComponents: ['sensors', 'hull'] } : u,
       ),
     };
     await startAndSelectFrigate(damaged);
@@ -138,9 +138,7 @@ describe('commandes désactivées par une panne (AB-54)', () => {
     const base = mission(HOSTILE_FAR, 1);
     return {
       ...base,
-      units: base.units.map((u) =>
-        u.id === 'friend-frigate_da-1' ? { ...u, disabledComponents: down } : u,
-      ),
+      units: base.units.map((u) => (u.id === 'F001' ? { ...u, disabledComponents: down } : u)),
     };
   }
 

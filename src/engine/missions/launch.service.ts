@@ -1,5 +1,6 @@
 import type { GameConfig, ShipClass } from '../config/game.config';
 import { PURCHASABLE_CLASSES } from '../config/game.config';
+import { entityId, initialIdCounters, type IdCounters } from '../core/entity-id.service';
 import { createRng, type Rng } from '../core/rng.service';
 import type { Decoy } from '../combat/decoy.types';
 import type { Loss, Projectile } from '../combat/projectile.types';
@@ -30,6 +31,7 @@ export interface LaunchedMission extends ScenarioMap {
   projectiles: Projectile[];
   decoys: Decoy[];
   nextLaunchNumber: number;
+  idCounters: IdCounters;
   losses: Loss[];
   /** État du générateur après les tirages du lancement (AB-24). */
   rngState: number;
@@ -61,13 +63,19 @@ function placeUnits(
   modifiers: UnitModifiers,
 ): Unit[] {
   const taken = new Set<number>();
-  const counters = new Map<ShipClass, number>();
-  return roster.map((cls) => {
+  // Identifiants attribués à l'initialisation, dans l'ordre du roster (AB-63) : le porte-avions,
+  // placé en tête, prend le numéro F001.
+  return roster.map((cls, index) => {
     const position = nearestNavigableHex(map, start, config.ships[cls].category, taken);
     taken.add(indexOf(map, position));
-    const n = (counters.get(cls) ?? 0) + 1;
-    counters.set(cls, n);
-    return createUnit(`friend-${cls}-${n}`, 'friend', cls, position, config, modifiers);
+    return createUnit(
+      entityId('unit', 'friend', index + 1),
+      'friend',
+      cls,
+      position,
+      config,
+      modifiers,
+    );
   });
 }
 
@@ -128,6 +136,7 @@ export function launchMission(
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: rng.state(),
   };

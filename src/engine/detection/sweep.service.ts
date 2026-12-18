@@ -107,7 +107,12 @@ function identify(
   return {
     contacts: [...others, refreshed],
     nextNumber: isNew ? nextNumber + 1 : nextNumber,
-    identification: { contactId: id, targetType: details.targetType, position: target.position },
+    identification: {
+      contactId: id,
+      unitId: target.id,
+      targetType: details.targetType,
+      position: target.position,
+    },
   };
 }
 

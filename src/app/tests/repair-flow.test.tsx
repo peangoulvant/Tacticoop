@@ -40,9 +40,7 @@ function mission(down: engine.ComponentKind[]): engine.MissionState {
   return {
     ...base,
     map: { width: 20, height: 14, terrain: Array(20 * 14).fill('sea') },
-    units: base.units.map((u) =>
-      u.id === 'friend-frigate_da-1' ? { ...u, disabledComponents: down } : u,
-    ),
+    units: base.units.map((u) => (u.id === 'F001' ? { ...u, disabledComponents: down } : u)),
   };
 }
 

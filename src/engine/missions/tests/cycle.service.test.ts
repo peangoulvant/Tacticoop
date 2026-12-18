@@ -15,6 +15,7 @@ import { createUnit, type Unit } from '../../units/unit.model';
 import { closeCycle, resolveCycleEnd } from '../cycle.service';
 import { determineOutcome } from '../outcome.service';
 import { initialSetup } from '../setup.service';
+import { initialIdCounters } from '../../core/entity-id.service';
 
 const SIZE = 9;
 
@@ -44,6 +45,7 @@ function escort(carrierAt: Hex): MissionState {
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 1,
     units: [make('carrier', 'carrier', carrierAt), make('a', 'fremm', { col: 2, row: 2 })],
@@ -478,7 +480,7 @@ describe('interactions de clôture : arrivée en B, coque, projectiles et leurre
       ],
     });
     const decoy = {
-      id: 'D-friend-a-1',
+      id: 'L-F001',
       ownerId: 'friend-a',
       side: 'friend' as const,
       weapon: 'missile' as const,

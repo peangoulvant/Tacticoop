@@ -4,6 +4,7 @@ import { initialSetup } from '../../missions/setup.service';
 import { createUnit, type Unit } from '../../units/unit.model';
 import { executeCommand } from '../execute-command.service';
 import type { CommandResult, GameCommand, GameState, MissionState } from '../game.types';
+import { initialIdCounters } from '../entity-id.service';
 
 const SIZE = 9;
 const open: MissionState['map'] = {
@@ -37,6 +38,7 @@ function mission(): MissionState {
     projectiles: [],
     decoys: [],
     nextLaunchNumber: 1,
+    idCounters: initialIdCounters(),
     losses: [],
     rngState: 1,
     units: [
