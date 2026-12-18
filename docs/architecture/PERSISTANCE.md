@@ -73,6 +73,9 @@ Interface : `ResumeBanner` (écran de préparation) et `SaveStatus` (barre du ha
 - L'historique des versions (ce que chacune a ajouté) est dans le commentaire de `SAVE_SCHEMA_VERSION` (`format/save-format.service.ts`) et dans le [registre des décisions](../game-design/DECISIONS.md) ; il n'est pas recopié ici.
 - La sauvegarde contient l'**état réel**, donc la cible interne des contacts (`source`) comme les unités hostiles ; elle n'est jamais exposée telle quelle à l'interface (qui passe par `observeFriend()`), et son journal n'en contient aucune trace (testé). L'état du générateur de hasard est conservé dans `MissionState.rngState` : voir « État du hasard » dans [MOTEUR-ET-ETAT.md](MOTEUR-ET-ETAT.md).
 
+> [!NOTE]
+> **Évolution décidée (AB-66, RETEX R-01).** Les identifiants stables et les destinations persistantes imposent une nouvelle version du schéma, **sans migration** (sauvegardes antérieures traitées comme absentes). La vitesse d'animation n'est jamais persistée (AB-62).
+
 ## Limite connue
 
 Deux onglets ouverts sur la même partie s'écrasent : **le dernier qui écrit gagne**. Aucune détection en v1.0 (pas de multi-utilisateur, voir « Conservation et limites »).

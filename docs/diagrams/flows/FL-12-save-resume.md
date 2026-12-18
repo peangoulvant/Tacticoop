@@ -68,6 +68,11 @@ flowchart LR
 - Un retour à la préparation depuis une mission efface l'emplacement ; une sauvegarde invalide est traitée comme absente sans migration.
 - La reprise restaure l'état et le journal, pas les brouillons ni la sélection.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Nouvelle version du schéma de sauvegarde, sans migration : une sauvegarde antérieure est traitée comme absente (AB-66).
+> - Les identifiants et les destinations sont sauvegardés ; la vitesse d'animation ne l'est pas (AB-62).
+
 **Références :**  
 - [PERSISTANCE](../../architecture/PERSISTANCE.md)
 - [SF-08](../../functional-specs/SF-08.md)

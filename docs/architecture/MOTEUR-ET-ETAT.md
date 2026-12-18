@@ -42,6 +42,9 @@ Le moteur produit depuis `GameState` des projections autorisées :
 
 L'interface, les contacts et les événements affichés ne doivent pas révéler d'informations masquées. L'IA prend ses décisions à partir de `HostileObservation`, sans accéder directement aux positions réelles non détectées. Les critères de décision non arbitrés restent ouverts dans le registre fonctionnel.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01, non implémentée).** La restitution animée (AB-62) est une couche de présentation indépendante du moteur : elle rejoue des événements déjà résolus à partir de ce que `observeFriend()` autorise, sans écrire dans l'état ni consommer le hasard. Les identifiants hostiles (AB-63) ne sortent de cette projection qu'à l'identification de l'entité.
+
 **Limite du frontend autonome :** les outils de développement du navigateur peuvent exposer les données locales complètes. Ce filtrage garantit le comportement attendu du jeu, pas une protection contre l'inspection volontaire.
 
 ## Configuration et hasard

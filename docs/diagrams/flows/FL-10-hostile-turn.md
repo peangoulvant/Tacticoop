@@ -56,6 +56,11 @@ flowchart LR
 - Si l'unité disparaît, ses actions restantes sont sans effet. L'appelant contrôle le résultat aux points prévus.
 - Les événements des actions cachées ne sont pas publiés comme des actions du joueur.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Une réaction hostile est restituée comme une action du joueur, pour les seuls événements visibles, interactions bloquées (AB-62).
+> - L'IA n'utilise pas les destinations persistantes : son déplacement reste inchangé (AB-65).
+
 **Références :**  
 - [SF-06](../../functional-specs/SF-06.md)
 - [G-10](../../game-design/G-10.md)

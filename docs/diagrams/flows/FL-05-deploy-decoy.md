@@ -67,6 +67,10 @@ flowchart LR
 `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Le déploiement d'un leurre visible est restitué par l'animation (AB-62), après sa résolution par le moteur.
+
 **Références :**  
 - [SF-05](../../functional-specs/SF-05.md)
 - [G-09](../../game-design/G-09.md)

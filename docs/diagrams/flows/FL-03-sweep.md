@@ -67,6 +67,11 @@ flowchart LR
 `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
+> [!NOTE]
+> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> - Une identification révèle l'identifiant hostile (`H001`) ; plus d'étiquette `C-n` publique ; teintes des zones conservées (AB-26).
+> - Le déroulé est intégré à la restitution animée (AB-62) ; la durée de 4 secondes vaut pour ×1 et suit le multiplicateur de vitesse.
+
 **Références :**  
 - [SF-04](../../functional-specs/SF-04.md)
 - [G-08](../../game-design/G-08.md)
