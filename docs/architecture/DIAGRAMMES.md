@@ -24,7 +24,8 @@ Les diagrammes sont des guides de lecture du code, pas des spécifications. Ils 
 | change la déclaration ou la présentation du résultat | FL-13 et FL concernés |
 | change l'organisation documentaire | Schéma de navigation dans GUIDE-DEVELOPPEUR et index |
 
-Tant qu'une évolution fonctionnelle décidée n'est pas codée, le diagramme garde le code actuel et signale l'évolution dans un encadré « Évolution décidée » ; l'encadré est supprimé et le diagramme réécrit dans la PR d'implémentation.
+> [!NOTE]
+> Tant qu'une évolution fonctionnelle décidée n'est pas codée, le diagramme garde le code actuel et signale l'évolution dans un encadré « Évolution décidée » ; l'encadré est supprimé et le diagramme réécrit dans la PR d'implémentation.
 
 Une valeur ou un détail d'implémentation qui ne change pas ce que décrit le diagramme ne nécessite pas sa mise à jour. Ajouter un parcours seulement s'il répond à un besoin de lecture distinct, sans dupliquer les autres ; l'inscrire alors dans l'index.
 
