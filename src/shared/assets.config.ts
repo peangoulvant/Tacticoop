@@ -11,6 +11,8 @@ import statusWaiting from '../assets/states/waiting.png';
 import submarine from '../assets/units/sna.png';
 import torpedo from '../assets/units/torpille.png';
 import finishFlag from '../assets/map/drapeau.png';
+// Bannière officielle, partagée avec le manuel du joueur : une seule copie dans le dépôt.
+import banner from '../../docs/user-manual/src/assets/tactide-banner.png';
 
 /** Silhouettes blanches des bâtiments (une seule image pour les trois classes de frégates). */
 export const shipIcon: Record<engine.ShipClass, string> = {
@@ -51,3 +53,6 @@ export const projectileStatusIcon: Record<engine.ProjectileStatus, string> = {
 
 /** Drapeau d'arrivée affiché sur la case du point B. */
 export const finishFlagIcon = finishFlag;
+
+/** Bannière de l'écran de préparation. */
+export const setupBanner = banner;

@@ -20,7 +20,7 @@ export function ResumeBanner() {
   return (
     <Alert
       severity="info"
-      sx={{ mb: 2 }}
+      sx={{ mb: 'var(--setup-gap)', py: 'var(--setup-item-py)' }}
       action={
         <Stack direction="row" spacing={1}>
           <Button color="inherit" size="small" onClick={dismissFound}>

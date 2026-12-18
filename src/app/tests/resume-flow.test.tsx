@@ -70,7 +70,7 @@ describe('reprise de la partie sauvegardée', () => {
     await user.click(screen.getByRole('button', { name: 'Nouvelle partie' }));
 
     expect(screen.queryByText('Une partie est en cours')).not.toBeInTheDocument();
-    expect(screen.getByText('Wargame naval tactique — préparation de mission')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'PRÉPARATION OPÉRATIONNELLE' })).toBeInTheDocument();
     expect(screen.queryByText(/Cycle \d+ \/ ∞/)).not.toBeInTheDocument();
   });
 });
