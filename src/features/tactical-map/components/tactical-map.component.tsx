@@ -6,11 +6,13 @@ import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { useSelectionStore } from '../../../store/selection.store';
+import { useAnimationVisuals } from '../../animation';
 import type { RouteView } from '../../fleet';
 import type { DecoyDraft, FireDraft, MoveDraft, SweepDraft } from '../../commands';
 import { FinishFlag, TerrainLayer, UnitToken } from './map-layers.component';
 import { HexCaption, ZoomControls } from './map-controls.component';
 import { HEX_POINTS, hexCenter, mapViewBox } from '../services/hex-geometry.service';
+import { AnimationLayer, slideStyle } from './animation-layer.component';
 import { RouteOverlay } from './route-overlay.component';
 import { ContactOverlay } from './contact-overlay.component';
 import { DecoyDraftOverlay, DecoyLayer } from './decoy-overlay.component';
@@ -44,6 +46,8 @@ export function TacticalMap({
   // La carte n'affiche que ce que le joueur connaît : jamais une unité hostile non détectée.
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
   const { map, units, start, goal, contacts, projectiles, decoys, wrecks } = observation;
+  // Restitution animée (AB-62) : jetons qui glissent, projectiles en vol remplacés par leur sprite.
+  const animation = useAnimationVisuals();
   const selectedUnitId = useSelectionStore((s) => s.selectedUnitId);
   const selectedProjectileId = useSelectionStore((s) => s.selectedProjectileId);
   const selectedDecoyId = useSelectionStore((s) => s.selectedDecoyId);
@@ -156,7 +160,16 @@ export function TacticalMap({
               )}
               {goal && <FinishFlag hex={goal} />}
               {units.map((u) => (
-                <UnitToken key={u.id} unit={u} selected={u.id === selectedUnitId} />
+                <UnitToken
+                  key={u.id}
+                  unit={u}
+                  selected={u.id === selectedUnitId}
+                  slide={
+                    animation.slides.has(u.id)
+                      ? slideStyle(animation.slides.get(u.id)!, animation.speed)
+                      : undefined
+                  }
+                />
               ))}
               <DecoyLayer
                 decoys={decoys}
@@ -167,11 +180,12 @@ export function TacticalMap({
                 projectile={projectiles.find((p) => p.id === selectedProjectileId)}
               />
               <ProjectileOverlay
-                projectiles={projectiles}
+                projectiles={projectiles.filter((p) => !animation.hiddenProjectileIds.has(p.id))}
                 occupiedHexes={occupiedHexes}
                 orientations={orientations}
                 selectedId={selectedProjectileId}
               />
+              <AnimationLayer actors={animation.actors} speed={animation.speed} />
             </g>
           )}
         </svg>

@@ -327,11 +327,31 @@ export interface GameError {
   waypointRefusal?: WaypointRefusal;
 }
 
-export type CommandResult =
-  { ok: true; state: GameState; events: GameEvent[] } | { ok: false; error: GameError };
+/**
+ * Trame de résolution (AB-62) : après les `upTo` premiers événements du résultat, l'état calculé
+ * par le moteur est `state`. Trace neutre, en sortie seulement : ni l'état, ni l'ordre de
+ * résolution, ni le hasard, ni la sauvegarde n'en dépendent, et le moteur ne connaît ni durée ni
+ * animation. `upTo` croît au sens large (plusieurs trames peuvent suivre le même événement) ; la
+ * dernière trame est toujours `{ upTo: events.length, state }`.
+ */
+export interface Frame {
+  upTo: number;
+  state: MissionState;
+}
 
-/** Résultat d'une transition automatique : le nouvel état et les événements produits. */
+export type CommandResult =
+  | {
+      ok: true;
+      state: GameState;
+      events: GameEvent[];
+      /** Trames d'une commande de mission acceptée (absentes en préparation). */
+      frames?: Frame[];
+    }
+  | { ok: false; error: GameError };
+
+/** Résultat d'une transition automatique : le nouvel état, les événements produits et leurs trames. */
 export interface Progress {
   state: MissionState;
   events: GameEvent[];
+  frames?: Frame[];
 }

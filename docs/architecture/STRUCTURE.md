@@ -24,6 +24,7 @@ src/
     fleet/               # Présentation des forces
     commands/            # Interface des commandes
     logbook/             # Journal
+    animation/           # Restitution animée : script, étape affichée, vitesse, blocage (AB-62)
     debriefing/          # Bilan (à créer avec D-12 ; n'existe pas encore)
                          # Chaque feature : components/, services/ (hooks et logique pure, tests dans tests/), index.ts
   store/                 # Zustand et coordination de l'application

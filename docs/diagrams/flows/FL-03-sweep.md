@@ -68,7 +68,7 @@ flowchart LR
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> **Restitution animée (AB-62).** Le résultat de la commande porte aussi la trace `frames` (voir [FL-14](FL-14-animated-playback.md)) : l'interface rejoue les événements étape par étape, après que l'état complet est résolu et publié par le store.
 > - Le déroulé est intégré à la restitution animée (AB-62) ; la durée de 4 secondes vaut pour ×1 et suit le multiplicateur de vitesse.
 
 - Une identification révèle l'identifiant hostile (`H001`) : la projection `observeFriend` le porte (`unitId`) pour un contact identifié seulement ; une zone suspecte n'en a jamais et n'a plus d'étiquette `C-n` publique (« Zone suspecte ») ; teintes conservées (AB-26, AB-63).

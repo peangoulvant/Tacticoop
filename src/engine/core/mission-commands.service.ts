@@ -19,7 +19,8 @@ import {
   isAwaitingFinalOrder,
 } from '../missions/cycle.service';
 import { reactToFriendActivation } from '../ai/turn.ai.service';
-import { accept, reject } from './results.service';
+import { chain } from './frames.service';
+import { acceptProgress, reject } from './results.service';
 import {
   blockerRejection,
   deployDecoy,
@@ -33,10 +34,12 @@ import {
 } from './unit-commands.service';
 import type {
   CommandResult,
+  Frame,
   GameCommand,
   GameEvent,
   MissionCommand,
   MissionState,
+  Progress,
 } from './game.types';
 
 /*****************************
@@ -71,16 +74,15 @@ type Handler<T extends MissionCommand['type']> = (
 function completeFriendActivation(
   mission: MissionState,
   config: GameConfig,
-  events: GameEvent[],
+  done: { events: GameEvent[]; frames?: Frame[] },
 ): CommandResult {
-  const before = declareOutcomeIfOver(mission);
-  if (before.state.outcome) return accept(before.state, [...events, ...before.events]);
-  const reacted = reactToFriendActivation(before.state, config);
-  const after = declareOutcomeIfOver(reacted.state);
-  const upToReaction = [...events, ...reacted.events, ...after.events];
-  if (after.state.outcome) return accept(after.state, upToReaction);
-  const closed = closeCycleIfDone(after.state, config);
-  return accept(closed.state, [...upToReaction, ...closed.events]);
+  const acted: Progress = { state: mission, events: done.events, frames: done.frames };
+  const declared = chain(acted, declareOutcomeIfOver(mission));
+  if (declared.state.outcome) return acceptProgress(declared);
+  const reacted = chain(declared, reactToFriendActivation(declared.state, config));
+  const settled = chain(reacted, declareOutcomeIfOver(reacted.state));
+  if (settled.state.outcome) return acceptProgress(settled);
+  return acceptProgress(chain(settled, closeCycleIfDone(settled.state, config)));
 }
 
 /**
@@ -91,7 +93,7 @@ const endActivation: Handler<'END_ACTIVATION'> = (mission, command, config) => {
   const finished = finishActivation(mission, command, config);
   if (!finished.ok) return finished;
   // `finishActivation` renvoie toujours une mission en cours.
-  return completeFriendActivation(finished.state as MissionState, config, finished.events);
+  return completeFriendActivation(finished.state as MissionState, config, finished);
 };
 
 /** Les commandes d'action d'une unité (mobilité, balayage, tir, réparation, leurre). */
@@ -118,7 +120,7 @@ function endsIfActorDestroyed<T extends ActionCommandType>(action: Handler<T>): 
     // Les commandes d'action portent toutes l'identifiant de l'unité qui agit.
     const { unitId } = command as CommandOf<ActionCommandType>;
     const alive = after.units.some((unit) => unit.id === unitId);
-    return alive ? result : completeFriendActivation(after, config, result.events);
+    return alive ? result : completeFriendActivation(after, config, result);
   };
 }
 
@@ -136,10 +138,9 @@ function endsIfActorDestroyed<T extends ActionCommandType>(action: Handler<T>): 
  */
 const endCycleEarly: Handler<'END_CYCLE_EARLY'> = (mission, _command, config) => {
   const settled = { ...mission, units: endActivationsInProgress(mission.units) };
-  const over = declareOutcomeIfOver(settled);
-  if (over.state.outcome) return accept(over.state, over.events);
-  const closed = closeCycle(over.state, config);
-  return accept(closed.state, closed.events);
+  const over = chain({ state: settled, events: [] }, declareOutcomeIfOver(settled));
+  if (over.state.outcome) return acceptProgress(over);
+  return acceptProgress(chain(over, closeCycle(over.state, config)));
 };
 
 /*****************************
@@ -199,11 +200,15 @@ const orderCarrier: Handler<'ORDER_CARRIER'> = (mission, { order }, config) => {
   const rejection = carrierOrderRejection(mission, carrierNavigation, order, config);
   if (rejection) return rejection;
   const ordered = { ...mission, carrierNavigation: applyOrder(carrierNavigation, order) };
-  const closed = closeCycleIfDone(ordered, config);
-  return accept(closed.state, [
-    { type: 'CARRIER_ORDERED', order, cycle: mission.cycle, unitId: carrier.id },
-    ...closed.events,
-  ]);
+  const ordering: GameEvent = {
+    type: 'CARRIER_ORDERED',
+    order,
+    cycle: mission.cycle,
+    unitId: carrier.id,
+  };
+  return acceptProgress(
+    chain({ state: ordered, events: [ordering] }, closeCycleIfDone(ordered, config)),
+  );
 };
 
 /** « Clôturer le cycle » : décline la dernière occasion d'ordre ; le porte-avions suit son ordre. */
@@ -211,8 +216,7 @@ const closeCycleWithoutOrder: Handler<'CLOSE_CYCLE'> = (mission, _command, confi
   if (!isAwaitingFinalOrder(mission)) {
     return reject('NOT_AT_CYCLE_END', labelEngine.commandRefusalMessages.NOT_AT_CYCLE_END);
   }
-  const { state, events } = closeCycle(mission, config);
-  return accept(state, events);
+  return acceptProgress(closeCycle(mission, config));
 };
 
 /*****************************

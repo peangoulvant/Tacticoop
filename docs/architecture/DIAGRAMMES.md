@@ -22,6 +22,7 @@ Les diagrammes sont des guides de lecture du code, pas des spécifications. Ils 
 | change la progression des projectiles | FL-11 et FL concernés |
 | change la sauvegarde ou la reprise | FL-12 |
 | change la déclaration ou la présentation du résultat | FL-13 et FL concernés |
+| change la trace de résolution (`frames`) ou la restitution animée | FL-14 et FL concernés |
 | change l'organisation documentaire | Schéma de navigation dans GUIDE-DEVELOPPEUR et index |
 
 > [!NOTE]

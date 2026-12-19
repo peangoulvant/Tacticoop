@@ -1,5 +1,5 @@
 import type { GameConfig } from '../config/game.config';
-import type { GameEvent, MissionState, Progress } from '../core/game.types';
+import type { Frame, GameEvent, MissionState, Progress } from '../core/game.types';
 import { restoreRng, type Rng } from '../core/rng.service';
 import { removeIdentifiedContactsOf } from '../detection/side-contacts.service';
 import { hexDistance, type Hex } from '../map/hex.service';
@@ -369,6 +369,11 @@ export function progressProjectiles(mission: MissionState, config: GameConfig): 
   const rng = restoreRng(mission.rngState);
   const ordered = [...mission.projectiles].sort((a, b) => a.launchNumber - b.launchNumber);
   let acc: Progress = { state: mission, events: [] };
-  for (const projectile of ordered) acc = progressProjectile(acc, projectile, config, rng);
-  return { state: { ...acc.state, rngState: rng.state() }, events: acc.events };
+  // Une trame après chaque projectile résolu (AB-62) : l'état réellement calculé à ce moment.
+  const frames: Frame[] = [];
+  for (const projectile of ordered) {
+    acc = progressProjectile(acc, projectile, config, rng);
+    frames.push({ upTo: acc.events.length, state: acc.state });
+  }
+  return { state: { ...acc.state, rngState: rng.state() }, events: acc.events, frames };
 }

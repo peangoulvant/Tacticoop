@@ -13,6 +13,7 @@
  */
 import * as labelEngine from '../../shared/engine.label';
 import { takeEntityId } from './entity-id.service';
+import { chain } from './frames.service';
 import { deployedDecoy, isDeployableHex } from '../combat/decoy.service';
 import { progressProjectiles } from '../combat/projectile-progress.service';
 import { planShot } from '../combat/shot-plan.service';
@@ -47,7 +48,7 @@ import {
 import { isDisabled, type Side, type Unit } from '../units/unit.model';
 import { sameHex } from '../map/hex.service';
 import type { ShotPlanAccepted } from '../combat/shot-plan.service';
-import { accept, reject } from './results.service';
+import { accept, acceptProgress, reject } from './results.service';
 import type {
   CommandResult,
   GameErrorCode,
@@ -130,8 +131,9 @@ function acceptWithProgression(
   events: GameEvent[],
   config: GameConfig,
 ): CommandResult {
-  const progressed = progressProjectiles(mission, config);
-  return accept(progressed.state, [...events, ...progressed.events]);
+  // La trame de l'action précède celles de la progression des projectiles (AB-62).
+  const progressed = chain({ state: mission, events }, progressProjectiles(mission, config));
+  return acceptProgress(progressed);
 }
 
 /**

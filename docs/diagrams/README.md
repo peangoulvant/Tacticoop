@@ -21,6 +21,7 @@
 | FL-11 | [Résoudre la progression des projectiles](flows/FL-11-projectile-progress.md) |
 | FL-12 | [Sauvegarder et reprendre une mission](flows/FL-12-save-resume.md) |
 | FL-13 | [Terminer une mission et afficher le résultat](flows/FL-13-mission-outcome.md) |
+| FL-14 | [Restituer un résultat de commande par animation](flows/FL-14-animated-playback.md) |
 
 ---
 

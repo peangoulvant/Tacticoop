@@ -1,0 +1,197 @@
+import * as engine from '../../../engine';
+import type { Resolution } from '../../../store/game.store';
+import type { AnimationActor, AnimationStep } from '../../../shared/animation.types';
+import {
+  DESTROYED_IMPACT_MS,
+  EVENT_DURATION_MS,
+  GLIDE,
+  MOVE,
+  travelMs,
+} from './animation-duration.config';
+
+/*
+ * Script de la restitution animée (AB-62), construit à partir des **trames réellement calculées
+ * par le moteur** : aucune logique d'état n'est refaite ici. Une trame donne une étape ; les
+ * événements de sa tranche et la différence entre deux projections observées (`observeFriend`)
+ * décident des éléments visuels. Aucune donnée n'est prise dans l'état brut : un navire ou un
+ * projectile hostile non connu n'a ni acteur ni durée (brouillard de guerre, A7).
+ */
+
+type Observation = engine.FriendObservation;
+type Visual = { actors: AnimationActor[]; durationMs: number };
+type EventOf<T extends engine.GameEvent['type']> = Extract<engine.GameEvent, { type: T }>;
+
+/** Position d'une unité alliée connue, ou `null`. */
+function unitHex(observation: Observation, unitId: string): engine.Hex | null {
+  return observation.units.find((u) => u.id === unitId)?.position ?? null;
+}
+
+/** Dernière position connue d'un projectile, dans l'une ou l'autre des projections. */
+function projectileHex(
+  previous: Observation,
+  current: Observation,
+  projectileId: string,
+): engine.Hex | null {
+  const known =
+    previous.projectiles.find((p) => p.id === projectileId) ??
+    current.projectiles.find((p) => p.id === projectileId);
+  return known?.position ?? null;
+}
+
+function burst(
+  hex: engine.Hex | null,
+  tone: Extract<AnimationActor, { kind: 'burst' }>['tone'],
+  ms: number,
+): Visual {
+  return { actors: hex ? [{ kind: 'burst', hex, tone, ms }] : [], durationMs: ms };
+}
+
+interface Context {
+  previous: Observation;
+  current: Observation;
+}
+
+/**
+ * Élément visuel et durée de chaque événement. Le type `Record` oblige à traiter **tous** les
+ * événements : en ajouter un au moteur sans son entrée ne compile pas.
+ */
+const visuals: { [T in engine.GameEvent['type']]: (event: EventOf<T>, ctx: Context) => Visual } = {
+  MISSION_LAUNCHED: () => ({ actors: [], durationMs: EVENT_DURATION_MS.MISSION_LAUNCHED }),
+  UNIT_MOVED: (event) => moveVisual(event.unitId, event.from, event.to),
+  UNIT_IMMOBILISED: (event, { current }) =>
+    burst(unitHex(current, event.unitId), 'neutral', EVENT_DURATION_MS.UNIT_IMMOBILISED),
+  CYCLE_STARTED: () => ({ actors: [], durationMs: EVENT_DURATION_MS.CYCLE_STARTED }),
+  CARRIER_ORDERED: (event, { current }) =>
+    burst(unitHex(current, event.unitId), 'neutral', EVENT_DURATION_MS.CARRIER_ORDERED),
+  CARRIER_MOVED: (event) => moveVisual(event.unitId, event.from, event.to),
+  CONTACT_DETECTED: (event) => ({
+    actors: [{ kind: 'zone', hexes: event.zone, ms: EVENT_DURATION_MS.CONTACT_DETECTED }],
+    durationMs: EVENT_DURATION_MS.CONTACT_DETECTED,
+  }),
+  SWEEP_PERFORMED: (event, { current }) => {
+    const hex = unitHex(current, event.unitId);
+    const radius = engine.defaultConfig.ships[event.shipClass].detection?.sweepRange ?? 3;
+    const ms = EVENT_DURATION_MS.SWEEP_PERFORMED;
+    return { actors: hex ? [{ kind: 'ring', hex, radius, ms }] : [], durationMs: ms };
+  },
+  SHOT_FIRED: (event, { current }) =>
+    burst(unitHex(current, event.unitId), 'launch', EVENT_DURATION_MS.SHOT_FIRED),
+  PROJECTILE_DETECTED: (event) =>
+    burst(event.position, 'neutral', EVENT_DURATION_MS.PROJECTILE_DETECTED),
+  PROJECTILE_IMPACT: (event, { previous, current }) => {
+    const target =
+      event.victim.side === 'friend'
+        ? (unitHex(previous, event.victim.unitId) ?? unitHex(current, event.victim.unitId))
+        : projectileHex(previous, current, event.projectileId);
+    if (event.result === 'destroyed') return burst(target, 'destroyed', DESTROYED_IMPACT_MS);
+    const tone = event.result === 'hit' ? 'impact' : 'neutral';
+    return burst(target, tone, EVENT_DURATION_MS.PROJECTILE_IMPACT);
+  },
+  PROJECTILE_NEUTRALISED: (event, { previous, current }) =>
+    burst(
+      projectileHex(previous, current, event.projectileId),
+      'neutral',
+      EVENT_DURATION_MS.PROJECTILE_NEUTRALISED,
+    ),
+  DECOY_DEPLOYED: (event) => burst(event.hex, 'decoy', EVENT_DURATION_MS.DECOY_DEPLOYED),
+  DECOY_DIVERTED: (event, { previous, current }) => {
+    const decoy =
+      previous.decoys.find((d) => d.id === event.decoyId) ??
+      current.decoys.find((d) => d.id === event.decoyId);
+    return burst(decoy?.position ?? null, 'decoy', EVENT_DURATION_MS.DECOY_DIVERTED);
+  },
+  PROJECTILE_SIGNAL_LOST: (event, { previous, current }) =>
+    burst(
+      projectileHex(previous, current, event.projectileId),
+      'neutral',
+      EVENT_DURATION_MS.PROJECTILE_SIGNAL_LOST,
+    ),
+  INTERCEPTION_ATTEMPTED: (event, { current }) =>
+    burst(
+      unitHex(current, event.unitId),
+      event.intercepted ? 'intercept' : 'neutral',
+      EVENT_DURATION_MS.INTERCEPTION_ATTEMPTED,
+    ),
+  COMPONENT_REPAIRED: (event, { current }) =>
+    burst(unitHex(current, event.unitId), 'neutral', EVENT_DURATION_MS.COMPONENT_REPAIRED),
+  HULL_DAMAGED: (event, { previous, current }) =>
+    burst(
+      unitHex(current, event.unitId) ?? unitHex(previous, event.unitId),
+      event.destroyed ? 'destroyed' : 'impact',
+      EVENT_DURATION_MS.HULL_DAMAGED,
+    ),
+  MISSION_WON: () => ({ actors: [], durationMs: EVENT_DURATION_MS.MISSION_WON }),
+  MISSION_LOST: () => ({ actors: [], durationMs: EVENT_DURATION_MS.MISSION_LOST }),
+};
+
+function moveVisual(unitId: string, from: engine.Hex, to: engine.Hex): Visual {
+  const ms = travelMs(engine.hexDistance(from, to), MOVE);
+  return { actors: [{ kind: 'slide', unitId, from, to, ms }], durationMs: ms };
+}
+
+/** Visuel d'un événement ; la table est indexée par type, d'où le rétrécissement ici. */
+function visualOf(event: engine.GameEvent, ctx: Context): Visual {
+  const describe = visuals[event.type] as (e: engine.GameEvent, c: Context) => Visual;
+  return describe(event, ctx);
+}
+
+/** Projectiles connus des deux projections qui ont changé de case : leur progression est visible. */
+function glides(previous: Observation, current: Observation): Visual {
+  const actors: AnimationActor[] = [];
+  for (const projectile of current.projectiles) {
+    const before = previous.projectiles.find((p) => p.id === projectile.id);
+    if (!before || engine.sameHex(before.position, projectile.position)) continue;
+    const ms = travelMs(engine.hexDistance(before.position, projectile.position), GLIDE);
+    actors.push({
+      kind: 'glide',
+      projectileId: projectile.id,
+      weapon: projectile.weapon,
+      side: projectile.side,
+      from: before.position,
+      to: projectile.position,
+      ms,
+    });
+  }
+  return { actors, durationMs: Math.max(0, ...actors.map((a) => ('ms' in a ? a.ms : 0))) };
+}
+
+/**
+ * Script d'une résolution : une étape par trame qui a quelque chose à montrer. Une trame sans
+ * événement ni changement visible (par exemple une action cachée de l'IA) n'a ni étape ni durée :
+ * la restitution ne trahit pas le temps passé hors de la vue du joueur.
+ */
+export function buildAnimationScript(resolution: Resolution): AnimationStep[] {
+  const steps: AnimationStep[] = [];
+  let previous = engine.observeFriend(resolution.before);
+  let shown = 0;
+  for (const frame of resolution.frames) {
+    const current = engine.observeFriend(frame.state);
+    const ctx: Context = { previous, current };
+    const slice = resolution.events.slice(shown, frame.upTo);
+    const visual = [...slice.map((event) => visualOf(event, ctx)), glides(previous, current)];
+    const durationMs = Math.max(...visual.map((v) => v.durationMs));
+    if (durationMs > 0) {
+      steps.push({
+        mission: frame.state,
+        shown: frame.upTo,
+        durationMs,
+        actors: visual.flatMap((v) => v.actors),
+      });
+    }
+    previous = current;
+    shown = Math.max(shown, frame.upTo);
+  }
+  return steps;
+}
+
+/** Scripts déjà construits : un par résolution, libérés avec elle (`WeakMap`). */
+const scripts = new WeakMap<Resolution, AnimationStep[]>();
+
+export function scriptOf(resolution: Resolution): AnimationStep[] {
+  let script = scripts.get(resolution);
+  if (!script) {
+    script = buildAnimationScript(resolution);
+    scripts.set(resolution, script);
+  }
+  return script;
+}

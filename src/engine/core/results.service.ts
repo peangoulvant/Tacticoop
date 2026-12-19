@@ -1,4 +1,13 @@
-import type { CommandResult, GameError, GameErrorCode, GameEvent, GameState } from './game.types';
+import { closeFrames } from './frames.service';
+import type {
+  CommandResult,
+  Frame,
+  GameError,
+  GameErrorCode,
+  GameEvent,
+  GameState,
+  Progress,
+} from './game.types';
 
 /**
  * Commande refusée : un code stable pour le code appelant, un message pour le joueur, et
@@ -13,11 +22,21 @@ export function reject(
   return { ok: false, error: { code, message, ...extra } };
 }
 
-/** Commande acceptée : nouvel état et événements produits. */
-export function accept(state: GameState, events: GameEvent[] = []): CommandResult {
-  return {
-    ok: true,
-    state,
-    events,
-  };
+/**
+ * Commande acceptée : nouvel état et événements produits. En mission, les trames de résolution
+ * (AB-62) sont jointes ; leur dernière trame est toujours l'état final.
+ */
+export function accept(
+  state: GameState,
+  events: GameEvent[] = [],
+  frames?: Frame[],
+): CommandResult {
+  return state.status === 'in_progress'
+    ? { ok: true, state, events, frames: closeFrames(frames, state, events.length) }
+    : { ok: true, state, events };
+}
+
+/** Commande acceptée à partir d'une transition enchaînée (`chain`). */
+export function acceptProgress(progress: Progress): CommandResult {
+  return accept(progress.state, progress.events, progress.frames);
 }

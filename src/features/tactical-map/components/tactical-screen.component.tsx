@@ -4,6 +4,7 @@ import { Alert, Box, Button, Paper, Snackbar, Stack, Tooltip, Typography } from 
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
 import { useGameStore } from '../../../store/game.store';
+import { SpeedSelector, usePresentedGame } from '../../animation';
 import {
   ActionResultToast,
   EndCycleButton,
@@ -139,6 +140,7 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
         <Typography variant="body2">{labels.difficultyLabel[setup.difficulty]}</Typography>
       </Stack>
       <SaveStatus />
+      <SpeedSelector />
       <EndCycleButton mission={mission} />
       <NewGameButton />
       <Tooltip title="Manuel du joueur (nouvel onglet)">
@@ -163,7 +165,8 @@ function TopBar({ mission }: { mission: engine.MissionState }) {
  * fixe ; seuls le panneau d'unité et le journal se partagent la colonne de droite.
  */
 export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
-  const events = useGameStore((s) => s.events);
+  // Le journal suit la restitution animée : il rejoint le journal complet à la dernière étape.
+  const { events } = usePresentedGame();
   const lastError = useGameStore((s) => s.lastError);
   const clearError = useGameStore((s) => s.clearError);
   const move = useMoveDraft(mission);

@@ -16,6 +16,7 @@
  */
 import type { GameConfig } from '../config/game.config';
 import type { CommandResult, MissionState, Progress } from '../core/game.types';
+import { chain } from '../core/frames.service';
 import { restoreRng } from '../core/rng.service';
 import {
   deployDecoy,
@@ -42,7 +43,11 @@ import { chooseDestination } from './unit-movement.ai.service';
 function after(result: CommandResult, previous: Progress): Progress {
   // Les commandes d'unité renvoient toujours une mission en cours.
   return result.ok
-    ? { state: result.state as MissionState, events: [...previous.events, ...result.events] }
+    ? chain(previous, {
+        state: result.state as MissionState,
+        events: result.events,
+        frames: result.frames,
+      })
     : previous;
 }
 
@@ -164,7 +169,7 @@ export function playRemainingHostileActivations(
   for (let turn = 0; turn < mission.units.length; turn++) {
     const next = reactToFriendActivation(played.state, config);
     if (next.state === played.state) break;
-    played = { state: next.state, events: [...played.events, ...next.events] };
+    played = chain(played, next);
   }
   return played;
 }
