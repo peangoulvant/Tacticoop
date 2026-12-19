@@ -1,4 +1,4 @@
-import type { CarrierRouteView } from '../../fleet';
+import type { RouteView } from '../../fleet';
 import { HEX_POINTS, hexCenter, pathPoints } from '../services/hex-geometry.service';
 
 const ROUTE = '#5fd3ff';
@@ -8,7 +8,7 @@ const REFUSED = '#ff5252';
  * Repère du point de passage : l'hexagone cerclé, rouge s'il est refusé. Légèrement réduit pour
  * rester visible à l'intérieur du contour de la case sélectionnée.
  */
-function WaypointMarker({ view }: { view: CarrierRouteView }) {
+function WaypointMarker({ view }: { view: RouteView }) {
   if (!view.waypoint) return null;
   const { x, y } = hexCenter(view.waypoint);
   const color = view.refused ? REFUSED : ROUTE;
@@ -24,10 +24,11 @@ function WaypointMarker({ view }: { view: CarrierRouteView }) {
 }
 
 /**
- * Trajet prévu du porte-avions jusqu'à B (SF-03.15), ou aperçu de l'ordre en préparation :
+ * Trajet prévu du porte-avions jusqu'à B (SF-03.15), trajet persistant d'une unité vers sa destination
+ * (AB-65), ou aperçu de l'ordre ou du déplacement en préparation :
  * tracé en pointillés, point de passage cerclé. Il ne reçoit aucun clic.
  */
-export function CarrierRouteOverlay({ view }: { view: CarrierRouteView | null }) {
+export function RouteOverlay({ view }: { view: RouteView | null }) {
   if (!view) return null;
   return (
     <g pointerEvents="none">

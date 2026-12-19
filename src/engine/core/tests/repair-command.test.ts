@@ -89,7 +89,11 @@ describe('réparation acceptée', () => {
 
   it('rend le déplacement à l’unité dans la même activation', () => {
     const stuck = mission(['propeller-shaft']);
-    const move: GameCommand = { type: 'MOVE_UNIT', unitId: 'a', destination: { col: 4, row: 4 } };
+    const move: GameCommand = {
+      type: 'CHANGE_DESTINATION',
+      unitId: 'a',
+      destination: { col: 4, row: 4 },
+    };
     expect(refusalCode(stuck, move)).toBe('PROPELLER_SHAFT_DISABLED');
     const { state } = accepted(stuck, {
       type: 'REPAIR',
@@ -203,7 +207,7 @@ describe('réparation refusée, sans rien consommer', () => {
 describe('créneaux : la réparation et les autres actions (AB-58)', () => {
   const sweepCommand: GameCommand = { type: 'SWEEP', unitId: 'a' };
   const moveCommand: GameCommand = {
-    type: 'MOVE_UNIT',
+    type: 'CHANGE_DESTINATION',
     unitId: 'a',
     destination: { col: 4, row: 4 },
   };

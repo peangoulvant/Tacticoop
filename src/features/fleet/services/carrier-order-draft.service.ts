@@ -66,8 +66,8 @@ export function buildCarrierOrderDraft(
   return { kind, waypoint, refusal, order, route: routeAfter(mission, order) };
 }
 
-/** Ce que la carte montre du trajet du porte-avions (SF-03.15) ou de l'ordre en préparation. */
-export interface CarrierRouteView {
+/** Ce que la carte montre d'un trajet : porte-avions (SF-03.15), destination d'une unité (AB-65) ou brouillon. */
+export interface RouteView {
   route: engine.Hex[] | null;
   waypoint: engine.Hex | null;
   /** Le point de passage choisi est refusé : tracé en rouge. */
@@ -84,7 +84,7 @@ export function buildCarrierRouteView(
   mission: engine.MissionState,
   draft: CarrierOrderDraft | null,
   carrierSelected: boolean,
-): CarrierRouteView | null {
+): RouteView | null {
   if (draft) {
     return {
       route: draft.route,
@@ -96,4 +96,33 @@ export function buildCarrierRouteView(
   if (!carrierSelected || !mission.carrierNavigation) return null;
   const route = engine.plannedRoute(mission, engine.defaultConfig);
   return { route, waypoint: mission.carrierNavigation.waypoint, refused: false, picking: false };
+}
+
+/** Déplacement en préparation : ce dont le tracé a besoin (un `MoveDraft` convient). */
+interface UnitMoveDraftView {
+  unit: engine.Unit;
+  destination: engine.Hex | null;
+  plan: engine.MovePlan | null;
+}
+
+/**
+ * Trajet d'une unité alliée (AB-65) : celui du déplacement en préparation (rouge s'il est refusé),
+ * sinon le trajet vers sa destination persistante dès qu'elle est sélectionnée. Le calcul ne lit que
+ * l'observation du joueur (SF-02 §7) ; aucun hexagone n'est surligné.
+ */
+export function buildUnitRouteView(
+  observation: engine.FriendObservation,
+  selected: engine.Unit | undefined,
+  draft: UnitMoveDraftView | null,
+): RouteView | null {
+  if (draft) {
+    const { plan, destination, unit } = draft;
+    if (!plan || !destination) return null;
+    const route = plan.ok ? plan.path : [unit.position, destination];
+    return { route, waypoint: destination, refused: !plan.ok, picking: false };
+  }
+  if (!selected?.destination || selected.side !== 'friend') return null;
+  const plan = engine.planMove(observation, selected, selected.destination, engine.defaultConfig);
+  if (!plan.ok) return null;
+  return { route: plan.path, waypoint: selected.destination, refused: false, picking: false };
 }

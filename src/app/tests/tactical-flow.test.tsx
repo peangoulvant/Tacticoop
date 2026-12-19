@@ -144,7 +144,7 @@ describe('commandes désactivées par une panne (AB-54)', () => {
 
   it('arbre de transmission : le déplacement est désactivé avec son motif', async () => {
     await startAndSelectFrigate(crippled('propeller-shaft'));
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeDisabled();
     expect(screen.getByText(/arbre de transmission de cette unité est hors service/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Balayage' })).toBeEnabled();
   });
@@ -155,7 +155,7 @@ describe('commandes désactivées par une panne (AB-54)', () => {
     expect(
       screen.getByText(/capteurs de détections de cette unité sont hors service/),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeEnabled();
   });
 
   it('système d’armements : les deux tirs sont désactivés avec leur motif', async () => {
@@ -173,39 +173,101 @@ describe('commandes et déplacement', () => {
     // Le panneau d'unité n'annonce plus de futures actions spéciales.
     expect(screen.queryByText(/Les autres actions spéciales/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Déplacement' }));
+    await user.click(screen.getByRole('button', { name: 'Modifier la destination' }));
     expect(screen.getByText(/choisissez une destination/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByText(/choisissez une destination/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeEnabled();
     expect(screen.queryByText(/déplacement de/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Déplacement' }));
+    await user.click(screen.getByRole('button', { name: 'Modifier la destination' }));
     // Effet du clic sur la case (7, 6) de la carte (voir la limite de jsdom ci-dessus).
     act(() => useMoveDraftStore.getState().previewDestination({ col: 7, row: 6 }));
     expect(screen.getByText(/trajet de 1 hexagone/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
 
-    expect(screen.getByText('déplacement de (6, 6) vers (7, 6)')).toBeInTheDocument();
+    expect(
+      screen.getByText('nouvelle destination (7, 6) : de (6, 6) à (7, 6), destination atteinte'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Frégate DA, En cours/ })).toBeInTheDocument();
     // Déjà déplacée : le déplacement est désactivé avec son motif (un par activation).
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeDisabled();
-    expect(screen.getByText(/s’est déjà déplacée/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeDisabled();
+    expect(screen.getByText(/déjà utilisé sa commande de Mobilité/)).toBeInTheDocument();
   });
 
   it('désactive les commandes des autres unités tant qu’une activation est en cours (SF-03.8)', async () => {
     const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
-    await user.click(screen.getByRole('button', { name: 'Déplacement' }));
+    await user.click(screen.getByRole('button', { name: 'Modifier la destination' }));
     act(() => useMoveDraftStore.getState().previewDestination({ col: 7, row: 6 }));
     await user.click(screen.getByRole('button', { name: 'Confirmer' }));
 
     // Consulter une autre unité est libre, mais elle ne reçoit pas d'ordre.
     await user.click(screen.getByRole('button', { name: /Sous-marin/ }));
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Balayage' })).toBeDisabled();
     expect(screen.getByText(/Une autre unité est en cours d’activation/)).toBeInTheDocument();
+  });
+});
+
+describe('mobilité persistante (AB-65)', () => {
+  /** Choisit la destination sur la carte (voir la limite de jsdom ci-dessus) puis confirme. */
+  async function changeDestination(user: ReturnType<typeof userEvent.setup>, hex: engine.Hex) {
+    await user.click(screen.getByRole('button', { name: 'Modifier la destination' }));
+    act(() => useMoveDraftStore.getState().previewDestination(hex));
+    await user.click(screen.getByRole('button', { name: 'Confirmer' }));
+  }
+
+  /** Termine le cycle depuis la barre du haut. */
+  async function endCycle(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: 'Terminer le cycle' }));
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Terminer le cycle' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  }
+
+  it('sans destination : immobilisé, Poursuivre et Immobiliser désactivés avec leur motif', async () => {
+    await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
+    expect(screen.getByText(/Immobilisé/)).toBeInTheDocument();
+    for (const name of ['Poursuivre', 'Immobiliser']) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('title', expect.stringContaining('pas de destination'));
+    }
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeEnabled();
+  });
+
+  it('modifie la destination, la poursuit au cycle suivant puis l’atteint, au journal', async () => {
+    const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
+    await changeDestination(user, { col: 12, row: 6 });
+    // Un seul déplacement par activation : la destination, hors de portée, reste persistante.
+    expect(
+      screen.getByText('nouvelle destination (12, 6) : de (6, 6) à (9, 6)'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Destination mise à jour/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Poursuivre' })).toBeDisabled();
+
+    await endCycle(user);
+    expect(screen.getByText(/Poursuite de sa destination actuelle/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Poursuivre' }));
+    expect(
+      screen.getByText(
+        'poursuite de la destination (12, 6) : de (9, 6) à (12, 6), destination atteinte',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Immobilisé/)).toBeInTheDocument();
+  });
+
+  it('Immobiliser supprime la destination sans déplacer l’unité', async () => {
+    const user = await startAndSelectFrigate(mission(HOSTILE_FAR, 1));
+    await changeDestination(user, { col: 12, row: 6 });
+    await endCycle(user);
+    await user.click(screen.getByRole('button', { name: 'Immobiliser' }));
+    expect(screen.getByText('immobilisation, destination supprimée')).toBeInTheDocument();
+    expect(screen.getByText(/Immobilisé/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Poursuivre' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeDisabled();
   });
 });
 
@@ -276,7 +338,7 @@ describe('fin de cycle', () => {
     expect(screen.getByText('Cycle 2 / ∞')).toBeInTheDocument();
     expect(screen.getByText('Ouverture du cycle 2')).toBeInTheDocument();
     // Nouveau cycle : l'unité est de nouveau disponible, mais le balayage récupère un cycle.
-    expect(screen.getByRole('button', { name: 'Déplacement' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Modifier la destination' })).toBeEnabled();
     // Pendant la récupération : bouton désactivé, compte à rebours (1 cycle) et cycle de retour en info-bulle.
     const sweep = screen.getByRole('button', { name: 'Balayage' });
     expect(sweep).toBeDisabled();

@@ -25,7 +25,9 @@ import {
   deployDecoy,
   finishActivation,
   fire,
-  moveUnit,
+  changeDestination,
+  immobilise,
+  pursueDestination,
   repair,
   sweep,
 } from './unit-commands.service';
@@ -92,8 +94,15 @@ const endActivation: Handler<'END_ACTIVATION'> = (mission, command, config) => {
   return completeFriendActivation(finished.state as MissionState, config, finished.events);
 };
 
-/** Les commandes d'action d'une unité (déplacement, balayage, tir, réparation, leurre). */
-type ActionCommandType = 'MOVE_UNIT' | 'SWEEP' | 'FIRE' | 'REPAIR' | 'DEPLOY_DECOY';
+/** Les commandes d'action d'une unité (mobilité, balayage, tir, réparation, leurre). */
+type ActionCommandType =
+  | 'PURSUE_DESTINATION'
+  | 'CHANGE_DESTINATION'
+  | 'IMMOBILISE_UNIT'
+  | 'SWEEP'
+  | 'FIRE'
+  | 'REPAIR'
+  | 'DEPLOY_DECOY';
 
 /**
  * Commande d'action du joueur. Si la progression des projectiles qui la suit détruit l'unité qui
@@ -213,7 +222,9 @@ const closeCycleWithoutOrder: Handler<'CLOSE_CYCLE'> = (mission, _command, confi
  *****************************/
 
 const handlers: { [T in MissionCommand['type']]: Handler<T> } = {
-  MOVE_UNIT: endsIfActorDestroyed(moveUnit),
+  PURSUE_DESTINATION: endsIfActorDestroyed(pursueDestination),
+  CHANGE_DESTINATION: endsIfActorDestroyed(changeDestination),
+  IMMOBILISE_UNIT: endsIfActorDestroyed(immobilise),
   END_ACTIVATION: endActivation,
   SWEEP: endsIfActorDestroyed(sweep),
   FIRE: endsIfActorDestroyed(fire),

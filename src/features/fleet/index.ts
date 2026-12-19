@@ -5,5 +5,5 @@ export { CarrierPanel } from './components/carrier-panel.component';
 export { FleetPanel } from './components/fleet-panel.component';
 export { HpBar, StockLine } from './components/unit-stats.component';
 export { EntityPanel } from './components/entity-panel.component';
-export type { CarrierOrderDraft, CarrierRouteView } from './services/carrier-order-draft.service';
-export { useCarrierOrderDraft, useCarrierRouteView } from './services/use-carrier-order-draft';
+export type { CarrierOrderDraft, RouteView } from './services/carrier-order-draft.service';
+export { useCarrierOrderDraft, useRouteView } from './services/use-carrier-order-draft';

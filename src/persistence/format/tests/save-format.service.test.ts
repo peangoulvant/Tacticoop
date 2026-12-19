@@ -29,7 +29,7 @@ function playedMission(mission: engine.MissionKind): {
   run({ type: 'LAUNCH_MISSION', seed: 11 });
   const unit = missionInProgress().units.find((u) => u.shipClass === 'fremm')!;
   const [destination] = engine.reachableHexes(missionInProgress(), unit, engine.defaultConfig);
-  run({ type: 'MOVE_UNIT', unitId: unit.id, destination: destination! });
+  run({ type: 'CHANGE_DESTINATION', unitId: unit.id, destination: destination! });
   run({ type: 'END_ACTIVATION', unitId: unit.id });
   if (mission === 'escort') {
     run({ type: 'ORDER_CARRIER', order: { kind: engine.CarrierOrderKind.STOP } });
@@ -299,7 +299,11 @@ describe("refus d'un état incohérent", () => {
       /porte-avions incohérent/,
     );
     expectInvalidData(
-      parseTampered('naval_combat', (s) => (s.state.units[0].shipClass = 'carrier')),
+      parseTampered('naval_combat', (s) => {
+        s.state.units[0].shipClass = 'carrier';
+        s.state.units[0].destination = null;
+        s.state.units[0].destinationUpdatedCycle = null;
+      }),
       /porte-avions incohérent/,
     );
   });
@@ -376,6 +380,23 @@ describe('refus d’un journal invalide', () => {
         /du journal invalide/,
       );
     }
+  });
+
+  it('exige la commande de Mobilité et la destination dans un déplacement (v17, AB-65)', () => {
+    const index = (s: TamperedSave) =>
+      s.events.findIndex((e: { type: string }) => e.type === 'UNIT_MOVED');
+    const ok = parseTampered('escort', () => undefined);
+    expect(ok.ok).toBe(true);
+    for (const field of ['order', 'destination']) {
+      expectInvalidData(
+        parseTampered('escort', (s) => delete s.events[index(s)][field]),
+        /du journal invalide/,
+      );
+    }
+    expectInvalidData(
+      parseTampered('escort', (s) => (s.events[index(s)].order = 'foncer')),
+      /du journal invalide/,
+    );
   });
 
   it('refuse un ordre du porte-avions inconnu dans le journal', () => {

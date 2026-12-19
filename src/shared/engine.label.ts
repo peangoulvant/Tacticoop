@@ -11,7 +11,8 @@ export const moveBlockerMessages = {
   NOT_ACTIVABLE: 'Cette unité ne reçoit pas d’activation.',
   ALREADY_ACTIVATED: 'Cette unité a déjà été activée pendant ce cycle.',
   OTHER_ACTIVATION_IN_PROGRESS: 'Une autre unité est en cours d’activation : terminez-la d’abord.',
-  ALREADY_MOVED: 'Cette unité s’est déjà déplacée pendant son activation.',
+  ALREADY_MOVED: 'Cette unité a déjà utilisé sa commande de Mobilité pendant son activation.',
+  NO_DESTINATION: 'Cette unité n’a pas de destination : elle est immobilisée.',
   PROPELLER_SHAFT_DISABLED:
     'L’arbre de transmission de cette unité est hors service : elle ne peut plus se déplacer.',
 };
@@ -46,7 +47,6 @@ export const moveRefusalMessages = {
   SAME_HEX: 'La destination est la position actuelle de l’unité.',
   NOT_NAVIGABLE: 'Terrain infranchissable pour cette unité.',
   OCCUPIED: 'La destination est occupée par une autre unité.',
-  OUT_OF_RANGE: 'Destination hors de portée de mouvement.',
   NO_PATH: 'Aucun chemin navigable ne mène à cette destination.',
 };
 

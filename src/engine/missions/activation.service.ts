@@ -6,8 +6,13 @@ import { isDisabled, type Unit } from '../units/unit.model';
 /** Pourquoi une unité ne peut pas recevoir d'ordre maintenant (SF-03.1, SF-03.8). */
 export type OrderBlocker = 'NOT_ACTIVABLE' | 'ALREADY_ACTIVATED' | 'OTHER_ACTIVATION_IN_PROGRESS';
 
-/** Pourquoi une unité ne peut pas se déplacer maintenant : un ordre impossible, ou déjà déplacée. */
-export type MoveBlocker = OrderBlocker | 'ALREADY_MOVED' | 'PROPELLER_SHAFT_DISABLED';
+/**
+ * Pourquoi une unité ne peut pas exécuter une commande de Mobilité maintenant : un ordre impossible,
+ * créneau déjà pris, arbre de transmission hors service, ou, pour « Poursuivre » et « Immobiliser »,
+ * aucune destination (AB-65).
+ */
+export type MoveBlocker =
+  OrderBlocker | 'ALREADY_MOVED' | 'PROPELLER_SHAFT_DISABLED' | 'NO_DESTINATION';
 
 /** Messages présentés au joueur, communs aux refus du moteur et à l'interface. */
 export const BLOCKER_MESSAGES = labelEngine.moveBlockerMessages satisfies Record<
@@ -44,6 +49,22 @@ export function moveBlocker(units: readonly Unit[], unit: Unit): MoveBlocker | n
   if (reason) return reason;
   if (unit.hasMoved) return 'ALREADY_MOVED';
   return isDisabled(unit, 'propeller-shaft') ? 'PROPELLER_SHAFT_DISABLED' : null;
+}
+
+/** « Poursuivre » : comme « Modifier la destination » (`moveBlocker`), et il faut une destination. */
+export function pursueBlocker(units: readonly Unit[], unit: Unit): MoveBlocker | null {
+  return moveBlocker(units, unit) ?? (unit.destination ? null : 'NO_DESTINATION');
+}
+
+/**
+ * « Immobiliser » : le créneau de Mobilité doit être libre et l'unité avoir une destination à
+ * supprimer ; l'arbre de transmission n'est pas requis, puisqu'elle ne se déplace pas (AB-65).
+ */
+export function immobiliseBlocker(units: readonly Unit[], unit: Unit): MoveBlocker | null {
+  const reason = orderBlocker(units, unit);
+  if (reason) return reason;
+  if (unit.hasMoved) return 'ALREADY_MOVED';
+  return unit.destination ? null : 'NO_DESTINATION';
 }
 
 /** Pourquoi une unité ne peut pas utiliser une action spéciale maintenant (G-07.7, AB-30, AB-34). */

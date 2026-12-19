@@ -32,8 +32,10 @@ import {
   type SpecialActionBlocker,
   BLOCKER_MESSAGES,
   SPECIAL_ACTION_BLOCKER_MESSAGES,
+  immobiliseBlocker,
   moveBlocker,
   orderBlocker,
+  pursueBlocker,
   specialActionBlocker,
 } from '../missions/activation.service';
 import { recordSpecialAction } from '../units/special-action.service';
@@ -43,9 +45,16 @@ import {
   planMove,
 } from '../units/unit-movement.service';
 import { isDisabled, type Side, type Unit } from '../units/unit.model';
+import { sameHex } from '../map/hex.service';
 import type { ShotPlanAccepted } from '../combat/shot-plan.service';
 import { accept, reject } from './results.service';
-import type { CommandResult, GameErrorCode, GameEvent, MissionState } from './game.types';
+import type {
+  CommandResult,
+  GameErrorCode,
+  GameEvent,
+  MissionState,
+  MobilityOrder,
+} from './game.types';
 
 const BLOCKER_CODES: Record<MoveBlocker | SpecialActionBlocker, GameErrorCode> = {
   NOT_ACTIVABLE: 'UNIT_NOT_ACTIVABLE',
@@ -53,6 +62,7 @@ const BLOCKER_CODES: Record<MoveBlocker | SpecialActionBlocker, GameErrorCode> =
   OTHER_ACTIVATION_IN_PROGRESS: 'ACTIVATION_IN_PROGRESS',
   ALREADY_MOVED: 'ALREADY_MOVED',
   PROPELLER_SHAFT_DISABLED: 'PROPELLER_SHAFT_DISABLED',
+  NO_DESTINATION: 'NO_DESTINATION',
   SPECIAL_ACTION_USED: 'SPECIAL_ACTION_USED',
   ON_COOLDOWN: 'ON_COOLDOWN',
   NO_SENSORS: 'NO_SENSORS',
@@ -124,48 +134,146 @@ function acceptWithProgression(
   return accept(progressed.state, [...events, ...progressed.events]);
 }
 
-/** Un déplacement par activation, exécuté après validation ; l'activation reste engagée (SF-03.3). */
-export function moveUnit(
+/**
+ * Un déplacement vers `destination`, au plus de `unit.movement` pas le long du chemin le plus court
+ * (AB-65) : la capacité de mouvement, déjà plafonnée par la météo, borne la progression, pas le
+ * trajet. Le chemin et les refus ne reposent que sur ce que le camp acteur connaît (SF-02 §7) ; sur
+ * l'état réel, un occupant non détecté interrompt le déplacement, qui est tout de même consommé
+ * (SF-02.15) sans que l'occupant soit révélé. Retourne la mission déplacée et ce qu'il faut pour
+ * décrire le déplacement.
+ */
+function walkToward(
   mission: MissionState,
-  { unitId, destination }: { unitId: string; destination: Hex },
+  unit: Unit,
+  destination: Hex,
   config: GameConfig,
-  actor: Side = 'friend',
-): CommandResult {
-  const found = findOrderableUnit(mission, unitId, actor);
-  if ('rejection' in found) return found.rejection;
-  const { unit } = found;
-  const blocker = moveBlocker(mission.units, unit);
-  if (blocker) return blockerRejection(blocker);
-  // Le trajet et les refus ne reposent que sur ce que le camp acteur connaît (SF-02 §7).
+  actor: Side,
+):
+  | { ok: true; state: MissionState; stop: Hex; interrupted: boolean; reached: boolean }
+  | { ok: false; rejection: CommandResult } {
   const plan = planMove(knownBy(mission, actor, config), unit, destination, config);
   if (!plan.ok) {
-    return reject('MOVE_REFUSED', MOVE_REFUSAL_MESSAGES[plan.reason], { moveRefusal: plan.reason });
+    return {
+      ok: false,
+      rejection: reject('MOVE_REFUSED', MOVE_REFUSAL_MESSAGES[plan.reason], {
+        moveRefusal: plan.reason,
+      }),
+    };
   }
-  // Sur l'état réel, un occupant non détecté interrompt le déplacement (SF-02.15) : il est tout de
-  // même consommé, et l'occupant n'est ni identifié ni révélé.
-  const { stop, interrupted } = checkMovedUnitPath(mission, unit, plan.path);
-  const moved = updateUnitInMission(mission, unitId, {
+  const { stop, interrupted } = checkMovedUnitPath(
+    mission,
+    unit,
+    plan.path.slice(0, unit.movement + 1),
+  );
+  const reached = sameHex(stop, destination);
+  const state = updateUnitInMission(mission, unit.id, {
     position: stop,
     activation: 'in_progress',
     hasMoved: true,
   });
-  // Le déplacement d'une unité hostile ne produit aucun événement : le journal du joueur ne
-  // montre jamais les actions cachées de l'IA (AB-41, SF-06 §5).
-  const events =
-    actor === 'friend'
-      ? [
-          {
-            type: 'UNIT_MOVED' as const,
-            unitId,
-            shipClass: unit.shipClass,
-            from: unit.position,
-            to: stop,
-            cycle: mission.cycle,
-            ...(interrupted && { interrupted: true as const }),
-          },
-        ]
-      : [];
-  return acceptWithProgression(moved, events, config);
+  return { ok: true, state, stop, interrupted, reached };
+}
+
+/**
+ * Déplacement d'une unité hostile, par l'IA (AB-42) : sans destination persistante, et sans
+ * événement, car le journal du joueur ne montre jamais les actions cachées de l'IA (AB-41, SF-06 §5).
+ */
+export function moveHostileUnit(
+  mission: MissionState,
+  { unitId, destination }: { unitId: string; destination: Hex },
+  config: GameConfig,
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, 'hostile');
+  if ('rejection' in found) return found.rejection;
+  const blocker = moveBlocker(mission.units, found.unit);
+  if (blocker) return blockerRejection(blocker);
+  const walked = walkToward(mission, found.unit, destination, config, 'hostile');
+  return walked.ok ? acceptWithProgression(walked.state, [], config) : walked.rejection;
+}
+
+/**
+ * Commande de Mobilité du joueur qui déplace une unité (AB-65). La destination persiste, sauf si
+ * l'unité l'atteint : elle est alors immobilisée. Elle est conservée après une interruption. Une
+ * seule commande de Mobilité par activation ; un refus ne consomme rien.
+ */
+function moveOwnUnit(
+  mission: MissionState,
+  unit: Unit,
+  destination: Hex,
+  order: MobilityOrder,
+  config: GameConfig,
+): CommandResult {
+  const walked = walkToward(mission, unit, destination, config, 'friend');
+  if (!walked.ok) return walked.rejection;
+  const moved = updateUnitInMission(walked.state, unit.id, {
+    destination: walked.reached ? null : destination,
+    destinationUpdatedCycle:
+      order === 'change_destination' ? mission.cycle : unit.destinationUpdatedCycle,
+  });
+  const event: GameEvent = {
+    type: 'UNIT_MOVED',
+    unitId: unit.id,
+    shipClass: unit.shipClass,
+    from: unit.position,
+    to: walked.stop,
+    cycle: mission.cycle,
+    order,
+    destination,
+    ...(walked.interrupted && { interrupted: true as const }),
+  };
+  return acceptWithProgression(moved, [event], config);
+}
+
+/** « Poursuivre » : avance vers la destination actuelle, sans confirmation (AB-65). */
+export function pursueDestination(
+  mission: MissionState,
+  { unitId }: { unitId: string },
+  config: GameConfig,
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, 'friend');
+  if ('rejection' in found) return found.rejection;
+  const blocker = pursueBlocker(mission.units, found.unit);
+  if (blocker) return blockerRejection(blocker);
+  return moveOwnUnit(mission, found.unit, found.unit.destination as Hex, 'pursue', config);
+}
+
+/** « Modifier la destination » : nouvelle destination persistante et déplacement immédiat (AB-65). */
+export function changeDestination(
+  mission: MissionState,
+  { unitId, destination }: { unitId: string; destination: Hex },
+  config: GameConfig,
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, 'friend');
+  if ('rejection' in found) return found.rejection;
+  const blocker = moveBlocker(mission.units, found.unit);
+  if (blocker) return blockerRejection(blocker);
+  return moveOwnUnit(mission, found.unit, destination, 'change_destination', config);
+}
+
+/** « Immobiliser » : supprime la destination, sans déplacement ni confirmation (AB-65). */
+export function immobilise(
+  mission: MissionState,
+  { unitId }: { unitId: string },
+  config: GameConfig,
+): CommandResult {
+  const found = findOrderableUnit(mission, unitId, 'friend');
+  if ('rejection' in found) return found.rejection;
+  const { unit } = found;
+  const blocker = immobiliseBlocker(mission.units, unit);
+  if (blocker) return blockerRejection(blocker);
+  const stopped = updateUnitInMission(mission, unit.id, {
+    destination: null,
+    destinationUpdatedCycle: null,
+    activation: 'in_progress',
+    hasMoved: true,
+  });
+  const event: GameEvent = {
+    type: 'UNIT_IMMOBILISED',
+    unitId: unit.id,
+    shipClass: unit.shipClass,
+    cycle: mission.cycle,
+  };
+  return acceptWithProgression(stopped, [event], config);
 }
 
 /**

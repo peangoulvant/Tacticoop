@@ -72,7 +72,7 @@ function launch(): void {
 function moveFrigate(): string {
   const unit = mission().units.find((u) => u.shipClass === 'fremm')!;
   const [destination] = engine.reachableHexes(mission(), unit, engine.defaultConfig);
-  game().dispatch({ type: 'MOVE_UNIT', unitId: unit.id, destination: destination! });
+  game().dispatch({ type: 'CHANGE_DESTINATION', unitId: unit.id, destination: destination! });
   return unit.id;
 }
 

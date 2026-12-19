@@ -16,7 +16,7 @@
 
 Une activation d'un bâtiment vous permet d'exécuter jusqu'à trois ordres, dans l'ordre souhaité :
 
-- **Mobilité** : un déplacement maximum ;
+- **Mobilité** : une commande de Mobilité (Poursuivre, Modifier la destination ou Immobiliser) ;
 - **Détection** : une action de détection maximum ;
 - **Tactique** : une action d'attaque ou de défense maximum.
 

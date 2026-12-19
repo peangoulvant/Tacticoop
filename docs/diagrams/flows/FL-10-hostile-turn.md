@@ -45,7 +45,7 @@ flowchart LR
 | Choisir | [unit-selection.ai.service.ts](../../../src/engine/ai/unit-selection.ai.service.ts) : `chooseHostileUnit` |
 | Décider | [objective.ai.service.ts](../../../src/engine/ai/objective.ai.service.ts) |
 | Déplacer | [unit-movement.ai.service.ts](../../../src/engine/ai/unit-movement.ai.service.ts) : `chooseDestination` |
-| Exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `repair / sweep / moveUnit / deployDecoy / fire / finishActivation` |
+| Exécuter | [unit-commands.service.ts](../../../src/engine/core/unit-commands.service.ts) : `repair / sweep / moveHostileUnit / deployDecoy / fire / finishActivation` |
 | Reprendre | [mission-commands.service.ts](../../../src/engine/core/mission-commands.service.ts) : `completeFriendActivation` |
 | Clôturer | [cycle.service.ts](../../../src/engine/missions/cycle.service.ts) : `resolveCycleEnd` |
 
@@ -59,7 +59,7 @@ flowchart LR
 > [!NOTE]
 > **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
 > - Une réaction hostile est restituée comme une action du joueur, pour les seuls événements visibles, interactions bloquées (AB-62).
-> - L'IA n'utilise pas les destinations persistantes : son déplacement reste inchangé (AB-65).
+> - L'IA n'utilise pas les destinations persistantes : son déplacement reste inchangé (AB-65), via `moveHostileUnit` (sans événement ni destination), implémenté avec I-4.
 
 **Références :**  
 - [SF-06](../../functional-specs/SF-06.md)

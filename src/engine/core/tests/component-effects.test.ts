@@ -29,7 +29,11 @@ function mission(down: ComponentKind[] = []): MissionState {
   };
 }
 
-const move: GameCommand = { type: 'MOVE_UNIT', unitId: 'a', destination: { col: 4, row: 4 } };
+const move: GameCommand = {
+  type: 'CHANGE_DESTINATION',
+  unitId: 'a',
+  destination: { col: 4, row: 4 },
+};
 const sweepCommand: GameCommand = { type: 'SWEEP', unitId: 'a' };
 const fireMissile: GameCommand = {
   type: 'FIRE',

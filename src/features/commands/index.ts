@@ -12,6 +12,8 @@ export {
   endActivation,
   startDecoyDraft,
   startFireDraft,
+  immobilise,
+  pursue,
   startMoveDraft,
   startRepairDraft,
   startSweepDraft,

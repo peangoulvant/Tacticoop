@@ -8,8 +8,6 @@ import { useMoveDraftStore } from '../../../store/move-draft.store';
  */
 export interface MoveDraft {
   unit: engine.Unit;
-  /** Destinations accessibles à l'unité. */
-  reachable: engine.Hex[];
   destination: engine.Hex | null;
   /** Chemin ou motif du refus ; `null` tant qu'aucune destination n'est choisie. */
   plan: engine.MovePlan | null;
@@ -34,7 +32,6 @@ export function useMoveDraft(mission: engine.MissionState): MoveDraft | null {
       : null;
     return {
       unit,
-      reachable: engine.reachableHexes(observation, unit, engine.defaultConfig),
       destination,
       plan,
     };

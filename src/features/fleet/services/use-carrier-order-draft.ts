@@ -5,8 +5,9 @@ import { useSelectionStore } from '../../../store/selection.store';
 import {
   buildCarrierOrderDraft,
   buildCarrierRouteView,
+  buildUnitRouteView,
   type CarrierOrderDraft,
-  type CarrierRouteView,
+  type RouteView,
 } from './carrier-order-draft.service';
 
 /** Ordre de navigation en cours de préparation, ou `null` s'il n'y en a pas ou s'il n'est plus possible. */
@@ -19,16 +20,23 @@ export function useCarrierOrderDraft(mission: engine.MissionState): CarrierOrder
   );
 }
 
-/** Trajet du porte-avions à afficher sur la carte. */
-export function useCarrierRouteView(
+/**
+ * Trajet à afficher sur la carte : celui du porte-avions, sinon celui de l'unité alliée
+ * sélectionnée ou du déplacement en préparation (AB-65). Un seul tracé à la fois.
+ */
+export function useRouteView(
   mission: engine.MissionState,
-  draft: CarrierOrderDraft | null,
-): CarrierRouteView | null {
+  carrierDraft: CarrierOrderDraft | null,
+  moveDraft: Parameters<typeof buildUnitRouteView>[2],
+): RouteView | null {
   const selectedUnitId = useSelectionStore((s) => s.selectedUnitId);
-  const carrierSelected =
-    mission.units.find((u) => u.id === selectedUnitId)?.shipClass === 'carrier';
+  const observation = useMemo(() => engine.observeFriend(mission), [mission]);
+  const selected = observation.units.find((u) => u.id === selectedUnitId);
+  const carrierSelected = selected?.shipClass === 'carrier';
   return useMemo(
-    () => buildCarrierRouteView(mission, draft, carrierSelected),
-    [mission, draft, carrierSelected],
+    () =>
+      buildCarrierRouteView(mission, carrierDraft, carrierSelected) ??
+      buildUnitRouteView(observation, selected, moveDraft),
+    [mission, observation, carrierDraft, carrierSelected, selected, moveDraft],
   );
 }

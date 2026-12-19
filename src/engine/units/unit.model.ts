@@ -153,6 +153,20 @@ export function compareByClassThenId(
   return a.id === b.id ? 0 : a.id < b.id ? -1 : 1;
 }
 
+/** Statut de mobilité d'une unité alliée, déduit de ses données (AB-65), sans drapeau stocké. */
+export type MobilityStatus = 'immobilised' | 'destination_updated' | 'pursuing';
+
+/**
+ * Statut de mobilité : sans destination, l'unité est immobilisée ; « destination mise à jour » dure
+ * jusqu'à la fin de l'activation où elle a été modifiée ; sinon elle poursuit sa destination.
+ * Exemple : `destinationUpdatedCycle` égal au cycle courant et activation en cours → mise à jour.
+ */
+export function mobilityStatus(unit: Unit, cycle: number): MobilityStatus {
+  if (unit.destination === null) return 'immobilised';
+  const updated = unit.destinationUpdatedCycle === cycle && unit.activation === 'in_progress';
+  return updated ? 'destination_updated' : 'pursuing';
+}
+
 /** Le composant de l'unité est hors service. Exemple : après une panne de l'arbre de transmission, `true`. */
 export function isDisabled(unit: Unit, component: ComponentKind): boolean {
   return unit.disabledComponents.includes(component);

@@ -139,7 +139,7 @@ describe.each<MissionKind>(['naval_combat', 'escort'])('IA ennemie en partie (%s
     const state = launched(kind, 3);
     const hostile = hostilesOf(state)[0]!;
     const commands: GameCommand[] = [
-      { type: 'MOVE_UNIT', unitId: hostile.id, destination: { col: 0, row: 0 } },
+      { type: 'CHANGE_DESTINATION', unitId: hostile.id, destination: { col: 0, row: 0 } },
       { type: 'END_ACTIVATION', unitId: hostile.id },
       { type: 'SWEEP', unitId: hostile.id },
     ];

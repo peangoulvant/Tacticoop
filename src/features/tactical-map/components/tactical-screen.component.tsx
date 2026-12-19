@@ -25,7 +25,7 @@ import {
   FleetPanel,
   EntityPanel,
   useCarrierOrderDraft,
-  useCarrierRouteView,
+  useRouteView,
 } from '../../fleet';
 import { LogbookPanel } from '../../logbook';
 import { SaveStatus } from './save-status.component';
@@ -169,7 +169,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
   const repair = useRepairDraft(mission);
   const decoy = useDecoyDraft(mission);
   const carrierDraft = useCarrierOrderDraft(mission);
-  const carrierRoute = useCarrierRouteView(mission, carrierDraft);
+  const route = useRouteView(mission, carrierDraft, move);
 
   return (
     <Box
@@ -193,7 +193,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
           sweep={sweep}
           fire={fire}
           decoy={decoy}
-          carrierRoute={carrierRoute}
+          route={route}
         />
         <MoveBar move={move} />
         <SweepBar sweep={sweep} />

@@ -21,7 +21,7 @@ import {
   deployDecoy,
   finishActivation,
   fire,
-  moveUnit,
+  moveHostileUnit,
   repair,
   sweep,
 } from '../core/unit-commands.service';
@@ -89,7 +89,7 @@ function moveTowardIntent(current: Progress, unitId: string, config: GameConfig)
     state: { ...current.state, rngState: rng.state() },
     events: current.events,
   };
-  return after(moveUnit(drawn.state, { unitId, destination }, config, 'hostile'), drawn);
+  return after(moveHostileUnit(drawn.state, { unitId, destination }, config), drawn);
 }
 
 /**

@@ -6,16 +6,15 @@ import { useDecoyDraftStore } from '../../../store/decoy-draft.store';
 import { useFireDraftStore } from '../../../store/fire-draft.store';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { useSelectionStore } from '../../../store/selection.store';
-import type { CarrierRouteView } from '../../fleet';
+import type { RouteView } from '../../fleet';
 import type { DecoyDraft, FireDraft, MoveDraft, SweepDraft } from '../../commands';
 import { FinishFlag, TerrainLayer, UnitToken } from './map-layers.component';
 import { HexCaption, ZoomControls } from './map-controls.component';
 import { HEX_POINTS, hexCenter, mapViewBox } from '../services/hex-geometry.service';
-import { CarrierRouteOverlay } from './carrier-route-overlay.component';
+import { RouteOverlay } from './route-overlay.component';
 import { ContactOverlay } from './contact-overlay.component';
 import { DecoyDraftOverlay, DecoyLayer } from './decoy-overlay.component';
 import { FireOverlay } from './fire-overlay.component';
-import { MoveOverlay } from './move-overlay.component';
 import { ProjectileOverlay, ProjectileRouteOverlay } from './projectile-overlay.component';
 import { SweepOverlay } from './sweep-overlay.component';
 import { WreckOverlay } from './wreck-overlay.component';
@@ -33,14 +32,14 @@ export function TacticalMap({
   sweep,
   fire,
   decoy,
-  carrierRoute,
+  route,
 }: {
   mission: engine.MissionState;
   move: MoveDraft | null;
   sweep: SweepDraft | null;
   fire: FireDraft | null;
   decoy: DecoyDraft | null;
-  carrierRoute: CarrierRouteView | null;
+  route: RouteView | null;
 }) {
   // La carte n'affiche que ce que le joueur connaît : jamais une unité hostile non détectée.
   const observation = useMemo(() => engine.observeFriend(mission), [mission]);
@@ -79,7 +78,7 @@ export function TacticalMap({
       fire,
       decoy,
       moving: move !== null,
-      pickingWaypoint: carrierRoute?.picking === true,
+      pickingWaypoint: route?.picking === true,
       units,
       projectiles,
       decoys,
@@ -149,8 +148,7 @@ export function TacticalMap({
               <SweepOverlay sweep={sweep} />
               <FireOverlay fire={fire} />
               <DecoyDraftOverlay decoy={decoy} />
-              <MoveOverlay move={move} />
-              <CarrierRouteOverlay view={carrierRoute} />
+              <RouteOverlay view={route} />
               {selected && (
                 <g transform={`translate(${selected.x} ${selected.y})`} pointerEvents="none">
                   <polygon points={HEX_POINTS} fill="none" stroke="#5fd3ff" strokeWidth="1.6" />

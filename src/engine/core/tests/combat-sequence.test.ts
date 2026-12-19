@@ -72,7 +72,10 @@ describe('progression après chaque action exécutée (G-06.6, AB-58)', () => {
   });
 
   it.each([
-    ['un déplacement', { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 6 } }],
+    [
+      'un déplacement',
+      { type: 'CHANGE_DESTINATION', unitId: 'fremm', destination: { col: 2, row: 6 } },
+    ],
     ['un balayage', sweepCommand],
   ] as [string, GameCommand][])('%s fait progresser les projectiles en vol', (_name, command) => {
     const done = accepted(run(start(inFlight()), command));
@@ -103,7 +106,7 @@ describe('progression après chaque action exécutée (G-06.6, AB-58)', () => {
   it('plusieurs actions d’une activation font progresser plusieurs fois', () => {
     const swept = accepted(run(start(inFlight()), sweepCommand)).state;
     const moved = accepted(
-      run(swept, { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 6 } }),
+      run(swept, { type: 'CHANGE_DESTINATION', unitId: 'fremm', destination: { col: 2, row: 6 } }),
     ).state;
     expect(moved.projectiles[0]!.position).toEqual({ col: 4, row: 4 });
   });
@@ -235,7 +238,7 @@ describe('fin de mission : contrôle à la fin de l’activation (G-13.1, AB-58)
     const moved = accepted(
       run(
         base,
-        { type: 'MOVE_UNIT', unitId: 'fremm', destination: { col: 2, row: 5 } },
+        { type: 'CHANGE_DESTINATION', unitId: 'fremm', destination: { col: 2, row: 5 } },
         sureHit(40),
       ),
     );
