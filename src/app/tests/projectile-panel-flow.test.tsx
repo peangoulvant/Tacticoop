@@ -216,13 +216,50 @@ describe('clic sur une case qui contient plusieurs éléments (AB-63)', () => {
     start();
     clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
     expect(title()).toBe('F001 · Frégate DA');
-    // Le projectile hostile n'est pas sélectionnable sur la carte (son tracé est inconnu).
     clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
     expect(title()).toBe('Missile MSL-F001');
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    expect(title()).toBe('Missile MSL-H001');
     clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
     expect(title()).toBe('Leurre antimissile L-F001');
     clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
     expect(title()).toBe('F001 · Frégate DA');
+  });
+
+  it('ouvre la fiche d’un projectile hostile connu, seul sur sa case, sans rien révéler', () => {
+    const alone = { ...hostileMissile, position: { col: 8, row: 5 } };
+    act(() =>
+      useGameStore
+        .getState()
+        .restore(mission([alone]), [
+          { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 },
+        ]),
+    );
+    render(<App />);
+    clickCell(8, 5);
+    expect(title()).toBe('Missile MSL-H001');
+    expect(screen.getByLabelText('Camp')).toHaveTextContent('Hostile');
+    expect(screen.getByLabelText('Statut')).toHaveTextContent('Cible inconnue');
+    expect(screen.getByLabelText('Tracé restant')).toHaveTextContent('Inconnu');
+    // Ni le tireur, ni la cible visée, ni un tracé sur la carte.
+    expect(screen.queryByTestId('projectile-route-MSL-H001')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2 }).closest('div')!.parentElement!.textContent,
+    ).not.toMatch(/F001|tireur|lanceur/);
+  });
+
+  it('ne propose aucune fiche pour un projectile hostile resté inconnu du joueur', () => {
+    const unknown = { ...hostileMissile, position: { col: 15, row: 12 }, detected: false };
+    act(() =>
+      useGameStore
+        .getState()
+        .restore(mission([unknown]), [
+          { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 },
+        ]),
+    );
+    render(<App />);
+    clickCell(15, 12);
+    expect(screen.queryByText(/MSL-H001/)).not.toBeInTheDocument();
   });
 
   it('parcourt la case avec les flèches dans les deux sens à partir du navire', async () => {
