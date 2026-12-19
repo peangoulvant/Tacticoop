@@ -38,7 +38,7 @@ export function LogbookPanel({ events }: { events: engine.GameEvent[] }) {
         tabIndex={0}
         sx={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'auto' }}
       >
-        <LogbookTable entries={events.map(labels.logEntry)} />
+        <LogbookTable entries={labels.logEntries(events)} />
       </Box>
     </Paper>
   );

@@ -8,7 +8,7 @@ import { ActivationBadge } from './activation-badge.component';
 import { ComponentLine, HpBar, StockLine } from './unit-stats.component';
 
 /** Largeur minimale d'une carte : assez large pour que le nom et l'état tiennent sur une ligne. */
-const CARD_WIDTH = 270;
+const CARD_WIDTH = 340;
 
 /**
  * Nom accessible d'une carte d'unité : sa classe et son état d'activation, pour qu'un lecteur
@@ -16,7 +16,7 @@ const CARD_WIDTH = 270;
  * n'a pas d'état d'activation : « Porte-avions ».
  */
 function cardLabel(unit: engine.Unit): string {
-  const name = engine.defaultConfig.ships[unit.shipClass].label;
+  const name = labels.unitHeading(unit);
   return unit.activation === 'not_activable'
     ? name
     : `${name}, ${labels.activationLabel[unit.activation]}`;
@@ -80,9 +80,13 @@ export function FleetPanel({ units }: { units: engine.Unit[] }) {
                 borderWidth: selected ? 2 : 1,
               }}
             >
-              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography sx={{ fontWeight: 700 }}>
-                  {engine.defaultConfig.ships[unit.shipClass].label}
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+              >
+                <Typography noWrap sx={{ fontWeight: 700 }}>
+                  {labels.unitHeading(unit)}
                 </Typography>
                 <ActivationBadge status={unit.activation} />
               </Stack>

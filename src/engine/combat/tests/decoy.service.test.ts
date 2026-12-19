@@ -263,6 +263,7 @@ describe('diversion d’un projectile (G-09 §4, AB-60)', () => {
       {
         type: 'PROJECTILE_SIGNAL_LOST',
         cycle: 1,
+        unitId: 'shooter',
         projectileId: 'P-1',
         weapon: 'missile',
         shipClass: 'fremm',

@@ -68,7 +68,7 @@ flowchart LR
 - Un retour à la préparation depuis une mission efface l'emplacement ; une sauvegarde invalide est traitée comme absente sans migration.
 - La reprise restaure l'état et le journal, pas les brouillons ni la sélection.
 
-- Schéma v15 (AB-66), sans migration : une sauvegarde antérieure est refusée et traitée comme absente.
+- Schéma v16 (AB-66), sans migration : une sauvegarde antérieure est refusée et traitée comme absente.
 - Les identifiants stables et leurs compteurs sont sauvegardés et contrôlés contre l'état et le journal : un numéro n'est jamais réattribué après rechargement (AB-63).
 
 > [!NOTE]

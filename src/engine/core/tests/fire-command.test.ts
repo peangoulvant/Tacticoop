@@ -19,10 +19,10 @@ import { fire } from '../unit-commands.service';
 /** Mission en mer ouverte : une FREMM alliée en (2,4), un navire hostile en (6,4). */
 function mission(
   patch: Partial<MissionState> = {},
-  contacts: Contact[] = [identified('C-1', { col: 6, row: 4 }, 'hostile-1')],
+  contacts: Contact[] = [identified('C-1', { col: 6, row: 4 }, 'H001')],
   units: Unit[] = [
     makeUnit('fremm', 'friend', 'fremm', { col: 2, row: 4 }),
-    makeUnit('hostile-1', 'hostile', 'frigate_da', { col: 6, row: 4 }),
+    makeUnit('H001', 'hostile', 'frigate_da', { col: 6, row: 4 }),
   ],
 ): MissionState {
   return {
@@ -94,7 +94,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
   });
 
   it('consomme une torpille pour un tir de torpille, avec le navire désigné et son autonomie', () => {
-    const state = mission({}, [identified('C-1', { col: 4, row: 4 }, 'hostile-1')]);
+    const state = mission({}, [identified('C-1', { col: 4, row: 4 }, 'H001')]);
     const result = accepted(state, {
       type: 'FIRE',
       unitId: 'fremm',
@@ -104,7 +104,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
     expect(unitOf(result.state, 'fremm').torpedoes).toBe(3);
     expect(result.state.projectiles[0]).toMatchObject({
       weapon: 'torpedo',
-      targetId: 'hostile-1',
+      targetId: 'H001',
       // Lancée, elle a déjà progressé d'une case (AB-58) : une autonomie de moins, et un cap.
       autonomyLeft: defaultConfig.combat.weapons.torpedo.autonomy! - 1,
       tracking: false,
@@ -117,7 +117,7 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
       { col: 4, row: 4 },
       { col: 5, row: 4 },
     ];
-    const state = mission({}, [suspectZone('C-1', zone, 'hostile-1')]);
+    const state = mission({}, [suspectZone('C-1', zone, 'H001')]);
     const result = accepted(state, {
       type: 'FIRE',
       unitId: 'fremm',
@@ -130,9 +130,11 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
       targetId: null,
     });
     expect(result.events[0]).toMatchObject({ type: 'SHOT_FIRED', hex: { col: 4, row: 4 } });
+    // Une zone suspecte ne désigne aucun navire : ni son identifiant, ni sa source, dans le journal (AB-63).
+    expect(JSON.stringify(result.events)).not.toContain('H001');
   });
 
-  it('journalise le tir avec l’arme et le contact, jamais la cible réelle', () => {
+  it('journalise le tir avec l’arme et le contact, jamais le navire visé', () => {
     const { events } = accepted(mission(), fireMissile);
     expect(events).toEqual([
       {
@@ -145,7 +147,6 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
         contactId: 'C-1',
       },
     ]);
-    expect(JSON.stringify(events)).not.toContain('hostile-1');
   });
 
   it('ne tire aucun nombre aléatoire au lancement (le tir est résolu à la progression)', () => {
@@ -187,7 +188,7 @@ describe('créneaux de l’activation et délai de récupération (G-07.1, AB-44
       ...fired,
       cycle: 2,
       units: fired.units.map((u) => (u.id === 'fremm' ? { ...u, activation: 'available' } : u)),
-      friendContacts: [identified('C-1', { col: 6, row: 4 }, 'hostile-1', 'frigate', 2)],
+      friendContacts: [identified('C-1', { col: 6, row: 4 }, 'H001', 'frigate', 2)],
     };
     const second = accepted(nextCycle, fireMissile).state;
     expect(unitOf(second, 'fremm').missiles).toBe(2);
@@ -210,10 +211,10 @@ describe('refus d’un tir : rien n’est consommé (AB-45)', () => {
   it('sans munition : NO_AMMO (un sous-marin n’a pas de missile)', () => {
     const state = mission(
       {},
-      [identified('C-1', { col: 6, row: 4 }, 'hostile-1')],
+      [identified('C-1', { col: 6, row: 4 }, 'H001')],
       [
         makeUnit('fremm', 'friend', 'submarine', { col: 2, row: 4 }),
-        makeUnit('hostile-1', 'hostile', 'frigate_da', { col: 6, row: 4 }),
+        makeUnit('H001', 'hostile', 'frigate_da', { col: 6, row: 4 }),
       ],
     );
     expectUntouched(state, fireMissile, 'NO_AMMO');
@@ -241,16 +242,16 @@ describe('refus d’un tir : rien n’est consommé (AB-45)', () => {
   });
 
   it('hors de portée, torpille sans chemin ou cible incompatible : refusés', () => {
-    const far = mission({}, [identified('C-1', { col: 15, row: 4 }, 'hostile-1')]);
+    const far = mission({}, [identified('C-1', { col: 15, row: 4 }, 'H001')]);
     expect(refused(far, fireMissile)).toMatchObject({ fireRefusal: 'OUT_OF_RANGE' });
-    const sub = mission({}, [identified('C-1', { col: 6, row: 4 }, 'hostile-1', 'submarine')]);
+    const sub = mission({}, [identified('C-1', { col: 6, row: 4 }, 'H001', 'submarine')]);
     expect(refused(sub, fireMissile)).toMatchObject({ fireRefusal: 'INCOMPATIBLE_TARGET' });
   });
 
   it('le porte-avions ne tire pas (D-04) : il n’est pas activable', () => {
     const state = mission({}, undefined, [
       makeUnit('carrier', 'friend', 'carrier', { col: 2, row: 4 }),
-      makeUnit('hostile-1', 'hostile', 'frigate_da', { col: 6, row: 4 }),
+      makeUnit('H001', 'hostile', 'frigate_da', { col: 6, row: 4 }),
     ]);
     const error = refused(state, { ...fireMissile, unitId: 'carrier' } as GameCommand);
     expect(error.code).toBe('UNIT_NOT_ACTIVABLE');
@@ -272,7 +273,7 @@ describe('refus d’un tir : rien n’est consommé (AB-45)', () => {
   });
 
   it('le joueur ne peut pas faire tirer une unité hostile : « introuvable »', () => {
-    const error = refused(mission(), { ...fireMissile, unitId: 'hostile-1' } as GameCommand);
+    const error = refused(mission(), { ...fireMissile, unitId: 'H001' } as GameCommand);
     expect(error.code).toBe('UNIT_NOT_FOUND');
   });
 });
@@ -284,7 +285,7 @@ describe('tir de l’IA : mêmes règles, aucun événement de tir visible (AB-3
       [],
       [
         makeUnit('fremm', 'friend', 'fremm', { col: 6, row: 4 }),
-        makeUnit('hostile-1', 'hostile', 'frigate_da', { col: 2, row: 4 }),
+        makeUnit('H001', 'hostile', 'frigate_da', { col: 2, row: 4 }),
       ],
     );
     return { ...base, hostileContacts: [identified('C-1', { col: 6, row: 4 }, 'fremm')] };
@@ -293,7 +294,7 @@ describe('tir de l’IA : mêmes règles, aucun événement de tir visible (AB-3
   it('lit ses propres contacts, consomme son stock et ne produit aucun événement de tir', () => {
     const result = fire(
       hostileMission(),
-      { unitId: 'hostile-1', weapon: 'missile', target: { contactId: 'C-1' } },
+      { unitId: 'H001', weapon: 'missile', target: { contactId: 'C-1' } },
       defaultConfig,
       'hostile',
     );
@@ -302,7 +303,7 @@ describe('tir de l’IA : mêmes règles, aucun événement de tir visible (AB-3
     // sait : le missile hostile, identifié près de son unité, jamais le tireur ni la cible désignée.
     expect(result.events.map((e) => e.type)).toEqual(['PROJECTILE_DETECTED']);
     expect(result.state.projectiles[0]).toMatchObject({ side: 'hostile', targetId: null });
-    expect(unitOf(result.state, 'hostile-1').missiles).toBe(5);
+    expect(unitOf(result.state, 'H001').missiles).toBe(5);
   });
 
   it('une unité alliée est « introuvable » pour l’IA', () => {
@@ -323,7 +324,7 @@ describe('tir de l’IA : mêmes règles, aucun événement de tir visible (AB-3
         hostileContacts: [],
         friendContacts: [identified('C-1', { col: 6, row: 4 }, 'fremm')],
       },
-      { unitId: 'hostile-1', weapon: 'missile', target: { contactId: 'C-1' } },
+      { unitId: 'H001', weapon: 'missile', target: { contactId: 'C-1' } },
       defaultConfig,
       'hostile',
     );

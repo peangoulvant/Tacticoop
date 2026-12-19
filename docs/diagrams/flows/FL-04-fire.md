@@ -68,7 +68,7 @@ flowchart LR
 `dispatch` publie le nouvel état et les événements si la commande est acceptée ; sinon seul `lastError` change.   
 La sauvegarde automatique est déclenchée par le changement d'état, uniquement si aucune activation alliée n'est en cours ; elle n'est pas une étape bloquante du rendu.
 
-- Le projectile reçoit à sa création un identifiant stable (`MSL-F001`, `TPL-H001`…) tiré du compteur de l'état et cité par `SHOT_FIRED` (AB-63).
+- Le projectile reçoit à sa création un identifiant stable (`MSL-F001`, `TPL-H001`…) tiré du compteur de l'état et cité par `SHOT_FIRED` (AB-63) ; le journal retrouve le navire visé par `contactId`, grâce à l'identification du balayage. Le projectile connu a sa fiche et participe aux flèches de la case (AB-63).
 
 > [!NOTE]
 > **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.

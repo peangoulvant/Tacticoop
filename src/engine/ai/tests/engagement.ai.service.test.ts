@@ -44,6 +44,7 @@ describe('arme voulue contre un contact (AB-50)', () => {
     targetType: 'frigate',
     position: { col: 4, row: 4 },
     stale: false,
+    unitId: 'F001',
   };
   const submarine: ObservedContact = { ...frigate, id: 'C-2', targetType: 'submarine' };
   const fremm = makeUnit('h', 'hostile', 'fremm', { col: 10, row: 4 });

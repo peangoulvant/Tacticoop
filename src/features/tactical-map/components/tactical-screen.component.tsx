@@ -23,7 +23,7 @@ import {
 import {
   CarrierOrderBar,
   FleetPanel,
-  UnitPanel,
+  EntityPanel,
   useCarrierOrderDraft,
   useCarrierRouteView,
 } from '../../fleet';
@@ -203,7 +203,10 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
         <CarrierOrderBar mission={mission} draft={carrierDraft} />
         <MissionResultBanner mission={mission} />
       </Paper>
-      <SideColumn top={<UnitPanel mission={mission} />} bottom={<LogbookPanel events={events} />} />
+      <SideColumn
+        top={<EntityPanel mission={mission} />}
+        bottom={<LogbookPanel events={events} />}
+      />
       <FleetPanel units={engine.observeFriend(mission).units} />
       <ActionResultToast />
       <Snackbar open={lastError !== null} autoHideDuration={4000} onClose={clearError}>

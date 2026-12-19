@@ -54,7 +54,7 @@ export function HexCaption({
   const text = hex
     ? `(${hex.col}, ${hex.row}) — ${labels.terrainLabel[engine.terrainAt(map, hex)]}`
     : 'Sélectionnez un hexagone';
-  const ship = unit ? ` — ${engine.defaultConfig.ships[unit.shipClass].label}` : '';
+  const ship = unit ? ` — ${labels.unitHeading(unit)}` : '';
   const covering = hex
     ? contacts.filter((c) => engine.contactHexes(c).some((h) => engine.sameHex(h, hex)))
     : [];

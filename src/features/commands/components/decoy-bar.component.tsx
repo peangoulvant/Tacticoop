@@ -16,7 +16,7 @@ export function DecoyBar({ decoy }: { decoy: DecoyDraft | null }) {
   const cancelDraft = useDecoyDraftStore((s) => s.cancelDraft);
   if (!decoy) return null;
   const { unit, weapons, weapon, hex } = decoy;
-  const label = engine.defaultConfig.ships[unit.shipClass].label;
+  const label = labels.unitHeading(unit);
   return (
     <MapBar>
       <Typography variant="body2">{labels.decoyDraftLabel(label)}</Typography>

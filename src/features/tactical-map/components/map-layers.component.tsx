@@ -53,7 +53,17 @@ export function UnitToken({ unit, selected }: { unit: engine.Unit; selected: boo
         strokeWidth={selected ? 1.8 : 0.8}
         style={selected ? { filter: 'drop-shadow(0 0 3px #5fd3ff)' } : undefined}
       />
-      <g transform="translate(0 1.5)">
+      <text
+        y="-2.6"
+        fontSize="3.6"
+        fontWeight="bold"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fill={palette.text}
+      >
+        {unit.id}
+      </text>
+      <g transform="translate(0 2.6)">
         <ShipGlyph shipClass={unit.shipClass} />
       </g>
     </g>

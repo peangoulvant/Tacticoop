@@ -11,9 +11,18 @@ import { LogbookPanel } from '../../features/logbook';
 const events: engine.GameEvent[] = [
   { type: 'CYCLE_STARTED', cycle: 2 },
   {
+    type: 'SWEEP_PERFORMED',
+    cycle: 2,
+    unitId: 'F001',
+    shipClass: 'frigate_da',
+    identified: [
+      { contactId: 'C-8', unitId: 'H004', targetType: 'submarine', position: { col: 4, row: 4 } },
+    ],
+  },
+  {
     type: 'SHOT_FIRED',
     cycle: 2,
-    unitId: 'a',
+    unitId: 'F001',
     shipClass: 'frigate_da',
     weapon: 'torpedo',
     projectileId: 'TPL-F001',
@@ -22,7 +31,7 @@ const events: engine.GameEvent[] = [
   {
     type: 'PROJECTILE_IMPACT',
     cycle: 2,
-    projectileId: 'P-1',
+    projectileId: 'TPL-F001',
     weapon: 'torpedo',
     result: 'destroyed',
     victim: { side: 'hostile' },
@@ -30,10 +39,10 @@ const events: engine.GameEvent[] = [
   {
     type: 'PROJECTILE_IMPACT',
     cycle: 2,
-    projectileId: 'P-2',
+    projectileId: 'MSL-H002',
     weapon: 'missile',
     result: 'hit',
-    victim: { side: 'friend', unitId: 'b', shipClass: 'fremm' },
+    victim: { side: 'friend', unitId: 'F002', shipClass: 'fremm' },
   },
   { type: 'MISSION_LOST', cycle: 2, cause: 'carrier_destroyed' },
 ];
@@ -51,18 +60,22 @@ describe('tableau du journal de bord', () => {
 
   it('affiche le cycle, le type, l’unité et l’action d’un tir', () => {
     render(<LogbookPanel events={events} />);
-    const cells = within(rowOf(/tir de torpille sur le contact C-8/)).getAllByRole('cell');
+    const cells = within(rowOf(/tir de torpille TPL-F001 sur le contact H004/)).getAllByRole(
+      'cell',
+    );
     expect(cells.map((cell) => cell.textContent)).toEqual([
       '2',
       'Tir',
-      'Frégate DA',
-      'tir de torpille sur le contact C-8',
+      'F001',
+      'tir de torpille TPL-F001 sur le contact H004',
     ]);
   });
 
   it('une destruction hostile est favorable, sans unité nommée', () => {
     render(<LogbookPanel events={events} />);
-    const cells = within(rowOf('Une torpille a détruit un navire hostile')).getAllByRole('cell');
+    const cells = within(rowOf('Une torpille TPL-F001 a détruit un navire hostile')).getAllByRole(
+      'cell',
+    );
     expect(cells[1]).toHaveTextContent('Destruction');
     expect(cells[2]).toHaveTextContent('—');
     expect(cells[3]).toHaveTextContent('Favorable');
@@ -70,7 +83,7 @@ describe('tableau du journal de bord', () => {
 
   it('un impact sur une unité alliée est défavorable', () => {
     render(<LogbookPanel events={events} />);
-    const row = rowOf('Un missile a touché la cible FREMM multimission');
+    const row = rowOf('Un missile MSL-H002 a touché la cible F002 (FREMM multimission)');
     expect(within(row).getByText(/Défavorable/)).toBeInTheDocument();
   });
 

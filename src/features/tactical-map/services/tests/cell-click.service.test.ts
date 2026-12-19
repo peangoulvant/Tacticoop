@@ -28,7 +28,7 @@ function decoy(id: string, side: engine.Side = 'friend', position = HERE) {
 const none: CurrentSelection = { unitId: null, projectileId: null, decoyId: null };
 
 describe('éléments sélectionnables d’une case', () => {
-  it('liste l’unité d’abord, puis les projectiles alliés, puis les leurres, jamais un projectile hostile', () => {
+  it('liste l’unité d’abord, puis les projectiles connus (des deux camps), puis les leurres', () => {
     const list = selectablesAt(
       [unit],
       [shot('P-1', 'friend'), shot('P-2', 'hostile'), shot('P-3', 'friend')],
@@ -38,6 +38,7 @@ describe('éléments sélectionnables d’une case', () => {
     expect(list).toEqual([
       { kind: 'unit', id: 'u' },
       { kind: 'projectile', id: 'P-1' },
+      { kind: 'projectile', id: 'P-2' },
       { kind: 'projectile', id: 'P-3' },
       { kind: 'decoy', id: 'D-1' },
       { kind: 'decoy', id: 'D-2' },

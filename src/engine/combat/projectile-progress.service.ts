@@ -277,6 +277,7 @@ function destroyedProgress(acc: Progress, projectile: Projectile): Progress {
           {
             type: 'PROJECTILE_SIGNAL_LOST',
             cycle: acc.state.cycle,
+            unitId: projectile.launcherId,
             projectileId: projectile.id,
             weapon: projectile.weapon,
             shipClass,

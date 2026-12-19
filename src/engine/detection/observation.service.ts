@@ -37,6 +37,8 @@ function toObservedContact(contact: Contact, cycle: number): ObservedContact {
     targetType,
     position,
     stale: detectedAt < cycle,
+    // Identifié : l'identifiant du navire est révélé (AB-63). `source` lui-même ne sort pas.
+    unitId: contact.source,
   };
 }
 

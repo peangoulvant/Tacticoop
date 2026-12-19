@@ -25,8 +25,9 @@ import { checkMissionState } from './save.validator';
  *   15 identifiants stables `F001`, `H001`, `MSL-…`, `TPL-…`, `L-…` et leurs compteurs ; projectile
  *      et leurre cités par les événements de tir et de leurre ; destination persistante des unités
  *      et événements de mobilité (AB-63, AB-65, AB-66)
+ *   16 identifiant de l'unité dans les événements du porte-avions et du signal perdu (AB-63)
  */
-export const SAVE_SCHEMA_VERSION = 15;
+export const SAVE_SCHEMA_VERSION = 16;
 
 /** Pourquoi une sauvegarde est refusée (diagnostic ; aucun message n'est affiché au joueur, voir AB-08). */
 export const SaveErrorCode = {

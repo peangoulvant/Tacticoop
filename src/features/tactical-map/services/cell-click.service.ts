@@ -14,18 +14,19 @@ import * as engine from '../../../engine';
  *****************************/
 
 /*
- * Que choisit un clic sur un hexagone ? Une unité alliée, puis les projectiles alliés qui s'y
- * trouvent (un projectile peut partager la case d'une unité, ou d'un autre projectile), puis les
- * leurres connus (le leurre d'un camp comme de l'autre, AB-60). Des clics répétés sur la même case
- * font défiler ces éléments, dans cet ordre. Les projectiles hostiles ne sont pas sélectionnables :
- * leur tracé n'est pas connu.
+ * Que choisit un clic sur un hexagone ? Une unité alliée, puis les projectiles connus du joueur qui
+ * s'y trouvent (un projectile peut partager la case d'une unité, ou d'un autre projectile ; ceux de
+ * l'adversaire ne sont connus que dans la portée d'identification d'office, AB-49), puis les leurres
+ * connus (le leurre d'un camp comme de l'autre, AB-60). Des clics répétés sur la même case font
+ * défiler ces éléments, dans cet ordre. La fiche d'un projectile hostile ne montre que ce que le
+ * joueur connaît : ni tireur, ni cible, ni tracé.
  */
 
 /** Élément sélectionnable d'une case. */
 export type Selectable =
   { kind: 'unit'; id: string } | { kind: 'projectile'; id: string } | { kind: 'decoy'; id: string };
 
-/** Éléments sélectionnables sur `hex`, dans l'ordre de défilement : l'unité, les projectiles alliés, les leurres. */
+/** Éléments sélectionnables sur `hex`, dans l'ordre de défilement : l'unité, les projectiles connus, les leurres. */
 export function selectablesAt(
   units: readonly engine.Unit[],
   projectiles: readonly engine.ObservedProjectile[],
@@ -33,7 +34,7 @@ export function selectablesAt(
   hex: engine.Hex,
 ): Selectable[] {
   const unit = units.find((u) => engine.sameHex(u.position, hex));
-  const shots = projectiles.filter((p) => p.side === 'friend' && engine.sameHex(p.position, hex));
+  const shots = projectiles.filter((p) => engine.sameHex(p.position, hex));
   const devices = decoys.filter((d) => engine.sameHex(d.position, hex));
   return [
     ...(unit ? [{ kind: 'unit' as const, id: unit.id }] : []),

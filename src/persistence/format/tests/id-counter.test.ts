@@ -7,7 +7,7 @@ import {
 } from '../save-format.service';
 
 /*
- * Identifiants stables et sauvegarde (schemaVersion 15, AB-63, AB-66) : les compteurs sont
+ * Identifiants stables et sauvegarde (schemaVersion 16, AB-63, AB-66) : les compteurs sont
  * persistés et cohérents avec l'état et le journal, donc aucun numéro n'est réattribué après un
  * rechargement ; une sauvegarde d'un schéma antérieur est refusée, sans migration.
  */
@@ -235,5 +235,71 @@ describe('formes d’identifiant refusées', () => {
     ['un ancien identifiant', (s: Tampered) => (s.state.units[1].id = 'friend-fremm-1')],
   ])('refuse %s', (_name, mutate) => {
     expect(parseTampered(mutate).ok).toBe(false);
+  });
+});
+
+describe('identifiant de l’unité dans les événements du porte-avions et du signal perdu (AB-63, schéma 16)', () => {
+  const order: engine.GameEvent = {
+    type: 'CARRIER_ORDERED',
+    order: { kind: engine.CarrierOrderKind.CONTINUE },
+    cycle: 1,
+    unitId: 'F001',
+  };
+  const moved: engine.GameEvent = {
+    type: 'CARRIER_MOVED',
+    from: { col: 0, row: 0 },
+    to: { col: 1, row: 0 },
+    cycle: 1,
+    unitId: 'F001',
+  };
+  const lost: engine.GameEvent = {
+    type: 'PROJECTILE_SIGNAL_LOST',
+    cycle: 1,
+    unitId: 'F002',
+    projectileId: 'MSL-F001',
+    weapon: 'missile',
+    shipClass: 'fremm',
+  };
+  const advanced = () => {
+    const base = launched();
+    return {
+      ...base,
+      idCounters: { ...base.idCounters, friend: { ...base.idCounters.friend, missile: 2 } },
+    };
+  };
+
+  it('relit ces événements', () => {
+    for (const event of [order, moved, lost]) {
+      const result = parseSave(serializeSave(advanced(), [event], SAVED_AT));
+      expect(result.ok && result.save.events).toEqual([event]);
+    }
+  });
+
+  it('refuse ces événements sans identifiant d’unité', () => {
+    for (const event of [order, moved, lost]) {
+      const without = { ...event } as Partial<typeof event>;
+      delete (without as { unitId?: string }).unitId;
+      expectInvalid(
+        parseTampered(() => undefined, advanced(), [without as engine.GameEvent]),
+        /événement/,
+      );
+    }
+  });
+
+  it.each(['H001', 'F1', 'MSL-F001', 42])('refuse l’identifiant d’unité %s', (id) => {
+    for (const event of [order, moved, lost]) {
+      expectInvalid(
+        parseTampered(() => undefined, advanced(), [{ ...event, unitId: id } as engine.GameEvent]),
+        /événement/,
+      );
+    }
+  });
+
+  it('refuse une sauvegarde de version 15, sans migration (AB-66)', () => {
+    expect(
+      parseTampered((save) => {
+        save.schemaVersion = 15;
+      }),
+    ).toMatchObject({ ok: false, code: SaveErrorCode.UNSUPPORTED_VERSION });
   });
 });

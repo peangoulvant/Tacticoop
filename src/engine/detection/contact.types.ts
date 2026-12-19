@@ -60,7 +60,16 @@ export type Contact = (SuspectContact | IdentifiedContact) & { source: string };
  * l'IA), sans `source`. Un contact identifié détecté avant le cycle courant est « ancien »
  * (AB-27) ; une zone de veille ne l'est jamais.
  */
-export type ObservedContact = SuspectContact | (IdentifiedContact & { stale: boolean });
+export type ObservedContact =
+  | SuspectContact
+  | (IdentifiedContact & {
+      stale: boolean;
+      /**
+       * Identifiant du navire hostile, révélé par son identification (AB-63) : jamais porté par une
+       * zone suspecte, et jamais l'identité d'une zone passée (aucune association rétroactive).
+       */
+      unitId: string;
+    });
 
 /** Forme d'un identifiant de contact. */
 export const CONTACT_ID_PATTERN = /^C-[1-9]\d*$/;

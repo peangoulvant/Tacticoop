@@ -121,9 +121,9 @@ function isImpact(e: Json): boolean {
   );
 }
 
-/** Signal perdu d'un projectile allié : le projectile et la classe de son lanceur (AB-59). */
+/** Signal perdu d'un projectile allié : le lanceur, le projectile et la classe du lanceur (AB-59). */
 function isSignalLost(e: Json): boolean {
-  return isProjectileEvent(e) && isShipClass(e.shipClass);
+  return isProjectileEvent(e) && isFriendUnitId(e.unitId) && isShipClass(e.shipClass);
 }
 
 /** Déploiement d'un leurre allié : le bâtiment, le type de leurre et l'hexagone (AB-60). */
@@ -201,8 +201,10 @@ const EVENT_CHECKS: Record<engine.GameEvent['type'], (event: Json) => boolean> =
   UNIT_IMMOBILISED: (e) =>
     isFriendUnitId(e.unitId) && isShipClass(e.shipClass) && isPositive(e.cycle),
   CYCLE_STARTED: (e) => isPositive(e.cycle),
-  CARRIER_ORDERED: (e) => isCarrierOrder(e.order) && isPositive(e.cycle),
-  CARRIER_MOVED: (e) => isHex(e.from) && isHex(e.to) && isPositive(e.cycle),
+  CARRIER_ORDERED: (e) =>
+    isCarrierOrder(e.order) && isPositive(e.cycle) && isFriendUnitId(e.unitId),
+  CARRIER_MOVED: (e) =>
+    isHex(e.from) && isHex(e.to) && isPositive(e.cycle) && isFriendUnitId(e.unitId),
   CONTACT_DETECTED: (e) =>
     typeof e.contactId === 'string' &&
     engine.CONTACT_ID_PATTERN.test(e.contactId) &&

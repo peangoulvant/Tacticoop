@@ -1,5 +1,6 @@
 import { Button, Typography } from '@mui/material';
 import * as engine from '../../../engine';
+import * as labels from '../../../shared/ui.label';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
 import { confirmMove } from '../services/command-actions.service';
 import type { MoveDraft } from '../services/use-move-draft';
@@ -10,7 +11,7 @@ function describeDraft({ unit, reachable, plan }: MoveDraft): {
   text: string;
   warning: boolean;
 } {
-  const label = engine.defaultConfig.ships[unit.shipClass].label;
+  const label = labels.unitHeading(unit);
   if (!plan) {
     return {
       text: `${label} : choisissez une destination (${reachable.length} cases accessibles).`,

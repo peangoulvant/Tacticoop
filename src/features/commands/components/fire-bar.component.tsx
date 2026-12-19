@@ -50,7 +50,7 @@ export function FireBar({ fire }: { fire: FireDraft | null }) {
   const cancelDraft = useFireDraftStore((s) => s.cancelDraft);
   if (!fire) return null;
   const { unit, weapon, stock, candidates, target } = fire;
-  const label = engine.defaultConfig.ships[unit.shipClass].label;
+  const label = labels.unitHeading(unit);
   const candidate = candidates.find((c) => c.contactId === fire.contactId);
   const contact = fire.contacts.find((c) => c.id === fire.contactId);
   const summary = labels.fireTargetLabel(candidate, contact, fire.hex);

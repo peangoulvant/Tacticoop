@@ -16,7 +16,7 @@ export function RepairBar({ repair }: { repair: RepairDraft | null }) {
   const cancelDraft = useRepairDraftStore((s) => s.cancelDraft);
   if (!repair) return null;
   const { unit, components, component } = repair;
-  const label = engine.defaultConfig.ships[unit.shipClass].label;
+  const label = labels.unitHeading(unit);
   return (
     <MapBar>
       <Typography variant="body2">{labels.repairDraftLabel(label)}</Typography>
