@@ -84,7 +84,7 @@ export { AXIAL_DIRECTIONS, hexDistance, sameHex } from './map/hex.service';
 export { TERRAINS } from './map/terrain.model';
 export type { Terrain } from './map/terrain.model';
 export { ACTIVATION_STATUSES, SIDES, isDisabled } from './units/unit.model';
-export { entityNumber, isEntityId } from './core/entity-id.service';
+export { ENTITY_ID_PATTERN, entityNumber, isEntityId } from './core/entity-id.service';
 export type { IdCounters } from './core/entity-id.service';
 export type { ActivationStatus, Side, Unit } from './units/unit.model';
 export { MOVE_REFUSAL_MESSAGES, planMove, reachableHexes } from './units/unit-movement.service';
