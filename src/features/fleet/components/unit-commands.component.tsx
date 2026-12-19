@@ -327,6 +327,7 @@ function MobilityButtons({
     <Stack spacing={0.5}>
       <Button
         variant="outlined"
+        size="small"
         fullWidth
         disabled={pursueOff}
         title={pursueOff ? noDestination : undefined}
@@ -336,14 +337,17 @@ function MobilityButtons({
       </Button>
       <Button
         variant="outlined"
+        size="small"
         fullWidth
         disabled={change}
+        title={labels.mobilitySubtitle(unit.movement)}
         onClick={() => startMoveDraft(unit.id)}
       >
         {text.changeDestination}
       </Button>
       <Button
         variant="outlined"
+        size="small"
         fullWidth
         disabled={immobiliseOff}
         title={immobiliseOff ? noDestination : undefined}
@@ -384,7 +388,7 @@ export function UnitCommands({
       <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
         <CommandGroup
           title={group.mobility}
-          subtitle={`${labels.mobilityStatusText[engine.mobilityStatus(unit, mission.cycle)]} · ${labels.mobilitySubtitle(unit.movement)}`}
+          subtitle={labels.mobilityStatusText[engine.mobilityStatus(unit, mission.cycle)]}
           done={unit.hasMoved}
         >
           <MobilityButtons mission={mission} unit={unit} ended={ended} />

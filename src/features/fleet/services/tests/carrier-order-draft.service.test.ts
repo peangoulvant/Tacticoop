@@ -112,17 +112,25 @@ describe('buildUnitRouteView (AB-65)', () => {
     expect(view?.route?.at(-1)).toEqual(far);
   });
 
+  it('garde le repère rouge, sans trajet, quand la destination est temporairement inaccessible', () => {
+    const blocked = { ...frigate, destination: engine.carrierOf(mission.units)!.position };
+    expect(buildUnitRouteView(observation, blocked, null)).toEqual({
+      route: null,
+      waypoint: blocked.destination,
+      refused: true,
+      picking: false,
+    });
+  });
+
   it('le brouillon prime, rouge quand le déplacement est refusé', () => {
     const refusedPlan = { ok: false, reason: 'NOT_NAVIGABLE' } as const;
     const view = buildUnitRouteView(observation, withDestination, {
-      unit: frigate,
       destination: far,
       plan: refusedPlan,
     });
-    expect(view).toMatchObject({ refused: true, route: [frigate.position, far] });
+    expect(view).toMatchObject({ refused: true, route: null });
     expect(
       buildUnitRouteView(observation, withDestination, {
-        unit: frigate,
         destination: null,
         plan: null,
       }),

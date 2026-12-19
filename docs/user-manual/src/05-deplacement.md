@@ -7,13 +7,13 @@ Chaque bâtiment allié peut recevoir une **destination persistante**, n'importe
 Une activation permet **une seule commande de Mobilité** :
 
 - **Poursuivre** : le bâtiment avance vers sa destination, sans confirmation ;
-- **Modifier la destination** : choisissez une destination sur la carte ; le trajet s'affiche en pointillés (rouge s'il est refusé), puis confirmez ou annulez. Le bâtiment se déplace aussitôt ;
+- **Modifier la destination** : choisissez une destination sur la carte ; le trajet s'affiche en pointillés ; une destination refusée est cerclée de rouge, sans trajet, puis confirmez ou annulez. Le bâtiment se déplace aussitôt ;
 - **Immobiliser** : la destination est supprimée, sans déplacement ni confirmation.
 
 « Poursuivre » et « Immobiliser » sont désactivés tant que le bâtiment n'a pas de destination. Sélectionner un bâtiment affiche son trajet vers sa destination.  
 > Chaque commande avance au plus de la capacité de mouvement du bâtiment (météo comprise). À l'arrivée, le bâtiment est immobilisé et le journal l'indique (« destination atteinte »).
 
-![Déplacement](./assets/move.png)
+![Aperçu du trajet vers la nouvelle destination](./assets/move.png)
 
 ## Les restrictions
 
