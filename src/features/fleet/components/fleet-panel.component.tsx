@@ -8,7 +8,7 @@ import { ActivationBadge } from './activation-badge.component';
 import { ComponentLine, HpBar, StockLine } from './unit-stats.component';
 
 /** Largeur minimale d'une carte : assez large pour que le nom et l'état tiennent sur une ligne. */
-const CARD_WIDTH = 270;
+const CARD_WIDTH = 340;
 
 /**
  * Nom accessible d'une carte d'unité : sa classe et son état d'activation, pour qu'un lecteur
@@ -80,8 +80,14 @@ export function FleetPanel({ units }: { units: engine.Unit[] }) {
                 borderWidth: selected ? 2 : 1,
               }}
             >
-              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography sx={{ fontWeight: 700 }}>{labels.unitHeading(unit)}</Typography>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ justifyContent: 'space-between', alignItems: 'center' }}
+              >
+                <Typography noWrap sx={{ fontWeight: 700 }}>
+                  {labels.unitHeading(unit)}
+                </Typography>
                 <ActivationBadge status={unit.activation} />
               </Stack>
               <Box
