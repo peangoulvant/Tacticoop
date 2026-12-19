@@ -191,7 +191,7 @@ const orderCarrier: Handler<'ORDER_CARRIER'> = (mission, { order }, config) => {
   const ordered = { ...mission, carrierNavigation: applyOrder(carrierNavigation, order) };
   const closed = closeCycleIfDone(ordered, config);
   return accept(closed.state, [
-    { type: 'CARRIER_ORDERED', order, cycle: mission.cycle },
+    { type: 'CARRIER_ORDERED', order, cycle: mission.cycle, unitId: carrierOf(mission.units)?.id },
     ...closed.events,
   ]);
 };

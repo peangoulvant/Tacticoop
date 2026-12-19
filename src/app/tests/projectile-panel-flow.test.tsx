@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as engine from '../../engine';
 import { useActionResultStore } from '../../store/action-result.store';
@@ -161,5 +161,84 @@ describe('fiche d’un projectile (AB-63)', () => {
     await startAndSelect(mission([far]));
     expect(screen.getByRole('button', { name: 'Vue suivante' })).toBeDisabled();
     expect(screen.queryByText(/MSL-H001/)).not.toBeInTheDocument();
+  });
+});
+
+/**
+ * Case partagée, avec le vrai clic de la carte. jsdom ne mesure aucune taille et n'a ni
+ * `elementFromPoint` ni capture du pointeur : sans eux, la carte n'affiche aucune case. Le test
+ * leur donne une taille, et désigne la case cliquée.
+ */
+describe('clic sur une case qui contient plusieurs éléments (AB-63)', () => {
+  const originals = {
+    elementFromPoint: document.elementFromPoint,
+    setPointerCapture: Element.prototype.setPointerCapture,
+  };
+
+  beforeEach(() => {
+    for (const side of ['clientWidth', 'clientHeight'] as const) {
+      Object.defineProperty(HTMLElement.prototype, side, { configurable: true, value: 600 });
+    }
+    Element.prototype.setPointerCapture = () => undefined;
+  });
+
+  afterEach(() => {
+    for (const side of ['clientWidth', 'clientHeight'] as const) {
+      Reflect.deleteProperty(HTMLElement.prototype, side);
+    }
+    document.elementFromPoint = originals.elementFromPoint;
+    Element.prototype.setPointerCapture = originals.setPointerCapture;
+  });
+
+  /** Clic sur la case (col, row) de la carte : appui puis relâchement sans glisser. */
+  function clickCell(col: number, row: number) {
+    const cell = document.querySelector(`[data-col="${col}"][data-row="${row}"]`)!;
+    document.elementFromPoint = () => cell;
+    const map = cell.closest('svg')!;
+    fireEvent.pointerDown(map, { button: 0, clientX: 1, clientY: 1 });
+    fireEvent.pointerUp(map, { button: 0, clientX: 1, clientY: 1 });
+  }
+
+  const title = () => screen.getByRole('heading', { level: 2 }).textContent;
+
+  function start() {
+    act(() =>
+      useGameStore
+        .getState()
+        .restore(mission([friendMissile, hostileMissile], [decoy]), [
+          { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 },
+        ]),
+    );
+    render(<App />);
+  }
+
+  it('choisit d’abord le navire, puis chaque clic suivant passe à l’élément suivant de la case', () => {
+    start();
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    expect(title()).toBe('F001 · Frégate DA');
+    // Le projectile hostile n'est pas sélectionnable sur la carte (son tracé est inconnu).
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    expect(title()).toBe('Missile MSL-F001');
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    expect(title()).toBe('Leurre antimissile L-F001');
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    expect(title()).toBe('F001 · Frégate DA');
+  });
+
+  it('parcourt la case avec les flèches dans les deux sens à partir du navire', async () => {
+    const user = userEvent.setup();
+    start();
+    clickCell(FRIGATE_AT.col, FRIGATE_AT.row);
+    const click = (name: string) => user.click(screen.getByRole('button', { name }));
+    const forward = ['Missile MSL-F001', 'Missile MSL-H001', 'Leurre antimissile L-F001'];
+
+    for (const expected of [...forward, 'F001 · Frégate DA']) {
+      await click('Vue suivante');
+      expect(title()).toBe(expected);
+    }
+    for (const expected of [...forward.reverse(), 'F001 · Frégate DA']) {
+      await click('Vue précédente');
+      expect(title()).toBe(expected);
+    }
   });
 });

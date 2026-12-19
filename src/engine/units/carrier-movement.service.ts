@@ -110,7 +110,15 @@ export function moveCarrier(mission: MissionState, config: GameConfig): Progress
   if (!trip || !to) return { state: mission, events: [] };
   return {
     state: relocateCarrier(mission, trip, to),
-    events: [{ type: 'CARRIER_MOVED', from: trip.carrier.position, to, cycle: mission.cycle }],
+    events: [
+      {
+        type: 'CARRIER_MOVED',
+        from: trip.carrier.position,
+        to,
+        cycle: mission.cycle,
+        unitId: trip.carrier.id,
+      },
+    ],
   };
 }
 

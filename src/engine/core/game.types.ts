@@ -152,8 +152,9 @@ export type GameEvent =
   /** Destination supprimée par « Immobiliser » (AB-65) : pas de déplacement, une seule entrée par commande. */
   | { type: 'UNIT_IMMOBILISED'; unitId: string; shipClass: ShipClass; cycle: number }
   | { type: 'CYCLE_STARTED'; cycle: number }
-  | { type: 'CARRIER_ORDERED'; order: CarrierOrder; cycle: number }
-  | { type: 'CARRIER_MOVED'; from: Hex; to: Hex; cycle: number }
+  /** `unitId` : le porte-avions (AB-63) ; absent des sauvegardes plus anciennes. */
+  | { type: 'CARRIER_ORDERED'; order: CarrierOrder; cycle: number; unitId?: string }
+  | { type: 'CARRIER_MOVED'; from: Hex; to: Hex; cycle: number; unitId?: string }
   /** Contact suspect issu de la veille : sans cible, classe ni détecteur (AB-21). */
   | { type: 'CONTACT_DETECTED'; contactId: string; cycle: number; zone: Hex[] }
   /**
@@ -229,11 +230,13 @@ export type GameEvent =
     }
   /**
    * Signal perdu pour un projectile allié détruit par la défense active ou un leurre adverse (AB-59, AB-60) : le joueur
-   * ignore la cause, d'où « probablement neutralisé ». Il nomme la classe du lanceur, jamais le défenseur.
+   * ignore la cause, d'où « probablement neutralisé ». Il nomme le lanceur, jamais le défenseur ;
+   * `unitId` (AB-63, utile au filtrage du journal, AB-64) est absent des sauvegardes plus anciennes.
    */
   | {
       type: 'PROJECTILE_SIGNAL_LOST';
       cycle: number;
+      unitId?: string;
       projectileId: string;
       weapon: WeaponKind;
       shipClass: ShipClass;

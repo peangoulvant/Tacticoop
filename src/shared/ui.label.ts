@@ -610,8 +610,8 @@ export const logToneLabel: Record<LogTone, string> = {
 /** Unité nommée « Veille » pour un contact détecté par l'observation passive (AB-21). */
 const watchUnit = 'Veille';
 
-/** Unité nommée « Porte-avions » pour ses ordres et sa navigation. */
-const carrierUnit = 'Porte-avions';
+/** Unité nommée « Porte-avions » quand l'événement, écrit avant AB-63, ne porte pas son identifiant. */
+const legacyCarrierUnit = 'Porte-avions';
 
 /**
  * Entrée du journal de chaque type d'événement (catalogue provisoire, D-11) : catégorie, effet pour
@@ -654,13 +654,13 @@ const eventDescribers: {
   CARRIER_ORDERED: (event) => ({
     category: 'navigation',
     tone: 'neutral',
-    unit: carrierUnit,
+    unit: event.unitId ?? legacyCarrierUnit,
     action: `ordre « ${carrierOrderLabel[event.order.kind]} »`,
   }),
   CARRIER_MOVED: (event) => ({
     category: 'navigation',
     tone: 'neutral',
-    unit: carrierUnit,
+    unit: event.unitId ?? legacyCarrierUnit,
     action: `navigation de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
   }),
   CONTACT_DETECTED: (event) => ({
@@ -709,8 +709,8 @@ const eventDescribers: {
   PROJECTILE_SIGNAL_LOST: (event) => ({
     category: 'impact',
     tone: 'unfavorable',
-    unit: null,
-    action: `signal perdu, le ${weaponLabel[event.weapon]} ${event.projectileId} (lancé par ${shipLabelOf(event.shipClass)}) a probablement été neutralisé par l'adversaire ou l'impact a échoué`,
+    unit: event.unitId ?? null,
+    action: `signal perdu, le ${weaponLabel[event.weapon]} ${event.projectileId} (lancé par ${shipLabelOf(event.shipClass)}) a probablement été neutralisé par l'adversaire`,
   }),
   INTERCEPTION_ATTEMPTED: (event) =>
     event.intercepted

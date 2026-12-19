@@ -127,6 +127,10 @@ describe('texte du journal de chaque événement (D-11)', () => {
       'Mission lancée : Escorte de porte-avions',
     );
     expect(eventLabel({ type: 'CYCLE_STARTED', cycle: 3 })).toBe('Ouverture du cycle 3');
+    expect(eventLabel({ type: 'CARRIER_MOVED', from, to, cycle: 1, unitId: 'F001' })).toBe(
+      'F001 : navigation de (2, 4) vers (3, 4)',
+    );
+    // Sauvegarde plus ancienne, sans identifiant : l'ancien libellé est conservé.
     expect(eventLabel({ type: 'CARRIER_MOVED', from, to, cycle: 1 })).toBe(
       'Porte-avions : navigation de (2, 4) vers (3, 4)',
     );
@@ -255,13 +259,25 @@ describe('texte du journal de chaque événement (D-11)', () => {
       eventLabel({
         type: 'PROJECTILE_SIGNAL_LOST',
         cycle: 2,
+        unitId: 'F002',
         projectileId: 'MSL-F004',
         weapon: 'missile',
         shipClass: 'fremm',
       }),
     ).toBe(
-      "signal perdu, le missile MSL-F004 (lancé par FREMM multimission) a probablement été neutralisé par l'adversaire ou l'impact a échoué",
+      // Un échec d'impact a son propre événement : le signal n'est perdu que par neutralisation.
+      "F002 : signal perdu, le missile MSL-F004 (lancé par FREMM multimission) a probablement été neutralisé par l'adversaire",
     );
+    // Sauvegarde plus ancienne, sans identifiant du lanceur : la colonne Unité reste vide.
+    expect(
+      logEntry({
+        type: 'PROJECTILE_SIGNAL_LOST',
+        cycle: 2,
+        projectileId: 'MSL-F004',
+        weapon: 'missile',
+        shipClass: 'fremm',
+      }).unit,
+    ).toBeNull();
   });
 
   it('annonce le déploiement d’un leurre et la diversion d’un projectile ennemi (AB-60)', () => {
@@ -450,9 +466,9 @@ describe('entrées du journal : catégorie, ton et unité', () => {
       category: 'detection',
       unit: 'Veille',
     });
-    expect(logEntry({ type: 'CARRIER_MOVED', from, to, cycle: 1 })).toMatchObject({
+    expect(logEntry({ type: 'CARRIER_MOVED', from, to, cycle: 1, unitId: 'F001' })).toMatchObject({
       category: 'navigation',
-      unit: 'Porte-avions',
+      unit: 'F001',
     });
     expect(
       logEntry({

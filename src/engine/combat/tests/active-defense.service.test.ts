@@ -215,6 +215,7 @@ describe('défense active automatique (G-09 §5, AB-59)', () => {
       {
         type: 'PROJECTILE_SIGNAL_LOST',
         cycle: 1,
+        unitId: expect.any(String),
         projectileId: 'P-1',
         weapon: 'missile',
         shipClass: 'frigate_da',

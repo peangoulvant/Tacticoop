@@ -237,3 +237,49 @@ describe('formes d’identifiant refusées', () => {
     expect(parseTampered(mutate).ok).toBe(false);
   });
 });
+
+describe('identifiant de l’unité dans les événements facultatifs (AB-63, schéma 15 inchangé)', () => {
+  const order: engine.GameEvent = {
+    type: 'CARRIER_ORDERED',
+    order: { kind: engine.CarrierOrderKind.CONTINUE },
+    cycle: 1,
+  };
+  const moved: engine.GameEvent = {
+    type: 'CARRIER_MOVED',
+    from: { col: 0, row: 0 },
+    to: { col: 1, row: 0 },
+    cycle: 1,
+  };
+  const lost: engine.GameEvent = {
+    type: 'PROJECTILE_SIGNAL_LOST',
+    cycle: 1,
+    projectileId: 'MSL-F001',
+    weapon: 'missile',
+    shipClass: 'fremm',
+  };
+  const advanced = () => {
+    const base = launched();
+    return {
+      ...base,
+      idCounters: { ...base.idCounters, friend: { ...base.idCounters.friend, missile: 2 } },
+    };
+  };
+
+  it('relit ces événements avec ou sans identifiant (sauvegardes plus anciennes)', () => {
+    for (const event of [order, moved, lost]) {
+      for (const candidate of [event, { ...event, unitId: 'F001' } as engine.GameEvent]) {
+        const result = parseSave(serializeSave(advanced(), [candidate], SAVED_AT));
+        expect(result.ok && result.save.events).toEqual([candidate]);
+      }
+    }
+  });
+
+  it.each(['H001', 'F1', 'MSL-F001', 42])('refuse l’identifiant d’unité %s', (id) => {
+    for (const event of [order, moved, lost]) {
+      expectInvalid(
+        parseTampered(() => undefined, advanced(), [{ ...event, unitId: id } as engine.GameEvent]),
+        /événement/,
+      );
+    }
+  });
+});

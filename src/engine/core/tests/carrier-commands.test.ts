@@ -146,6 +146,12 @@ describe('dernière occasion d’ordre (C3=B)', () => {
       'CARRIER_MOVED',
       'CYCLE_STARTED',
     ]);
+    // Les événements du porte-avions portent son identifiant, comme ceux des autres unités (AB-63).
+    const carrierId = state.units.find((u) => u.shipClass === 'carrier')?.id;
+    expect(events.slice(0, 2)).toEqual([
+      expect.objectContaining({ type: 'CARRIER_ORDERED', unitId: carrierId }),
+      expect.objectContaining({ type: 'CARRIER_MOVED', unitId: carrierId }),
+    ]);
   });
 
   it('se clôt automatiquement quand le quota est déjà utilisé', () => {
