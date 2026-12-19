@@ -53,6 +53,8 @@ export interface AnimationVisuals {
   speed: number;
   slides: ReadonlyMap<string, Extract<AnimationActor, { kind: 'slide' }>>;
   hiddenProjectileIds: ReadonlySet<string>;
+  /** Identité de l'étape : change à chaque étape, pour relancer les animations CSS identiques. */
+  stepKey: string;
 }
 
 const NONE: AnimationVisuals = {
@@ -60,19 +62,28 @@ const NONE: AnimationVisuals = {
   speed: 1,
   slides: new Map(),
   hiddenProjectileIds: new Set(),
+  stepKey: '',
 };
 
 export function useAnimationVisuals(): AnimationVisuals {
   const step = useCurrentStep();
   const speed = useAnimationStore((s) => s.speed);
+  const resolution = useGameStore((s) => s.lastResolution);
+  const index = useAnimationStore((s) => s.index);
   return useMemo(() => {
-    if (!step) return NONE;
+    if (!step || !resolution) return NONE;
     const slides = new Map<string, Extract<AnimationActor, { kind: 'slide' }>>();
     const hidden = new Set<string>();
     for (const actor of step.actors) {
       if (actor.kind === 'slide') slides.set(actor.unitId, actor);
       if (actor.kind === 'glide') hidden.add(actor.projectileId);
     }
-    return { actors: step.actors, speed, slides, hiddenProjectileIds: hidden };
-  }, [step, speed]);
+    return {
+      actors: step.actors,
+      speed,
+      slides,
+      hiddenProjectileIds: hidden,
+      stepKey: `${resolution.id}:${index}`,
+    };
+  }, [step, speed, resolution, index]);
 }

@@ -45,16 +45,19 @@ export function UnitToken({
   unit,
   selected,
   slide,
+  slideKey,
 }: {
   unit: engine.Unit;
   selected: boolean;
   /** Glissement CSS depuis la case de départ pendant la restitution animée (AB-62). */
   slide?: CSSProperties;
+  /** Identité de l'étape : un glissement identique à celui de l'étape précédente redémarre. */
+  slideKey?: string;
 }) {
   const { x, y } = hexCenter(unit.position);
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none" data-testid={`unit-${unit.id}`}>
-      <g style={slide}>
+      <g key={slideKey} style={slide}>
         <polygon
           points={HEX_POINTS}
           transform="scale(0.92)"

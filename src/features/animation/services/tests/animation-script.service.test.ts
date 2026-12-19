@@ -1,7 +1,7 @@
 import * as engine from '../../../../engine';
 import type { Resolution } from '../../../../store/game.store';
 import { buildAnimationScript } from '../animation-script.service';
-import { travelMs, MOVE } from '../animation-duration.config';
+import { travelMs, MOVE, SETTLE_MS } from '../animation-duration.config';
 import {
   launchedMission,
   missileMission,
@@ -15,12 +15,21 @@ describe('buildAnimationScript', () => {
 
   it('donne une étape par trame qui a quelque chose à montrer, dans l’ordre des trames', () => {
     expect(resolution.frames.length).toBeGreaterThan(1);
-    expect(script.length).toBe(resolution.frames.length);
-    script.forEach((step, i) => {
-      expect(step.mission).toBe(resolution.frames[i]!.state);
-      expect(step.shown).toBe(resolution.frames[i]!.upTo);
+    // Une trame sans événement ni changement visible n'a pas d'étape : le script est une
+    // sous-suite ordonnée des trames, qui garde la dernière.
+    expect(script.length).toBeLessThanOrEqual(resolution.frames.length);
+    let from = 0;
+    for (const step of script) {
+      const at = resolution.frames.findIndex((f, i) => i >= from && f.state === step.mission);
+      expect(at).toBeGreaterThanOrEqual(from);
+      expect(step.shown).toBe(resolution.frames[at]!.upTo);
       expect(step.durationMs).toBeGreaterThan(0);
-    });
+      from = at + 1;
+    }
+    // La dernière étape montre ce que le joueur connaît de l'état final.
+    expect(engine.observeFriend(script.at(-1)!.mission)).toEqual(
+      engine.observeFriend(resolution.frames.at(-1)!.state),
+    );
   });
 
   it('le nombre d’événements visibles croît au sens large et atteint le lot complet', () => {
@@ -112,5 +121,34 @@ describe('travelMs', () => {
     expect(travelMs(1, MOVE)).toBe(300);
     expect(travelMs(3, MOVE)).toBe(750);
     expect(travelMs(50, MOVE)).toBe(1200);
+  });
+
+  it('un changement visible sans événement reçoit une brève étape, un changement caché aucune', () => {
+    const mission = launchedMission();
+    const friend = mission.units.find((u) => u.side === 'friend')!;
+    const hostile = mission.units.find((u) => u.side === 'hostile')!;
+    const wounded = {
+      ...mission,
+      units: mission.units.map((u) => (u.id === friend.id ? { ...u, hp: u.hp - 10 } : u)),
+    };
+    const hidden = {
+      ...mission,
+      units: mission.units.map((u) => (u.id === hostile.id ? { ...u, hp: u.hp - 10 } : u)),
+    };
+    const visibleStep = buildAnimationScript({
+      id: 1,
+      before: mission,
+      events: [],
+      frames: [{ upTo: 0, state: wounded }],
+    });
+    expect(visibleStep.map((s) => s.durationMs)).toEqual([SETTLE_MS]);
+    expect(visibleStep[0]!.actors).toEqual([]);
+    const hiddenStep = buildAnimationScript({
+      id: 2,
+      before: mission,
+      events: [],
+      frames: [{ upTo: 0, state: hidden }],
+    });
+    expect(hiddenStep).toEqual([]);
   });
 });

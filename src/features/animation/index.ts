@@ -5,3 +5,4 @@ export { InteractionLock } from './components/interaction-lock.component';
 export { SpeedSelector } from './components/speed-selector.component';
 export { useAnimationVisuals, usePresentedGame } from './services/use-presented-game';
 export type { AnimationVisuals, PresentedGame } from './services/use-presented-game';
+export { scriptOf } from './services/animation-script.service';

@@ -8,16 +8,19 @@ import type { Frame, MissionState, Progress } from './game.types';
  */
 
 /**
- * Trames d'un résultat de `count` événements dont l'état final est `state` : celles qui précèdent
- * la fin sont conservées, la dernière est toujours l'état final.
+ * Trames d'un résultat de `count` événements dont l'état final est `state` : toutes celles
+ * enregistrées sont conservées, y compris plusieurs au même `upTo` (changements d'état sans
+ * événement entre deux). La dernière est toujours l'état final, ajoutée sauf si elle y est déjà.
  */
 export function closeFrames(
   frames: readonly Frame[] | undefined,
   state: MissionState,
   count: number,
 ): Frame[] {
-  const before = (frames ?? []).filter((frame) => frame.upTo < count);
-  return [...before, { upTo: count, state }];
+  const kept = (frames ?? []).filter((frame) => frame.upTo <= count);
+  const last = kept.at(-1);
+  if (last && last.upTo === count && last.state === state) return kept;
+  return [...kept, { upTo: count, state }];
 }
 
 /**

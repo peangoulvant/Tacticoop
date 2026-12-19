@@ -86,3 +86,32 @@ export function rngStateWhereMissileHits(): number {
   }
   throw new Error('aucun tirage ne convient');
 }
+
+/**
+ * Mission dont la seule unité alliée (la frégate, 1 PV) périt sous le missile hostile : le balayage
+ * de la frégate déclare la défaite dans la même résolution que l'impact.
+ */
+export function lethalMissileMission(rngState: number): engine.MissionState {
+  const base = missileMission(rngState);
+  return {
+    ...base,
+    units: base.units
+      .filter((u) => u.side === 'hostile' || u.shipClass === 'frigate_da')
+      .map((u) => (u.shipClass === 'frigate_da' ? { ...u, hp: 1 } : u)),
+  };
+}
+
+/** Premier tirage pour lequel le balayage de la frégate conduit à la défaite. */
+export function rngStateWhereMissileKills(): number {
+  for (let seed = 1; seed < 400; seed++) {
+    const mission = lethalMissileMission(seed);
+    const frigate = mission.units.find((u) => u.shipClass === 'frigate_da')!;
+    const result = engine.executeCommand(
+      mission,
+      { type: 'SWEEP', unitId: frigate.id },
+      engine.defaultConfig,
+    );
+    if (result.ok && (result.state as engine.MissionState).outcome === 'defeat') return seed;
+  }
+  throw new Error('aucun tirage ne convient');
+}

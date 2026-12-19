@@ -6,12 +6,15 @@ import * as labels from '../../shared/ui.label';
 import {
   missileMission,
   rngStateWhereMissileHits,
+  lethalMissileMission,
+  rngStateWhereMissileKills,
 } from '../../shared/tests/animation-fixture.model';
 import { useActionResultStore } from '../../store/action-result.store';
 import { useAnimationStore } from '../../store/animation.store';
 import { useGameStore } from '../../store/game.store';
 import { useSelectionStore } from '../../store/selection.store';
 import { useSweepDraftStore } from '../../store/sweep-draft.store';
+import { scriptOf } from '../../features/animation';
 import { App } from '../App';
 
 /*
@@ -148,6 +151,70 @@ describe('restitution animée : carte, panneaux, journal et retour d’action sy
     expect(useGameStore.getState().lastResolution).toBeNull();
     expect(useAnimationStore.getState().playing).toBe(false);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('synchronisation à chaque étape (A7)', () => {
+  it('journal et PV affichés sont exactement ceux de la trame courante, jamais ceux de la suivante', async () => {
+    await startSweep();
+    const resolution = useGameStore.getState().lastResolution!;
+    const script = scriptOf(resolution);
+    const total = events.length;
+    const hpBefore = mission.units.find((u) => u.shipClass === 'frigate_da')!.hp;
+    expect(script.length).toBeGreaterThan(1);
+    const seen = new Set<number>();
+    for (let tick = 0; tick < 40 && useGameStore.getState().lastResolution; tick++) {
+      const index = useAnimationStore.getState().index;
+      const step = script[index]!;
+      seen.add(index);
+      const frigate = step.mission.units.find((u) => u.shipClass === 'frigate_da')!;
+      for (let i = 0; i < total; i++) {
+        const text = entryTexts(i + 1)[i]!;
+        const present = screen.queryAllByText(text).length > 0;
+        // Un événement est affiché si et seulement si la trame l'a déjà produit.
+        expect(present, `événement ${i} à l’étape ${index}`).toBe(i < step.shown);
+      }
+      // Fiche des forces : les PV de la frégate sont ceux de la trame.
+      expect(screen.getAllByText(`${frigate.hp}/${hpBefore}`).length).toBeGreaterThan(0);
+      if (frigate.hp !== final.units.find((u) => u.shipClass === 'frigate_da')!.hp) {
+        expect(
+          screen.queryAllByText(
+            `${final.units.find((u) => u.shipClass === 'frigate_da')!.hp}/${hpBefore}`,
+          ),
+        ).toHaveLength(0);
+      }
+      act(() => void vi.advanceTimersByTime(250));
+    }
+    expect(seen.size).toBe(script.length);
+  });
+});
+
+describe('écran de fin après la dernière animation', () => {
+  it('n’affiche le bandeau de défaite qu’après la dernière étape, l’issue étant déjà résolue', async () => {
+    const lethal = lethalMissileMission(rngStateWhereMissileKills());
+    act(() =>
+      useGameStore
+        .getState()
+        .restore(lethal, [{ type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 }]),
+    );
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /Frégate DA/ }));
+    await user.click(screen.getByRole('button', { name: 'Balayage' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmer' }));
+    // L'issue est déjà dans l'état du store (AB-02), mais ni la carte ni les panneaux ne la montrent.
+    expect(useGameStore.getState().lastResolution).not.toBeNull();
+    expect((useGameStore.getState().state as engine.MissionState).outcome).toBe('defeat');
+    expect(screen.queryByText('Mission perdue')).not.toBeInTheDocument();
+    act(() => void vi.advanceTimersByTime(SWEEP_MS));
+    expect(screen.queryByText('Mission perdue')).not.toBeInTheDocument();
+    // Une minuterie par étape : chaque étape doit être rendue avant que la suivante ne démarre.
+    for (let i = 0; i < 40 && useGameStore.getState().lastResolution; i++) {
+      expect(screen.queryByText('Mission perdue')).not.toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(250));
+    }
+    expect(useGameStore.getState().lastResolution).toBeNull();
+    expect(screen.getByText('Mission perdue')).toBeInTheDocument();
   });
 });
 

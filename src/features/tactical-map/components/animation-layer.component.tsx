@@ -135,12 +135,15 @@ function Glide({
 export function AnimationLayer({
   actors,
   speed,
+  stepKey,
 }: {
   actors: readonly AnimationActor[];
   speed: number;
+  /** Change à chaque étape : démonte les éléments de l'étape précédente, donc relance leurs animations CSS même identiques. */
+  stepKey: string;
 }) {
   return (
-    <g pointerEvents="none">
+    <g pointerEvents="none" key={stepKey}>
       {actors.map((actor, index) => {
         const key = `${actor.kind}-${index}`;
         switch (actor.kind) {

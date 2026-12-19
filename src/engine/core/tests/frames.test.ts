@@ -3,6 +3,7 @@ import { executeCommand } from '../execute-command.service';
 import { initialSetup } from '../../missions/setup.service';
 import type { CommandResult, GameCommand, GameState, MissionState } from '../game.types';
 import { chain, closeFrames } from '../frames.service';
+import { observeFriend } from '../../detection/observation.service';
 
 function state(cycle: number): MissionState {
   return { status: 'in_progress', cycle } as MissionState;
@@ -11,6 +12,7 @@ function state(cycle: number): MissionState {
 describe('closeFrames', () => {
   it('garde les trames antérieures et termine toujours par l’état final', () => {
     const final = state(3);
+    // Une trame antérieure au même upTo que la fin (état sans événement entre deux) est conservée.
     const frames = closeFrames(
       [
         { upTo: 1, state: state(1) },
@@ -21,8 +23,46 @@ describe('closeFrames', () => {
     );
     expect(frames).toEqual([
       { upTo: 1, state: state(1) },
+      { upTo: 3, state: state(2) },
       { upTo: 3, state: final },
     ]);
+  });
+});
+
+describe('closeFrames : conservation des trames', () => {
+  it('conserve plusieurs trames intermédiaires de même upTo, y compris au dernier événement', () => {
+    const a = state(1);
+    const b = state(2);
+    const final = state(3);
+    expect(
+      closeFrames(
+        [
+          { upTo: 2, state: a },
+          { upTo: 2, state: b },
+          { upTo: 3, state: b },
+        ],
+        final,
+        3,
+      ),
+    ).toEqual([
+      { upTo: 2, state: a },
+      { upTo: 2, state: b },
+      { upTo: 3, state: b },
+      { upTo: 3, state: final },
+    ]);
+  });
+
+  it('n’ajoute pas de doublon quand la dernière trame est déjà l’état final', () => {
+    const final = state(3);
+    expect(closeFrames([{ upTo: 3, state: final }], final, 3)).toHaveLength(1);
+  });
+
+  it('chain conserve les trames sans événement entre deux jointures', () => {
+    const joined = chain(
+      { state: state(2), events: [], frames: [{ upTo: 0, state: state(1) }] },
+      { state: state(4), events: [], frames: [{ upTo: 0, state: state(3) }] },
+    );
+    expect(joined.frames?.map((f) => f.state.cycle)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -137,5 +177,35 @@ describe('trames de résolution des commandes acceptées (AB-62)', () => {
         r.ok && r.events.some((e) => e.type === 'CYCLE_STARTED') && (r.frames?.length ?? 0) > 1,
     );
     expect(closing.length).toBeGreaterThan(0);
+  });
+});
+
+/** Projection connue sans le statut d'activation (« Disponible » → « Terminé »), seul changement admis. */
+function withoutActivation(mission: MissionState) {
+  const observed = observeFriend(mission);
+  return { ...observed, units: observed.units.map((u) => ({ ...u, activation: undefined })) };
+}
+
+describe('commandes sans événement', () => {
+  it('une commande acceptée sans événement ne change que le statut d’activation des unités', () => {
+    // Garantit que la condition « événements non vides » de la restitution (game.store) ne masque
+    // aucun changement visible : sans événement, rien à rejouer.
+    const runs = [1, 2, 3].map((seed) => {
+      const start = launched('naval_combat', seed);
+      return playthrough(start, 40).map((result, i) => ({ result, i, start }));
+    });
+    expect(runs.flat().length).toBeGreaterThan(0);
+    for (const run of runs) {
+      let before: GameState = run[0]!.start;
+      for (const { result } of run) {
+        if (!result.ok) continue;
+        if (result.events.length === 0 && before.status === 'in_progress') {
+          expect(withoutActivation(result.state as MissionState)).toEqual(
+            withoutActivation(before as MissionState),
+          );
+        }
+        before = result.state;
+      }
+    }
   });
 });

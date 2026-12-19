@@ -164,6 +164,7 @@ export function TacticalMap({
                   key={u.id}
                   unit={u}
                   selected={u.id === selectedUnitId}
+                  slideKey={animation.stepKey}
                   slide={
                     animation.slides.has(u.id)
                       ? slideStyle(animation.slides.get(u.id)!, animation.speed)
@@ -185,7 +186,11 @@ export function TacticalMap({
                 orientations={orientations}
                 selectedId={selectedProjectileId}
               />
-              <AnimationLayer actors={animation.actors} speed={animation.speed} />
+              <AnimationLayer
+                actors={animation.actors}
+                speed={animation.speed}
+                stepKey={animation.stepKey}
+              />
             </g>
           )}
         </svg>

@@ -36,6 +36,9 @@ export const DESTROYED_IMPACT_MS = 1000;
 export const MOVE = { perHexMs: 250, minMs: 300, maxMs: 1200 };
 
 /** Progression d'un projectile entre deux trames : par hexagone parcouru, bornée. */
+/** Étape sans événement ni acteur dont l'état connu change tout de même : brève pause, jamais d'écart caché. */
+export const SETTLE_MS = 300;
+
 export const GLIDE = { perHexMs: 300, minMs: 300, maxMs: 1500 };
 
 /** Durée proportionnelle à la distance parcourue, bornée. */

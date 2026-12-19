@@ -6,6 +6,7 @@ import {
   EVENT_DURATION_MS,
   GLIDE,
   MOVE,
+  SETTLE_MS,
   travelMs,
 } from './animation-duration.config';
 
@@ -155,9 +156,14 @@ function glides(previous: Observation, current: Observation): Visual {
   return { actors, durationMs: Math.max(0, ...actors.map((a) => ('ms' in a ? a.ms : 0))) };
 }
 
+/** Ce que le joueur connaît a changé entre deux trames (comparaison structurelle de la projection). */
+function changed(previous: engine.FriendObservation, current: engine.FriendObservation): boolean {
+  return JSON.stringify(previous) !== JSON.stringify(current);
+}
+
 /**
  * Script d'une résolution : une étape par trame qui a quelque chose à montrer. Une trame sans
- * événement ni changement visible (par exemple une action cachée de l'IA) n'a ni étape ni durée :
+ * événement ni changement visible (par exemple une action cachée de l'IA) n'a ni étape ni durée (un changement visible sans événement reçoit une brève étape, `SETTLE_MS`) :
  * la restitution ne trahit pas le temps passé hors de la vue du joueur.
  */
 export function buildAnimationScript(resolution: Resolution): AnimationStep[] {
@@ -169,7 +175,10 @@ export function buildAnimationScript(resolution: Resolution): AnimationStep[] {
     const ctx: Context = { previous, current };
     const slice = resolution.events.slice(shown, frame.upTo);
     const visual = [...slice.map((event) => visualOf(event, ctx)), glides(previous, current)];
-    const durationMs = Math.max(...visual.map((v) => v.durationMs));
+    // Un changement visible sans événement ni acteur reste présenté (brève étape) : rien n'apparaît
+    // d'un coup à la fin de la restitution.
+    const animated = Math.max(...visual.map((v) => v.durationMs));
+    const durationMs = animated > 0 || !changed(previous, current) ? animated : SETTLE_MS;
     if (durationMs > 0) {
       steps.push({
         mission: frame.state,

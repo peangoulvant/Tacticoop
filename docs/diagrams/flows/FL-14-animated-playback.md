@@ -53,6 +53,8 @@ flowchart LR
 
 **Cas à connaître :**  
 - L'état final est déjà résolu et publié (AB-02) ; l'animation ne modifie jamais l'état ni le hasard. Une étape par trame ; les acteurs ne viennent que des événements et de `observeFriend(trame)` : une action cachée de l'IA ne produit aucune étape ni durée.
+- Une trame sans événement ni acteur dont ce que le joueur connaît change reçoit une brève étape (`SETTLE_MS`) ; si rien de connu ne change (action cachée de l'IA), elle n'a aucune étape. Une commande sans événement n'est pas animée : elle ne change que le statut d'activation (testé).
+- Chaque étape a une identité (`stepKey`) : les éléments CSS de l'étape précédente sont démontés, ce qui relance une animation de même nom et de même durée.
 - Carte, fiches, liste des forces et journal lisent la même trame ; le retour d'action (balayage, tir…) coïncide avec l'étape 0. La durée du retour (4 s à ×1) est divisée par la vitesse.
 - Interactions bloquées pendant la restitution : `dispatch` est refusé, vitesse figée, `inert` sur l'écran. L'écran de fin n'apparaît qu'après la dernière étape.
 - `lastResolution` (trames) est temporaire : effacée en fin de restitution, à « Nouvelle partie » et à la reprise. Rien n'est sauvegardé ; une restitution interrompue n'est pas reprise.
