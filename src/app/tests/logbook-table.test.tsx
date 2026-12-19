@@ -11,6 +11,15 @@ import { LogbookPanel } from '../../features/logbook';
 const events: engine.GameEvent[] = [
   { type: 'CYCLE_STARTED', cycle: 2 },
   {
+    type: 'SWEEP_PERFORMED',
+    cycle: 2,
+    unitId: 'F001',
+    shipClass: 'frigate_da',
+    identified: [
+      { contactId: 'C-8', unitId: 'H004', targetType: 'submarine', position: { col: 4, row: 4 } },
+    ],
+  },
+  {
     type: 'SHOT_FIRED',
     cycle: 2,
     unitId: 'F001',
@@ -51,14 +60,14 @@ describe('tableau du journal de bord', () => {
 
   it('affiche le cycle, le type, l’unité et l’action d’un tir', () => {
     render(<LogbookPanel events={events} />);
-    const cells = within(rowOf(/tir de torpille TPL-F001 sur un contact identifié/)).getAllByRole(
+    const cells = within(rowOf(/tir de torpille TPL-F001 sur le contact H004/)).getAllByRole(
       'cell',
     );
     expect(cells.map((cell) => cell.textContent)).toEqual([
       '2',
       'Tir',
       'F001',
-      'tir de torpille TPL-F001 sur un contact identifié',
+      'tir de torpille TPL-F001 sur le contact H004',
     ]);
   });
 

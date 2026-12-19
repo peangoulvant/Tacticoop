@@ -823,7 +823,10 @@ function shotFiredLabel(event: EventOf<'SHOT_FIRED'>, identified: IdentifiedUnit
   const shot = `tir de ${weaponLabel[event.weapon]} ${event.projectileId}`;
   if (event.hex) return `${shot} sur une zone suspecte, hexagone choisi ${hexLabel(event.hex)}`;
   const target = identified.get(event.contactId);
-  return `${shot} sur ${target ? `le contact ${target}` : 'un contact identifié'}`;
+  // Invariant : un contact identifié naît d'un balayage ami, toujours journalisé avec lui (AB-28).
+  if (!target)
+    throw new Error(`Tir ${event.projectileId} : contact sans identification au journal`);
+  return `${shot} sur le contact ${target}`;
 }
 
 /** Arme en sujet de phrase, accordée : « Un missile », « Une torpille ». */
@@ -903,7 +906,8 @@ export function logEntry(
 /**
  * Entrées du journal pour une suite d'événements. Un tir sur un contact identifié nomme sa cible
  * grâce à l'identification du balayage qui l'a précédé, repérée par `contactId` (AB-63) : le tir
- * lui-même ne porte que le contact.
+ * lui-même ne porte que le contact. À appeler sur le journal complet, avant tout filtrage
+ * (AB-64) : filtrer d'abord les événements retirerait le balayage dont le tir a besoin.
  */
 export function logEntries(events: readonly engine.GameEvent[]): LogEntry[] {
   const identified: Map<string, string> = new Map();

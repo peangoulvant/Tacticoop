@@ -171,9 +171,13 @@ describe('texte du journal de chaque événement (D-11)', () => {
     expect(logEntries([sweep, identifiedShot])[1]?.action).toBe(
       'tir de missile MSL-F001 sur le contact H003',
     );
-    expect(eventLabel(identifiedShot)).toBe(
-      'F002 : tir de missile MSL-F001 sur un contact identifié',
-    );
+    // Le tir n'est décrit qu'avec le journal qui porte l'identification ; filtrer ensuite ne la perd pas.
+    expect(
+      logEntries([sweep, identifiedShot])
+        .filter((e) => e.category === 'fire')
+        .map((e) => e.action),
+    ).toEqual(['tir de missile MSL-F001 sur le contact H003']);
+    expect(() => logEntry(identifiedShot)).toThrow(/sans identification/);
     expect(
       eventLabel({
         type: 'PROJECTILE_DETECTED',
