@@ -130,10 +130,6 @@ describe('texte du journal de chaque événement (D-11)', () => {
     expect(eventLabel({ type: 'CARRIER_MOVED', from, to, cycle: 1, unitId: 'F001' })).toBe(
       'F001 : navigation de (2, 4) vers (3, 4)',
     );
-    // Sauvegarde plus ancienne, sans identifiant : l'ancien libellé est conservé.
-    expect(eventLabel({ type: 'CARRIER_MOVED', from, to, cycle: 1 })).toBe(
-      'Porte-avions : navigation de (2, 4) vers (3, 4)',
-    );
     expect(eventLabel({ type: 'MISSION_WON', cycle: 4, cause: 'carrier_arrived' })).toContain(
       'Mission réussie',
     );
@@ -268,16 +264,6 @@ describe('texte du journal de chaque événement (D-11)', () => {
       // Un échec d'impact a son propre événement : le signal n'est perdu que par neutralisation.
       "F002 : signal perdu, le missile MSL-F004 (lancé par FREMM multimission) a probablement été neutralisé par l'adversaire",
     );
-    // Sauvegarde plus ancienne, sans identifiant du lanceur : la colonne Unité reste vide.
-    expect(
-      logEntry({
-        type: 'PROJECTILE_SIGNAL_LOST',
-        cycle: 2,
-        projectileId: 'MSL-F004',
-        weapon: 'missile',
-        shipClass: 'fremm',
-      }).unit,
-    ).toBeNull();
   });
 
   it('annonce le déploiement d’un leurre et la diversion d’un projectile ennemi (AB-60)', () => {

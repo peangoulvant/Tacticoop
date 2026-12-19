@@ -183,7 +183,8 @@ function carrierOrderRejection(
  */
 const orderCarrier: Handler<'ORDER_CARRIER'> = (mission, { order }, config) => {
   const { carrierNavigation } = mission;
-  if (!carrierNavigation) {
+  const carrier = carrierOf(mission.units);
+  if (!carrierNavigation || !carrier) {
     return reject('NOT_ESCORT_MISSION', labelEngine.commandRefusalMessages.NOT_ESCORT_MISSION);
   }
   const rejection = carrierOrderRejection(mission, carrierNavigation, order, config);
@@ -191,7 +192,7 @@ const orderCarrier: Handler<'ORDER_CARRIER'> = (mission, { order }, config) => {
   const ordered = { ...mission, carrierNavigation: applyOrder(carrierNavigation, order) };
   const closed = closeCycleIfDone(ordered, config);
   return accept(closed.state, [
-    { type: 'CARRIER_ORDERED', order, cycle: mission.cycle, unitId: carrierOf(mission.units)?.id },
+    { type: 'CARRIER_ORDERED', order, cycle: mission.cycle, unitId: carrier.id },
     ...closed.events,
   ]);
 };

@@ -325,6 +325,7 @@ describe('refus d’un combat incohérent', () => {
     const lost: engine.GameEvent = {
       type: 'PROJECTILE_SIGNAL_LOST',
       cycle: 2,
+      unitId: 'F002',
       projectileId: 'MSL-H001',
       weapon: 'missile',
       shipClass: 'fremm',

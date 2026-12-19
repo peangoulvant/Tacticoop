@@ -7,7 +7,7 @@ import {
 } from '../save-format.service';
 
 /*
- * Identifiants stables et sauvegarde (schemaVersion 15, AB-63, AB-66) : les compteurs sont
+ * Identifiants stables et sauvegarde (schemaVersion 16, AB-63, AB-66) : les compteurs sont
  * persistés et cohérents avec l'état et le journal, donc aucun numéro n'est réattribué après un
  * rechargement ; une sauvegarde d'un schéma antérieur est refusée, sans migration.
  */
@@ -238,21 +238,24 @@ describe('formes d’identifiant refusées', () => {
   });
 });
 
-describe('identifiant de l’unité dans les événements facultatifs (AB-63, schéma 15 inchangé)', () => {
+describe('identifiant de l’unité dans les événements du porte-avions et du signal perdu (AB-63, schéma 16)', () => {
   const order: engine.GameEvent = {
     type: 'CARRIER_ORDERED',
     order: { kind: engine.CarrierOrderKind.CONTINUE },
     cycle: 1,
+    unitId: 'F001',
   };
   const moved: engine.GameEvent = {
     type: 'CARRIER_MOVED',
     from: { col: 0, row: 0 },
     to: { col: 1, row: 0 },
     cycle: 1,
+    unitId: 'F001',
   };
   const lost: engine.GameEvent = {
     type: 'PROJECTILE_SIGNAL_LOST',
     cycle: 1,
+    unitId: 'F002',
     projectileId: 'MSL-F001',
     weapon: 'missile',
     shipClass: 'fremm',
@@ -265,12 +268,21 @@ describe('identifiant de l’unité dans les événements facultatifs (AB-63, sc
     };
   };
 
-  it('relit ces événements avec ou sans identifiant (sauvegardes plus anciennes)', () => {
+  it('relit ces événements', () => {
     for (const event of [order, moved, lost]) {
-      for (const candidate of [event, { ...event, unitId: 'F001' } as engine.GameEvent]) {
-        const result = parseSave(serializeSave(advanced(), [candidate], SAVED_AT));
-        expect(result.ok && result.save.events).toEqual([candidate]);
-      }
+      const result = parseSave(serializeSave(advanced(), [event], SAVED_AT));
+      expect(result.ok && result.save.events).toEqual([event]);
+    }
+  });
+
+  it('refuse ces événements sans identifiant d’unité', () => {
+    for (const event of [order, moved, lost]) {
+      const without = { ...event } as Partial<typeof event>;
+      delete (without as { unitId?: string }).unitId;
+      expectInvalid(
+        parseTampered(() => undefined, advanced(), [without as engine.GameEvent]),
+        /événement/,
+      );
     }
   });
 
@@ -281,5 +293,13 @@ describe('identifiant de l’unité dans les événements facultatifs (AB-63, sc
         /événement/,
       );
     }
+  });
+
+  it('refuse une sauvegarde de version 15, sans migration (AB-66)', () => {
+    expect(
+      parseTampered((save) => {
+        save.schemaVersion = 15;
+      }),
+    ).toMatchObject({ ok: false, code: SaveErrorCode.UNSUPPORTED_VERSION });
   });
 });
