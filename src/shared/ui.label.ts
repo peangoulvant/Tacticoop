@@ -919,6 +919,16 @@ export function logEntries(events: readonly engine.GameEvent[]): LogEntry[] {
   });
 }
 
+/**
+ * Identifiants d'entités cités par une entrée (colonnes Unité et Action), chacun une fois. Ce sont
+ * ceux que le journal montre déjà, donc connus du joueur : ils servent d'onglets (AB-64). Une zone
+ * suspecte n'en cite aucun (AB-63).
+ */
+export function logEntryIds(entry: LogEntry): string[] {
+  const text = `${entry.unit ?? ''} ${entry.action}`;
+  return [...new Set(Array.from(text.matchAll(engine.ENTITY_ID_PATTERN), (match) => match[0]))];
+}
+
 /** Texte d'une ligne sur une seule ligne : « FREMM multimission : déplacement de (2, 4) vers (3, 4) ». */
 export function eventLabel(event: engine.GameEvent): string {
   const { unit, action } = logEntry(event);

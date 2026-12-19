@@ -29,6 +29,16 @@ const PREFIXES: Record<IdKind, string> = {
 };
 const SIDE_LETTERS: Record<Side, string> = { friend: 'F', hostile: 'H' };
 
+/**
+ * Forme d'un identifiant d'entité dans un texte (préfixe du type, lettre du camp, au moins trois
+ * chiffres), dérivée des préfixes ci-dessus : `F001`, `H012`, `MSL-F001`, `L-H003`. Le drapeau `g`
+ * sert à `matchAll`, qui travaille sur une copie : l'expression est sans état.
+ */
+export const ENTITY_ID_PATTERN = new RegExp(
+  `\\b(?:${Object.values(PREFIXES).filter(Boolean).join('|')})?[FH]\\d{3,}\\b`,
+  'g',
+);
+
 /** Identifiant du `number`-ième `kind` du camp. Exemple : `entityId('missile', 'hostile', 3)` donne `MSL-H003`. */
 export function entityId(kind: IdKind, side: Side, number: number): string {
   return `${PREFIXES[kind]}${SIDE_LETTERS[side]}${String(number).padStart(3, '0')}`;

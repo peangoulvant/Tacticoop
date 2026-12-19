@@ -1,4 +1,5 @@
 import type * as engine from '../../engine';
+import type { LogEntry } from '../logbook.types';
 import {
   sweepActionLabel,
   contactCaption,
@@ -6,6 +7,7 @@ import {
   eventLabel,
   logCategoryLabel,
   logEntries,
+  logEntryIds,
   logEntry,
   sweepDraftLabel,
   sweepResultLabel,
@@ -488,5 +490,31 @@ describe('entrées du journal : catégorie, ton et unité', () => {
   it('nomme chaque catégorie en français', () => {
     expect(logCategoryLabel.destruction).toBe('Destruction');
     expect(logCategoryLabel.systems).toBe('Systèmes');
+  });
+});
+
+describe('identifiants cités par une entrée du journal (AB-64)', () => {
+  const entry = (unit: string | null, action: string): LogEntry => ({
+    cycle: 1,
+    category: 'fire',
+    tone: 'neutral',
+    unit,
+    action,
+  });
+
+  it('relève chaque identifiant une fois, sans couper ceux qui ont un préfixe', () => {
+    expect(
+      logEntryIds(entry('F002', 'tir de missile MSL-F001 sur le contact H003 ; leurre L-H004')),
+    ).toEqual(['F002', 'MSL-F001', 'H003', 'L-H004']);
+    expect(
+      logEntryIds(entry('F001', 'Un missile TPL-H012 a touché F001 (FREMM multimission)')),
+    ).toEqual(['F001', 'TPL-H012']);
+  });
+
+  it('ne trouve rien dans une zone suspecte, une unité sans identifiant ou des coordonnées', () => {
+    expect(
+      logEntryIds(entry('Veille', 'zone suspecte détectée, zone approximative (12,5) (13,5)')),
+    ).toEqual([]);
+    expect(logEntryIds(entry(null, 'Ouverture du cycle 3'))).toEqual([]);
   });
 });
