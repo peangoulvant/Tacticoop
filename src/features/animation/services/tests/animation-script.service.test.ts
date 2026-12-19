@@ -1,8 +1,10 @@
 import * as engine from '../../../../engine';
 import type { Resolution } from '../../../../store/game.store';
+import type { AnimationActor } from '../../../../shared/animation.types';
 import { buildAnimationScript } from '../animation-script.service';
 import { travelMs, MOVE, SETTLE_MS } from '../animation-duration.config';
 import {
+  FRIGATE_HEX,
   launchedMission,
   missileMission,
   rngStateWhereMissileHits,
@@ -56,9 +58,16 @@ describe('buildAnimationScript', () => {
   it('aucun acteur ne cite une unité hostile ni un projectile inconnu (brouillard de guerre)', () => {
     const hostileIds = resolution.before.units.filter((u) => u.side === 'hostile').map((u) => u.id);
     for (const step of script) {
-      const known = new Set(engine.observeFriend(step.mission).projectiles.map((p) => p.id));
+      // Connu du joueur : vu avant ou après la trame, ou annoncé par un événement de détection.
+      const known = new Set([
+        ...engine.observeFriend(resolution.before).projectiles.map((p) => p.id),
+        ...engine.observeFriend(step.mission).projectiles.map((p) => p.id),
+        ...resolution.events.flatMap((e) =>
+          e.type === 'PROJECTILE_DETECTED' ? [e.projectileId] : [],
+        ),
+      ]);
       const text = JSON.stringify(step.actors);
-      for (const id of hostileIds) expect(text).not.toContain(id);
+      for (const id of hostileIds) expect(text).not.toContain(`"${id}"`);
       for (const actor of step.actors) {
         if (actor.kind === 'glide') expect(known.has(actor.projectileId)).toBe(true);
       }
@@ -150,5 +159,34 @@ describe('travelMs', () => {
       frames: [{ upTo: 0, state: hidden }],
     });
     expect(hiddenStep).toEqual([]);
+  });
+
+  it('un projectile qui touche une unité alliée est vu en vol, puis son éclat éclot à l’arrivée', () => {
+    const mission = missileMission(rngStateWhereMissileHits());
+    const submarine = mission.units.find((u) => u.shipClass === 'submarine')!;
+    const result = engine.executeCommand(
+      mission,
+      { type: 'END_ACTIVATION', unitId: submarine.id },
+      engine.defaultConfig,
+    );
+    if (!result.ok || !result.frames) throw new Error('refusé');
+    const steps = buildAnimationScript({
+      id: 1,
+      before: mission,
+      events: result.events,
+      frames: result.frames,
+    });
+    const impactStep = steps.find((s) => s.actors.some((a) => a.kind === 'glide'))!;
+    const glide = impactStep.actors.find((a) => a.kind === 'glide')!;
+    expect(glide).toMatchObject({
+      projectileId: 'MSL-H001',
+      from: { col: 8, row: 6 },
+      to: FRIGATE_HEX,
+    });
+    const burst = impactStep.actors.find(
+      (a) => a.kind === 'burst' && a.tone === 'impact',
+    ) as Extract<AnimationActor, { kind: 'burst' }>;
+    expect(burst.delayMs).toBe(glide.ms);
+    expect(impactStep.durationMs).toBeGreaterThanOrEqual(glide.ms + burst.ms);
   });
 });

@@ -23,7 +23,7 @@ export type AnimationActor =
       ms: number;
     }
   /** Éclat sur une case : lancement, interception, impact, destruction, leurre, disparition. */
-  | { kind: 'burst'; hex: engine.Hex; tone: BurstTone; ms: number }
+  | { kind: 'burst'; hex: engine.Hex; tone: BurstTone; ms: number; delayMs?: number }
   /** Anneau de balayage autour de l'unité qui balaie. */
   | { kind: 'ring'; hex: engine.Hex; radius: number; ms: number }
   /** Zone suspecte détectée par la veille. */

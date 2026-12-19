@@ -42,7 +42,15 @@ function Burst({
         fill="none"
         stroke={TONE_COLOR[actor.tone]}
         strokeWidth="1.6"
-        style={{ animation: `tactide-burst ${actor.ms / speed}ms ease-out both` }}
+        style={
+          actor.delayMs
+            ? // Éclat différé (arrivée d'un projectile) : invisible avant son départ, sans éclair initial.
+              {
+                opacity: 0,
+                animation: `tactide-burst ${actor.ms / speed}ms ease-out ${actor.delayMs / speed}ms forwards`,
+              }
+            : { animation: `tactide-burst ${actor.ms / speed}ms ease-out both` }
+        }
       />
     </g>
   );

@@ -50,6 +50,35 @@ function burst(
 interface Context {
   previous: Observation;
   current: Observation;
+  /** Événements de la tranche de la trame (pour retrouver, par exemple, où un projectile a été détecté). */
+  slice: readonly engine.GameEvent[];
+}
+
+/**
+ * Vol final d'un projectile qui disparaît en touchant une unité alliée connue : il n'est plus dans la
+ * projection de la trame, donc `glides()` ne le voit pas. Départ : sa dernière position connue, ou
+ * la case de sa détection dans la même tranche ; sans départ connu, pas de vol.
+ */
+function approach(event: EventOf<'PROJECTILE_IMPACT'>, target: engine.Hex | null, ctx: Context) {
+  const { previous, slice } = ctx;
+  const detected = slice.find(
+    (e): e is EventOf<'PROJECTILE_DETECTED'> =>
+      e.type === 'PROJECTILE_DETECTED' && e.projectileId === event.projectileId,
+  );
+  const from =
+    previous.projectiles.find((p) => p.id === event.projectileId)?.position ?? detected?.position;
+  if (!from || !target || engine.sameHex(from, target)) return null;
+  const ms = travelMs(engine.hexDistance(from, target), GLIDE);
+  const side = previous.projectiles.find((p) => p.id === event.projectileId)?.side ?? 'hostile';
+  return {
+    kind: 'glide',
+    projectileId: event.projectileId,
+    weapon: event.weapon,
+    side,
+    from,
+    to: target,
+    ms,
+  } as const;
 }
 
 /**
@@ -79,14 +108,26 @@ const visuals: { [T in engine.GameEvent['type']]: (event: EventOf<T>, ctx: Conte
     burst(unitHex(current, event.unitId), 'launch', EVENT_DURATION_MS.SHOT_FIRED),
   PROJECTILE_DETECTED: (event) =>
     burst(event.position, 'neutral', EVENT_DURATION_MS.PROJECTILE_DETECTED),
-  PROJECTILE_IMPACT: (event, { previous, current }) => {
+  PROJECTILE_IMPACT: (event, ctx) => {
+    const { previous, current } = ctx;
+    const victim = event.victim;
+    const friend = victim.side === 'friend';
     const target =
-      event.victim.side === 'friend'
-        ? (unitHex(previous, event.victim.unitId) ?? unitHex(current, event.victim.unitId))
+      victim.side === 'friend'
+        ? (unitHex(previous, victim.unitId) ?? unitHex(current, victim.unitId))
         : projectileHex(previous, current, event.projectileId);
-    if (event.result === 'destroyed') return burst(target, 'destroyed', DESTROYED_IMPACT_MS);
-    const tone = event.result === 'hit' ? 'impact' : 'neutral';
-    return burst(target, tone, EVENT_DURATION_MS.PROJECTILE_IMPACT);
+    const destroyed = event.result === 'destroyed';
+    const ms = destroyed ? DESTROYED_IMPACT_MS : EVENT_DURATION_MS.PROJECTILE_IMPACT;
+    const tone = destroyed ? 'destroyed' : event.result === 'hit' ? 'impact' : 'neutral';
+    // Le projectile qui touche une unité alliée est vu en vol, puis l'éclat éclot à son arrivée.
+    const flight = friend ? approach(event, target, ctx) : null;
+    const hit = burst(target, tone, ms);
+    if (!flight) return hit;
+    const [impact] = hit.actors;
+    return {
+      actors: [flight, ...(impact?.kind === 'burst' ? [{ ...impact, delayMs: flight.ms }] : [])],
+      durationMs: flight.ms + ms,
+    };
   },
   PROJECTILE_NEUTRALISED: (event, { previous, current }) =>
     burst(
@@ -172,8 +213,8 @@ export function buildAnimationScript(resolution: Resolution): AnimationStep[] {
   let shown = 0;
   for (const frame of resolution.frames) {
     const current = engine.observeFriend(frame.state);
-    const ctx: Context = { previous, current };
     const slice = resolution.events.slice(shown, frame.upTo);
+    const ctx: Context = { previous, current, slice };
     const visual = [...slice.map((event) => visualOf(event, ctx)), glides(previous, current)];
     // Un changement visible sans événement ni acteur reste présenté (brève étape) : rien n'apparaît
     // d'un coup à la fin de la restitution.
