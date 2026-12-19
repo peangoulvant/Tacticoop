@@ -583,6 +583,9 @@ export function hexLabel(hex: engine.Hex): string {
 /** Contenu d'une entrée du journal, sans le cycle (porté par l'événement lui-même). */
 type LogContent = Omit<LogEntry, 'cycle'>;
 
+/** Identifiant du navire hostile identifié, par contact (voir `logEntries`). */
+type IdentifiedUnits = ReadonlyMap<string, string>;
+
 /** Nom de chaque catégorie, affiché dans la colonne « Type » du journal. */
 export const logCategoryLabel: Record<LogCategory, string> = {
   detection: 'Détection',
@@ -619,7 +622,9 @@ const carrierUnit = 'Porte-avions';
  * Exemple : `UNIT_MOVED` de (2, 4) à (3, 4) pour une FREMM donne l'unité « FREMM multimission » et
  * l'action « déplacement de (2, 4) vers (3, 4) ».
  */
-const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) => LogContent } = {
+const eventDescribers: {
+  [T in engine.GameEvent['type']]: (event: EventOf<T>, identified: IdentifiedUnits) => LogContent;
+} = {
   MISSION_LAUNCHED: (event) => ({
     category: 'mission',
     tone: 'neutral',
@@ -670,11 +675,11 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
     unit: event.unitId,
     action: sweepActionLabel(event),
   }),
-  SHOT_FIRED: (event) => ({
+  SHOT_FIRED: (event, identified) => ({
     category: 'fire',
     tone: 'neutral',
     unit: event.unitId,
-    action: shotFiredLabel(event),
+    action: shotFiredLabel(event, identified),
   }),
   PROJECTILE_DETECTED: (event) => ({
     category: 'detection',
@@ -817,10 +822,11 @@ export function resultCauseText(mission: engine.MissionState): string {
 }
 
 /** Action d'un tir du camp ami : « tir de torpille TPL-F001 sur une zone suspecte, hexagone choisi (4, 3) ». */
-function shotFiredLabel(event: EventOf<'SHOT_FIRED'>): string {
+function shotFiredLabel(event: EventOf<'SHOT_FIRED'>, identified: IdentifiedUnits): string {
   const shot = `tir de ${weaponLabel[event.weapon]} ${event.projectileId}`;
   if (event.hex) return `${shot} sur une zone suspecte, hexagone choisi ${hexLabel(event.hex)}`;
-  return `${shot} sur ${event.targetUnitId ? `le contact ${event.targetUnitId}` : 'un contact identifié'}`;
+  const target = identified.get(event.contactId);
+  return `${shot} sur ${target ? `le contact ${target}` : 'un contact identifié'}`;
 }
 
 /** Arme en sujet de phrase, accordée : « Un missile », « Une torpille ». */
@@ -884,11 +890,32 @@ function impactEntry(event: EventOf<'PROJECTILE_IMPACT'>): LogContent {
 }
 
 /** Entrée du journal pour n'importe quel événement du moteur : une ligne du tableau (SF-07). */
-export function logEntry(event: engine.GameEvent): LogEntry {
+export function logEntry(
+  event: engine.GameEvent,
+  identified: IdentifiedUnits = new Map(),
+): LogEntry {
   // TypeScript ne relie pas le type de l'événement à son descripteur : le lien est garanti par le
   // type de `eventDescribers`, qui impose un descripteur pour chaque type d'événement.
-  const describe = eventDescribers[event.type] as (event: engine.GameEvent) => LogContent;
-  return { cycle: event.cycle, ...describe(event) };
+  const describe = eventDescribers[event.type] as (
+    event: engine.GameEvent,
+    identified: IdentifiedUnits,
+  ) => LogContent;
+  return { cycle: event.cycle, ...describe(event, identified) };
+}
+
+/**
+ * Entrées du journal pour une suite d'événements. Un tir sur un contact identifié nomme sa cible
+ * grâce à l'identification du balayage qui l'a précédé, repérée par `contactId` (AB-63) : le tir
+ * lui-même ne porte que le contact.
+ */
+export function logEntries(events: readonly engine.GameEvent[]): LogEntry[] {
+  const identified: Map<string, string> = new Map();
+  return events.map((event) => {
+    if (event.type === 'SWEEP_PERFORMED') {
+      for (const item of event.identified) identified.set(item.contactId, item.unitId);
+    }
+    return logEntry(event, identified);
+  });
 }
 
 /** Texte d'une ligne sur une seule ligne : « FREMM multimission : déplacement de (2, 4) vers (3, 4) ». */

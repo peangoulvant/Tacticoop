@@ -178,11 +178,6 @@ export type GameEvent =
       projectileId: string;
       contactId: string;
       hex?: Hex;
-      /**
-       * Navire hostile visé quand le contact est identifié (AB-63) : son identifiant est déjà connu
-       * du joueur. Absent pour une zone suspecte, et pour les tirs écrits avant ce champ.
-       */
-      targetUnitId?: string;
     }
   /** Projectile adverse identifié d'office près d'une unité alliée : arme et position (AB-49). */
   | {

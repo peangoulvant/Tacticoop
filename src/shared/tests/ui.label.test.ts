@@ -5,6 +5,7 @@ import {
   contactActionLabel,
   eventLabel,
   logCategoryLabel,
+  logEntries,
   logEntry,
   sweepDraftLabel,
   sweepResultLabel,
@@ -157,8 +158,18 @@ describe('texte du journal de chaque événement (D-11)', () => {
       projectileId: 'MSL-F001',
       contactId: 'C-2',
     } as const;
-    expect(eventLabel({ ...identifiedShot, targetUnitId: 'H003' })).toBe(
-      'F002 : tir de missile MSL-F001 sur le contact H003',
+    const sweep: engine.GameEvent = {
+      type: 'SWEEP_PERFORMED',
+      cycle: 1,
+      unitId: 'F002',
+      shipClass: 'frigate_da',
+      identified: [
+        { contactId: 'C-2', unitId: 'H003', targetType: 'frigate', position: { col: 1, row: 1 } },
+      ],
+    };
+    // Le navire visé est retrouvé par le contact, grâce à l'identification qui précède le tir.
+    expect(logEntries([sweep, identifiedShot])[1]?.action).toBe(
+      'tir de missile MSL-F001 sur le contact H003',
     );
     expect(eventLabel(identifiedShot)).toBe(
       'F002 : tir de missile MSL-F001 sur un contact identifié',

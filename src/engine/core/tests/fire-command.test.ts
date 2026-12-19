@@ -131,11 +131,10 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
     });
     expect(result.events[0]).toMatchObject({ type: 'SHOT_FIRED', hex: { col: 4, row: 4 } });
     // Une zone suspecte ne désigne aucun navire : ni son identifiant, ni sa source, dans le journal (AB-63).
-    expect(result.events[0]).not.toHaveProperty('targetUnitId');
     expect(JSON.stringify(result.events)).not.toContain('H001');
   });
 
-  it('journalise le tir avec l’arme et le contact ; le navire n’est nommé que s’il est identifié', () => {
+  it('journalise le tir avec l’arme et le contact, jamais le navire visé', () => {
     const { events } = accepted(mission(), fireMissile);
     expect(events).toEqual([
       {
@@ -146,8 +145,6 @@ describe('tir accepté (AB-44, AB-45, AB-47)', () => {
         weapon: 'missile',
         projectileId: 'MSL-F001',
         contactId: 'C-1',
-        // Contact identifié : l'identifiant de la cible est déjà connu du joueur (AB-63).
-        targetUnitId: 'H001',
       },
     ]);
   });

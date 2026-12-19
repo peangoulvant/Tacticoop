@@ -8,7 +8,7 @@ import { palette } from '../../../app/theme.config';
 import * as assets from '../../../shared/assets.config';
 import * as labels from '../../../shared/ui.label';
 import type { PanelView } from '../services/panel-views.service';
-import { EntityHeader, InfoCard } from './entity-panel.component';
+import { EntityHeader, InfoCard } from './entity-sheet.component';
 
 /**
  * Fiche d'un projectile sélectionné (AB-63) : identifiant, arme, camp, statut, position et tracé

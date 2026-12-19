@@ -97,10 +97,17 @@ function projectilesOf() {
 
 async function startAndSelect(state: engine.MissionState, unitName: RegExp = /Frégate DA/) {
   const user = userEvent.setup();
+  // Le journal porte l'identification du contact : c'est elle qui permet de nommer la cible d'un tir.
+  const identified = state.friendContacts.flatMap((c): engine.Identification[] =>
+    c.kind === 'identified'
+      ? [{ contactId: c.id, unitId: c.source, targetType: c.targetType, position: c.position }]
+      : [],
+  );
   act(() =>
-    useGameStore
-      .getState()
-      .restore(state, [{ type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 }]),
+    useGameStore.getState().restore(state, [
+      { type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 },
+      { type: 'SWEEP_PERFORMED', cycle: 1, unitId: 'F001', shipClass: 'frigate_da', identified },
+    ]),
   );
   render(<App />);
   await user.click(screen.getByRole('button', { name: unitName }));
