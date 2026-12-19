@@ -127,14 +127,34 @@ function coordinatesLabel(hexes: readonly engine.Hex[]): string {
   return hexes.map((hex) => `(${hex.col}, ${hex.row})`).join(' ');
 }
 
+/** Libellé générique d'une zone suspecte : aucun identifiant public, le `C-n` reste interne (AB-63). */
+export const suspectZoneLabel = 'Zone suspecte';
+
 /**
- * Action du journal pour un contact de veille (AB-21), l'unité étant « Veille » : « contact suspect »
- * et « zone approximative », toutes les cases citées, sans jamais désigner la cible.
+ * Centre d'une zone approximative, moyenne arrondie de ses cases : il distingue deux zones sans
+ * désigner la cible (AB-20). Exemple : « (12, 7) ».
+ */
+function zoneCenterLabel(zone: readonly engine.Hex[]): string {
+  const mean = (values: number[]) => Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+  return hexLabel({ col: mean(zone.map((h) => h.col)), row: mean(zone.map((h) => h.row)) });
+}
+
+/**
+ * Zone suspecte telle que la liste des cibles la distingue des autres : cycle de détection et centre
+ * de la zone, sans identifiant (AB-63). Exemple : « Zone suspecte, détectée au cycle 3, centre (12, 7) ».
+ */
+export function suspectZoneDetail(zone: engine.SuspectContact): string {
+  return `${suspectZoneLabel}, détectée au cycle ${zone.cycle}, centre ${zoneCenterLabel(zone.zone)}`;
+}
+
+/**
+ * Action du journal pour un contact de veille (AB-21), l'unité étant « Veille » : « zone suspecte »
+ * et « zone approximative », toutes les cases citées, sans identifiant ni jamais la cible (AB-63).
  */
 export function contactActionLabel(
   event: Extract<engine.GameEvent, { type: 'CONTACT_DETECTED' }>,
 ): string {
-  return `contact suspect ${event.contactId}, zone approximative ${coordinatesLabel(event.zone)}`;
+  return `zone suspecte détectée, zone approximative ${coordinatesLabel(event.zone)}`;
 }
 
 /** Type de navire révélé par un balayage : frégate ou sous-marin, jamais la classe (AB-25). */
@@ -144,29 +164,22 @@ const contactTargetLabel: Record<engine.ContactTargetType, string> = {
   carrier: 'porte-avions',
 };
 
-/** Badge d'un contact identifié : « F » ou « SM », jamais une silhouette de classe (AB-30). */
-export const contactBadgeLabel: Record<engine.ContactTargetType, string> = {
-  frigate: 'F',
-  submarine: 'SM',
-  carrier: 'PA',
-};
-
 /** Légende d'une case appartenant à un contact : zone suspecte (AB-23) ou navire identifié (AB-30). */
 export function contactCaption(contact: engine.ObservedContact): string {
   if (contact.kind === 'suspect') {
-    return `Contact suspect ${contact.id} (zone approximative de ${contact.zone.length} hexagones, détecté au cycle ${contact.cycle})`;
+    return `${suspectZoneLabel} (zone approximative de ${contact.zone.length} hexagones, détectée au cycle ${contact.cycle})`;
   }
   const { col, row } = contact.position;
   const old = contact.stale ? ' (ancien)' : '';
-  return `Contact identifié ${contact.id} : ${contactTargetLabel[contact.targetType]}, position exacte (${col}, ${row}), détecté au cycle ${contact.cycle}${old}`;
+  return `Contact identifié ${contact.unitId} : ${contactTargetLabel[contact.targetType]}, position exacte (${col}, ${row}), détecté au cycle ${contact.cycle}${old}`;
 }
 
-/** Navires identifiés par un balayage, au format du journal : « C-5, sous-marin en (14, 22) ». */
+/** Navires identifiés par un balayage, au format du journal : « H003, sous-marin en (14, 22) ». */
 function identificationsLabel(identified: readonly engine.Identification[]): string {
   return identified
     .map(
       (item) =>
-        `${item.contactId}, ${contactTargetLabel[item.targetType]} en (${item.position.col}, ${item.position.row})`,
+        `${item.unitId}, ${contactTargetLabel[item.targetType]} en (${item.position.col}, ${item.position.row})`,
     )
     .join(' ; ');
 }
@@ -327,7 +340,7 @@ export function decoyResultLabel(weapon: engine.WeaponKind): string {
 /** Légende d'un leurre sur la carte, selon son camp et son type. */
 export function decoyCaption(decoy: engine.ObservedDecoy): string {
   const camp = decoy.side === 'friend' ? 'allié' : 'ennemi';
-  return `leurre ${decoyKindLabel[decoy.weapon]} ${camp}`;
+  return `leurre ${decoyKindLabel[decoy.weapon]} ${camp} ${decoy.id}`;
 }
 
 /** Textes de la fiche d'un leurre sélectionné (AB-60). */
@@ -346,9 +359,9 @@ export function decoyCyclesLabel(cycles: number): string {
   return `${cycles} cycle${cycles > 1 ? 's' : ''}`;
 }
 
-/** Titre de la fiche d'un leurre. Exemple : « Leurre antitorpille ». */
-export function decoyTitle(weapon: engine.WeaponKind): string {
-  return `Leurre ${decoyKindLabel[weapon]}`;
+/** Titre de la fiche d'un leurre, avec son identifiant. Exemple : « Leurre antitorpille L-F001 ». */
+export function decoyTitle(weapon: engine.WeaponKind, id: string): string {
+  return `Leurre ${decoyKindLabel[weapon]} ${id}`;
 }
 
 /**
@@ -414,18 +427,17 @@ export function fireTargetLabel(
 ): string {
   if (!candidate || !contact) return fireText.targetToChoose;
   if (contact.kind === 'identified') {
-    return `contact ${contact.id} (${contactTargetLabel[contact.targetType]})`;
+    return `contact ${contact.unitId} (${contactTargetLabel[contact.targetType]})`;
   }
-  return hex
-    ? `zone ${contact.id}, hexagone ${hexLabel(hex)}`
-    : `zone ${contact.id}, ${fireText.hexToChoose}`;
+  const zone = suspectZoneDetail(contact).toLowerCase();
+  return hex ? `${zone}, hexagone ${hexLabel(hex)}` : `${zone}, ${fireText.hexToChoose}`;
 }
 
 /** Libellé d'une option de la liste des cibles. */
 export function fireOptionLabel(contact: engine.ObservedContact): string {
   return contact.kind === 'identified'
-    ? `${contact.id} — ${contactTargetLabel[contact.targetType]} identifié`
-    : `${contact.id} — zone suspecte`;
+    ? `${contact.unitId} — ${contactTargetLabel[contact.targetType]} identifié`
+    : suspectZoneDetail(contact);
 }
 
 /** Récapitulatif de la barre de confirmation d'un tir (AB-45) : arme, cible ou zone, stock. */
@@ -456,6 +468,39 @@ const projectileStatusLabel: Record<engine.ProjectileStatus, string> = {
   searching: 'recherche sa cible',
   unknown: 'cible inconnue',
 };
+
+/** Textes de la fiche d'un projectile sélectionné (AB-63) : seulement ce que le joueur connaît (AB-49). */
+export const projectilePanelText = {
+  camp: 'Camp',
+  status: 'Statut',
+  position: 'Position',
+  route: 'Tracé restant',
+  unknownRoute: 'Inconnu',
+};
+
+/** Titre de la fiche d'un projectile, avec son identifiant. Exemple : « Torpille TPL-H001 ». */
+export function projectileTitle(projectile: engine.ObservedProjectile): string {
+  const weapon = weaponLabel[projectile.weapon];
+  return `${weapon.charAt(0).toUpperCase()}${weapon.slice(1)} ${projectile.id}`;
+}
+
+/** Camp d'un projectile, tel que la fiche l'écrit. */
+export function projectileCampLabel(side: engine.Side): string {
+  return side === 'friend' ? 'Allié' : 'Hostile';
+}
+
+/** Statut d'un projectile pour la fiche. Exemple : « En route vers sa cible ». */
+export function projectileStatusText(status: engine.ProjectileStatus): string {
+  const text = projectileStatusLabel[status];
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+/** Tracé restant d'un projectile : connu pour les siens seulement, « Inconnu » pour un projectile adverse. */
+export function projectileRouteLabel(projectile: engine.ObservedProjectile): string {
+  const cells = projectile.route.length;
+  if (projectile.side !== 'friend' || cells === 0) return projectilePanelText.unknownRoute;
+  return `${cells} hexagone${cells > 1 ? 's' : ''}`;
+}
 
 /** Légende d'un projectile (info-bulle, case sélectionnée) : « missile allié P-2 — en route vers sa cible ». */
 export function projectileCaption(projectile: engine.ObservedProjectile): string {
@@ -520,6 +565,16 @@ function shipLabelOf(shipClass: engine.ShipClass): string {
   return engine.defaultConfig.ships[shipClass].label;
 }
 
+/** Intitulé d'une unité alliée dans les panneaux et la liste : identifiant et classe. Exemple : « F002 · Frégate DA ». */
+export function unitHeading(unit: { id: string; shipClass: engine.ShipClass }): string {
+  return `${unit.id} · ${shipLabelOf(unit.shipClass)}`;
+}
+
+/** Unité alliée citée dans un texte : identifiant et classe connue. Exemple : « F002 (Frégate DA) ». */
+export function unitWithClass(unitId: string, shipClass: engine.ShipClass): string {
+  return `${unitId} (${shipLabelOf(shipClass)})`;
+}
+
 /** Coordonnées d'une case au format du journal : « (3, 7) ». */
 export function hexLabel(hex: engine.Hex): string {
   return `(${hex.col}, ${hex.row})`;
@@ -574,7 +629,7 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
   UNIT_MOVED: (event) => ({
     category: 'navigation',
     tone: 'neutral',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: event.interrupted
       ? `${interruptedMoveText} (de ${hexLabel(event.from)} à ${hexLabel(event.to)})`
       : `déplacement de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
@@ -582,7 +637,7 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
   UNIT_IMMOBILISED: (event) => ({
     category: 'navigation',
     tone: 'neutral',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: 'immobilisation, destination supprimée',
   }),
   CYCLE_STARTED: (event) => ({
@@ -612,45 +667,45 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
   SWEEP_PERFORMED: (event) => ({
     category: 'detection',
     tone: 'neutral',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: sweepActionLabel(event),
   }),
   SHOT_FIRED: (event) => ({
     category: 'fire',
     tone: 'neutral',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: shotFiredLabel(event),
   }),
   PROJECTILE_DETECTED: (event) => ({
     category: 'detection',
     tone: 'neutral',
     unit: null,
-    action: `Projectile détecté : ${weaponLabel[event.weapon]} en ${hexLabel(event.position)}`,
+    action: `Projectile détecté : ${weaponLabel[event.weapon]} ${event.projectileId} en ${hexLabel(event.position)}`,
   }),
   PROJECTILE_IMPACT: impactEntry,
   PROJECTILE_NEUTRALISED: (event) => ({
     category: 'impact',
     tone: 'neutral',
     unit: null,
-    action: neutralisedLabel[event.weapon],
+    action: neutralisedLabel[event.weapon](event.projectileId),
   }),
   DECOY_DEPLOYED: (event) => ({
     category: 'systems',
     tone: 'neutral',
-    unit: shipLabelOf(event.shipClass),
-    action: `leurre ${decoyKindLabel[event.weapon]} déployé en ${hexLabel(event.hex)}`,
+    unit: event.unitId,
+    action: `leurre ${decoyKindLabel[event.weapon]} ${event.decoyId} déployé en ${hexLabel(event.hex)}`,
   }),
   DECOY_DIVERTED: (event) => ({
     category: 'fire',
     tone: 'favorable',
     unit: null,
-    action: `${divertedLabel[event.weapon]} par un leurre de ${shipLabelOf(event.shipClass)}`,
+    action: `${divertedLabel[event.weapon](event.projectileId)} par le leurre ${event.decoyId} de ${shipLabelOf(event.shipClass)}`,
   }),
   PROJECTILE_SIGNAL_LOST: (event) => ({
     category: 'impact',
     tone: 'unfavorable',
-    unit: shipLabelOf(event.shipClass),
-    action: `signal perdu, le ${weaponLabel[event.weapon]} a probablement été neutralisé par l'adversaire ou l'impact a échoué`,
+    unit: null,
+    action: `signal perdu, le ${weaponLabel[event.weapon]} ${event.projectileId} (lancé par ${shipLabelOf(event.shipClass)}) a probablement été neutralisé par l'adversaire ou l'impact a échoué`,
   }),
   INTERCEPTION_ATTEMPTED: (event) =>
     event.intercepted
@@ -658,18 +713,18 @@ const eventDescribers: { [T in engine.GameEvent['type']]: (event: EventOf<T>) =>
           category: 'fire',
           tone: 'favorable',
           unit: null,
-          action: `Un missile ennemi a été neutralisé par ${shipLabelOf(event.shipClass)}`,
+          action: `Un missile ennemi ${event.projectileId} a été neutralisé par ${unitWithClass(event.unitId, event.shipClass)}`,
         }
       : {
           category: 'fire',
           tone: 'neutral',
-          unit: shipLabelOf(event.shipClass),
+          unit: event.unitId,
           action: `défense antimissile : missile ${event.projectileId} non intercepté`,
         },
   COMPONENT_REPAIRED: (event) => ({
     category: 'systems',
     tone: 'favorable',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: `${componentLabel[event.component].toLowerCase()} de nouveau en service`,
   }),
   HULL_DAMAGED: hullDamagedEntry,
@@ -722,9 +777,9 @@ const weaponLabel: Record<engine.WeaponKind, string> = {
  * Projectile resté sans effet, accordé avec l'arme : tir manqué ou aucune cible rencontrée, que le
  * joueur ne peut volontairement pas distinguer (brouillard de guerre, AB-49).
  */
-const neutralisedLabel: Record<engine.WeaponKind, string> = {
-  missile: 'Un missile est resté sans effet',
-  torpedo: 'Une torpille est restée sans effet',
+const neutralisedLabel: Record<engine.WeaponKind, (projectileId: string) => string> = {
+  missile: (id) => `Le missile ${id} est resté sans effet`,
+  torpedo: (id) => `La torpille ${id} est restée sans effet`,
 };
 
 /** Type de leurre selon le projectile qu'il détourne (AB-60). */
@@ -734,9 +789,9 @@ const decoyKindLabel: Record<engine.WeaponKind, string> = {
 };
 
 /** Projectile adverse détourné par un leurre allié, phrase du journal accordée à l'arme (AB-60). */
-const divertedLabel: Record<engine.WeaponKind, string> = {
-  missile: 'Un missile ennemi a été dévié',
-  torpedo: 'Une torpille ennemie a été déviée',
+const divertedLabel: Record<engine.WeaponKind, (projectileId: string) => string> = {
+  missile: (id) => `Le missile ennemi ${id} a été dévié`,
+  torpedo: (id) => `La torpille ennemie ${id} a été déviée`,
 };
 
 /** Cause d'une victoire, affichée avec le résultat (G-13.2 Q2). */
@@ -761,10 +816,11 @@ export function resultCauseText(mission: engine.MissionState): string {
     : defeatCauseLabel[cause as engine.DefeatCause];
 }
 
-/** Action d'un tir du camp ami : « tir de torpille sur le contact C-2, hexagone choisi (4, 3) ». */
+/** Action d'un tir du camp ami : « tir de torpille TPL-F001 sur une zone suspecte, hexagone choisi (4, 3) ». */
 function shotFiredLabel(event: EventOf<'SHOT_FIRED'>): string {
-  const zone = event.hex ? `, hexagone choisi ${hexLabel(event.hex)}` : '';
-  return `tir de ${weaponLabel[event.weapon]} sur le contact ${event.contactId}${zone}`;
+  const shot = `tir de ${weaponLabel[event.weapon]} ${event.projectileId}`;
+  if (event.hex) return `${shot} sur une zone suspecte, hexagone choisi ${hexLabel(event.hex)}`;
+  return `${shot} sur ${event.targetUnitId ? `le contact ${event.targetUnitId}` : 'un contact identifié'}`;
 }
 
 /** Arme en sujet de phrase, accordée : « Un missile », « Une torpille ». */
@@ -774,15 +830,16 @@ const weaponSubject: Record<engine.WeaponKind, string> = {
 };
 
 /**
- * Impact : l'arme est le sujet, la cible est nommée par sa classe (les identifiants des navires
- * viendront plus tard), ou « un navire hostile » sans autre détail (AB-49).
- * Exemple : « Un missile a manqué la cible FREMM multimission ».
+ * Impact : l'arme est le sujet, la cible alliée est nommée par son identifiant et sa classe, ou
+ * « un navire hostile » sans autre détail (AB-49, AB-52).
+ * Exemple : « Un missile MSL-H001 a manqué la cible F002 (FREMM multimission) ».
  */
 function impactLabel(event: EventOf<'PROJECTILE_IMPACT'>): string {
-  const subject = weaponSubject[event.weapon];
+  const subject = `${weaponSubject[event.weapon]} ${event.projectileId}`;
   const verb = { hit: 'a touché', missed: 'a manqué', destroyed: 'a détruit' }[event.result];
   if (event.victim.side === 'hostile') return `${subject} ${verb} un navire hostile`;
-  const text = `${subject} ${verb} la cible ${shipLabelOf(event.victim.shipClass)}`;
+  const { unitId, shipClass } = event.victim;
+  const text = `${subject} ${verb} la cible ${unitWithClass(unitId, shipClass)}`;
   return event.componentDisabled
     ? `${text} : ${componentLabel[event.componentDisabled].toLowerCase()} hors service`
     : text;
@@ -802,7 +859,7 @@ function hullDamagedEntry(event: EventOf<'HULL_DAMAGED'>): LogContent {
   return {
     category: event.destroyed ? 'destruction' : 'systems',
     tone: 'unfavorable',
-    unit: shipLabelOf(event.shipClass),
+    unit: event.unitId,
     action: hullDamagedLabel(event),
   };
 }

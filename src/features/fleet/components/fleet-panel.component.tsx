@@ -16,7 +16,7 @@ const CARD_WIDTH = 270;
  * n'a pas d'état d'activation : « Porte-avions ».
  */
 function cardLabel(unit: engine.Unit): string {
-  const name = engine.defaultConfig.ships[unit.shipClass].label;
+  const name = labels.unitHeading(unit);
   return unit.activation === 'not_activable'
     ? name
     : `${name}, ${labels.activationLabel[unit.activation]}`;
@@ -81,9 +81,7 @@ export function FleetPanel({ units }: { units: engine.Unit[] }) {
               }}
             >
               <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography sx={{ fontWeight: 700 }}>
-                  {engine.defaultConfig.ships[unit.shipClass].label}
-                </Typography>
+                <Typography sx={{ fontWeight: 700 }}>{labels.unitHeading(unit)}</Typography>
                 <ActivationBadge status={unit.activation} />
               </Stack>
               <Box

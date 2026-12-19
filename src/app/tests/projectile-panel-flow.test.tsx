@@ -1,0 +1,165 @@
+// @vitest-environment jsdom
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import * as engine from '../../engine';
+import { useActionResultStore } from '../../store/action-result.store';
+import { useDecoyDraftStore } from '../../store/decoy-draft.store';
+import { useFireDraftStore } from '../../store/fire-draft.store';
+import { useGameStore } from '../../store/game.store';
+import { useMoveDraftStore } from '../../store/move-draft.store';
+import { useRepairDraftStore } from '../../store/repair-draft.store';
+import { useSelectionStore } from '../../store/selection.store';
+import { useSweepDraftStore } from '../../store/sweep-draft.store';
+import { App } from '../App';
+
+/*
+ * Fiche d'un projectile et navigation entre les éléments d'une case (AB-63) : le navire reste
+ * l'élément choisi en premier, les flèches parcourent ensuite les projectiles puis les leurres. La
+ * fiche ne montre que la projection du joueur (AB-49). La partie est fabriquée par le moteur puis
+ * repositionnée sur une mer ouverte.
+ */
+
+const FRIGATE = 'F001';
+const FRIGATE_AT = { col: 5, row: 5 };
+
+function mission(
+  projectiles: engine.Projectile[],
+  decoys: engine.Decoy[] = [],
+): engine.MissionState {
+  let state: engine.GameState = { status: 'preparation', setup: engine.initialSetup() };
+  for (const command of [
+    { type: 'SELECT_MISSION', mission: 'naval_combat' },
+    { type: 'ADD_SHIP', shipClass: 'frigate_da' },
+    { type: 'LAUNCH_MISSION', seed: 3 },
+  ] as engine.GameCommand[]) {
+    const result = engine.executeCommand(state, command, engine.defaultConfig);
+    if (!result.ok) throw new Error(result.error.message);
+    state = result.state;
+  }
+  if (state.status !== 'in_progress') throw new Error('mission non lancée');
+  const farAway = { col: 18, row: 2 };
+  return {
+    ...state,
+    map: { width: 20, height: 14, terrain: Array(20 * 14).fill('sea') },
+    units: state.units.map((u) => ({
+      ...u,
+      position: u.side === 'hostile' ? farAway : FRIGATE_AT,
+    })),
+    projectiles,
+    decoys,
+  };
+}
+
+const friendMissile: engine.Projectile = {
+  id: 'MSL-F001',
+  launchNumber: 1,
+  weapon: 'missile',
+  side: 'friend',
+  launcherId: FRIGATE,
+  launchCycle: 1,
+  position: FRIGATE_AT,
+  aimedHex: { col: 7, row: 5 },
+  targetId: null,
+  onSuspectZone: true,
+  route: [
+    { col: 6, row: 5 },
+    { col: 7, row: 5 },
+  ],
+  tracking: false,
+  heading: null,
+  autonomyLeft: null,
+  detected: false,
+};
+
+const hostileMissile: engine.Projectile = {
+  ...friendMissile,
+  id: 'MSL-H001',
+  launchNumber: 2,
+  side: 'hostile',
+  launcherId: 'H001',
+  targetId: FRIGATE,
+  onSuspectZone: false,
+  detected: true,
+};
+
+const decoy: engine.Decoy = {
+  id: 'L-F001',
+  ownerId: FRIGATE,
+  side: 'friend',
+  weapon: 'missile',
+  shipClass: 'frigate_da',
+  position: FRIGATE_AT,
+  lastCycle: 3,
+  testedProjectileIds: [],
+};
+
+beforeEach(() => {
+  useGameStore.getState().reset();
+  useMoveDraftStore.getState().cancelDraft();
+  useSweepDraftStore.getState().cancelDraft();
+  useFireDraftStore.getState().cancelDraft();
+  useRepairDraftStore.getState().cancelDraft();
+  useDecoyDraftStore.getState().cancelDraft();
+  useActionResultStore.getState().clear();
+  useSelectionStore.getState().selectUnit(null);
+  useSelectionStore.getState().selectHex(null);
+});
+
+async function startAndSelect(state: engine.MissionState) {
+  const user = userEvent.setup();
+  act(() =>
+    useGameStore
+      .getState()
+      .restore(state, [{ type: 'MISSION_LAUNCHED', mission: 'naval_combat', cycle: 1 }]),
+  );
+  render(<App />);
+  await user.click(screen.getByRole('button', { name: /Frégate DA/ }));
+  return user;
+}
+
+describe('fiche d’un projectile (AB-63)', () => {
+  it('parcourt le navire, les projectiles puis les leurres de la case avec les flèches, le navire en premier', async () => {
+    const user = await startAndSelect(mission([friendMissile, hostileMissile], [decoy]));
+    expect(screen.getByRole('heading', { name: 'F001 · Frégate DA' })).toBeInTheDocument();
+    const next = () => user.click(screen.getByRole('button', { name: 'Vue suivante' }));
+
+    await next();
+    expect(screen.getByRole('heading', { name: 'Missile MSL-F001' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Camp')).toHaveTextContent('Allié');
+    expect(screen.getByLabelText('Statut')).toHaveTextContent('En route vers sa cible');
+    expect(screen.getByLabelText('Position')).toHaveTextContent('(5, 5)');
+    expect(screen.getByLabelText('Tracé restant')).toHaveTextContent('2 hexagones');
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
+
+    await next();
+    expect(screen.getByRole('heading', { name: 'Missile MSL-H001' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Camp')).toHaveTextContent('Hostile');
+    expect(screen.getByLabelText('Statut')).toHaveTextContent('Cible inconnue');
+    expect(screen.getByLabelText('Tracé restant')).toHaveTextContent('Inconnu');
+
+    await next();
+    expect(screen.getByRole('heading', { name: 'Leurre antimissile L-F001' })).toBeInTheDocument();
+
+    await next();
+    expect(screen.getByRole('heading', { name: 'F001 · Frégate DA' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeEnabled();
+  });
+
+  it('ne montre d’un projectile hostile ni son tireur, ni sa cible, ni son tracé', async () => {
+    const user = await startAndSelect(mission([hostileMissile]));
+    await user.click(screen.getByRole('button', { name: 'Vue suivante' }));
+    const panel = screen
+      .getByRole('heading', { name: 'Missile MSL-H001' })
+      .closest('div')!.parentElement!;
+    // Le tireur (H001) n'est que dans l'identifiant du projectile lui-même : « MSL-H001 ».
+    expect(panel.textContent!.replace('MSL-H001', '')).not.toMatch(/H001|F001|tireur|lanceur/i);
+    expect(screen.getByLabelText('Tracé restant')).toHaveTextContent('Inconnu');
+  });
+
+  it('n’affiche pas un projectile hostile resté hors de portée d’identification', async () => {
+    const far = { ...hostileMissile, position: { col: 15, row: 12 }, detected: false };
+    await startAndSelect(mission([far]));
+    expect(screen.getByRole('button', { name: 'Vue suivante' })).toBeDisabled();
+    expect(screen.queryByText(/MSL-H001/)).not.toBeInTheDocument();
+  });
+});

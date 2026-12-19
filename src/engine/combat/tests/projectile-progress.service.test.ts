@@ -562,3 +562,28 @@ describe('hasard et reproductibilité (AB-24)', () => {
     expect(Math.max(...damages)).toBe(50);
   });
 });
+
+describe('identifiants hostiles dans les événements (AB-63, brouillard de guerre)', () => {
+  it.each([
+    ['un impact sur une unité alliée', 8, sureHit(40)],
+    ['un tir sans effet à la case visée', 14, sureMiss()],
+  ])(
+    'un projectile hostile n’est cité qu’après son identification : %s',
+    (_name, aimedAt, config) => {
+      const hostileMissile = missileTo(aimedAt, {
+        id: 'MSL-H001',
+        side: 'hostile',
+        launcherId: 'H001',
+      });
+      const start = mission([ally('F001', 8)], [hostileMissile]);
+      const { events } = progress(start, 10, config);
+      const cited = events.filter((e) => 'projectileId' in e && e.projectileId === 'MSL-H001');
+      expect(cited.length).toBeGreaterThanOrEqual(1);
+      // Avant son identification d'office (AB-49), son identifiant n'apparaît dans aucun événement.
+      expect(cited[0]!.type).toBe('PROJECTILE_DETECTED');
+      // Un projectile jamais identifié (hors de portée de toute unité alliée) ne produit aucun événement.
+      const far = progress(mission([ally('F001', 14, 8)], [hostileMissile]), 3, config);
+      expect(far.events.filter((e) => JSON.stringify(e).includes('MSL-H001'))).toEqual([]);
+    },
+  );
+});

@@ -232,6 +232,8 @@ function shotFiredEvent(
   target: ShotTarget,
   projectileId: string,
 ): GameEvent {
+  // Cible identifiée : son identifiant est connu du joueur depuis le balayage (AB-63).
+  const contact = mission.friendContacts.find((c) => c.id === target.contactId);
   return {
     type: 'SHOT_FIRED',
     cycle: mission.cycle,
@@ -241,6 +243,7 @@ function shotFiredEvent(
     projectileId,
     contactId: target.contactId,
     ...(target.hex && { hex: target.hex }),
+    ...(contact?.kind === 'identified' && { targetUnitId: contact.source }),
   };
 }
 

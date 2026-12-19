@@ -118,12 +118,12 @@ describe('tir de missile sur un contact identifié', () => {
 
     await user.selectOptions(screen.getByLabelText('Cible'), 'C-1');
     expect(
-      screen.getByText(`Frégate DA : missile, contact C-1 (frégate) (${stock} restants)`),
+      screen.getByText(`F001 · Frégate DA : missile, contact H001 (frégate) (${stock} restants)`),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirmer le tir' }));
 
     expect(screen.getByText('Missile lancé')).toBeInTheDocument();
-    expect(screen.getByText(/tir de missile sur le contact C-1/)).toBeInTheDocument();
+    expect(screen.getByText(/tir de missile MSL-F001 sur le contact H001/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Frégate DA, En cours/ })).toBeInTheDocument();
     // Le stock s'affiche dans la fiche de l'unité et dans le panneau des forces.
     expect(screen.getAllByLabelText(`Missiles ${stock - 1}`).length).toBeGreaterThan(0);
@@ -213,7 +213,11 @@ describe('tir sur une zone suspecte', () => {
 
     // Effet du clic sur la case (8, 6) de la carte (voir la limite de jsdom ci-dessus).
     act(() => useFireDraftStore.getState().chooseTarget('C-1', { col: 8, row: 6 }));
-    expect(screen.getByText(/zone C-1, hexagone \(8, 6\)/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/zone suspecte, détectée au cycle 1, centre \(9, 6\), hexagone \(8, 6\)/),
+    ).toBeInTheDocument();
+    // Aucun identifiant `C-n` n'est affiché au joueur (AB-63).
+    expect(document.body.textContent).not.toMatch(/C-\d/);
     await user.click(screen.getByRole('button', { name: 'Confirmer le tir' }));
     expect(screen.getByText('Missile lancé')).toBeInTheDocument();
     expect(screen.getByText(/hexagone choisi \(8, 6\)/)).toBeInTheDocument();

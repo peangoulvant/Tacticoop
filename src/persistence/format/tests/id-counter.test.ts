@@ -228,6 +228,44 @@ describe('unicité des identifiants de projectile', () => {
   });
 });
 
+describe('navire visé par un tir (AB-63)', () => {
+  const shot = (patch: object = {}): engine.GameEvent =>
+    ({
+      type: 'SHOT_FIRED',
+      cycle: 1,
+      unitId: 'F002',
+      shipClass: 'fremm',
+      weapon: 'missile',
+      projectileId: 'MSL-F001',
+      contactId: 'C-1',
+      ...patch,
+    }) as engine.GameEvent;
+  const advanced = () => {
+    const base = launched();
+    return {
+      ...base,
+      idCounters: { ...base.idCounters, friend: { ...base.idCounters.friend, missile: 2 } },
+    };
+  };
+
+  it('relit un tir sur un contact identifié, avec ou sans l’identifiant de la cible (tirs plus anciens)', () => {
+    for (const event of [shot({ targetUnitId: 'H003' }), shot()]) {
+      const result = parseSave(serializeSave(advanced(), [event], SAVED_AT));
+      expect(result.ok && result.save.events).toEqual([event]);
+    }
+  });
+
+  it.each(['F003', 'H3', 'C-1', 'MSL-H001', 42])(
+    'refuse la cible %s : seul un navire hostile est nommé',
+    (id) => {
+      expectInvalid(
+        parseTampered(() => undefined, advanced(), [shot({ targetUnitId: id })]),
+        /événement/,
+      );
+    },
+  );
+});
+
 describe('formes d’identifiant refusées', () => {
   it.each([
     ['une unité sans lettre de camp', (s: Tampered) => (s.state.units[1].id = '002')],

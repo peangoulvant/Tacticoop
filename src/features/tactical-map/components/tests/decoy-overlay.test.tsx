@@ -38,8 +38,8 @@ describe('leurres sur la carte', () => {
     expect(screen.getByTestId('decoy-D-a-1')).toHaveAttribute('data-side', 'friend');
     expect(screen.getByTestId('decoy-D-a-1')).toHaveAttribute('data-weapon', 'missile');
     expect(screen.getByTestId('decoy-D-b-2')).toHaveAttribute('data-weapon', 'torpedo');
-    expect(screen.getByText('leurre antimissile allié')).toBeInTheDocument();
-    expect(screen.getByText('leurre antitorpille ennemi')).toBeInTheDocument();
+    expect(screen.getByText('leurre antimissile allié D-a-1')).toBeInTheDocument();
+    expect(screen.getByText('leurre antitorpille ennemi D-b-2')).toBeInTheDocument();
   });
 
   it('teinte en rouge l’illustration d’un leurre hostile, pas celle d’un leurre allié', () => {

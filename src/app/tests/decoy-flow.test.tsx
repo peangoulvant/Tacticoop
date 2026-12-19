@@ -110,7 +110,7 @@ describe('déploiement d’un leurre', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmer le leurre' }));
 
     expect(screen.getByText('Leurre antimissile déployé')).toBeInTheDocument();
-    expect(screen.getByText('leurre antimissile déployé en (7, 5)')).toBeInTheDocument();
+    expect(screen.getByText('leurre antimissile L-F001 déployé en (7, 5)')).toBeInTheDocument();
     expect(screen.queryByText(/leurre, choisissez le type/)).not.toBeInTheDocument();
     expect(screen.getAllByLabelText('Leurres antimissile 3').length).toBeGreaterThan(0);
     expect(screen.getAllByLabelText('Leurres antitorpille 1').length).toBeGreaterThan(0);
@@ -226,7 +226,7 @@ describe('fiche d’un leurre (AB-60)', () => {
   it('montre le titre, le statut et la source d’un leurre allié, « Terminer l’activation » désactivé', async () => {
     await startAndSelect(mission({}, { decoys: [owned()] }));
     select('L-F001');
-    expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Leurre antitorpille L-F001' })).toBeInTheDocument();
     expect(screen.getByLabelText('Statut')).toHaveTextContent('ACTIVE');
     expect(screen.getByLabelText('Source')).toHaveTextContent('Frégate DA');
     expect(screen.getByLabelText('Source')).toHaveAttribute('data-tone', 'friend');
@@ -236,14 +236,14 @@ describe('fiche d’un leurre (AB-60)', () => {
 
   it('dit « Inconnue » pour un leurre hostile dont le déployeur n’est pas identifié, le type s’il l’est', async () => {
     const hostile = owned({
-      id: 'D-h-1',
+      id: 'L-H001',
       side: 'hostile',
-      ownerId: 'hostile-x',
+      ownerId: 'H009',
       position: { col: 7, row: 5 },
     });
     const state = mission({}, { decoys: [hostile] });
     await startAndSelect(state);
-    select('D-h-1');
+    select('L-H001');
     expect(screen.getByLabelText('Source')).toHaveTextContent('Inconnue');
     // La source d'un leurre hostile est en rouge ; au dernier cycle il reste « 1 cycle ».
     expect(screen.getByLabelText('Source')).toHaveAttribute('data-tone', 'hostile');
@@ -259,7 +259,7 @@ describe('fiche d’un leurre (AB-60)', () => {
               cycle: 1,
               targetType: 'submarine',
               position: { col: 9, row: 9 },
-              source: 'hostile-x',
+              source: 'H009',
             },
           ],
         },
@@ -288,10 +288,10 @@ describe('fiche d’un leurre (AB-60)', () => {
     const user = await startAndSelect(mission({}, { decoys: [owned()] }));
     expect(screen.getByRole('button', { name: 'Vue suivante' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Vue suivante' }));
-    expect(screen.getByRole('heading', { name: 'Leurre antitorpille' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Leurre antitorpille L-F001' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Vue précédente' }));
-    expect(screen.getByRole('heading', { name: 'Frégate DA' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'F001 · Frégate DA' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Terminer l’activation' })).toBeEnabled();
   });
 

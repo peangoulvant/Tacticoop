@@ -69,8 +69,9 @@ La sauvegarde automatique est déclenchée par le changement d'état, uniquement
 
 > [!NOTE]
 > **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
-> - Une identification révèle l'identifiant hostile (`H001`) ; plus d'étiquette `C-n` publique ; teintes des zones conservées (AB-26).
 > - Le déroulé est intégré à la restitution animée (AB-62) ; la durée de 4 secondes vaut pour ×1 et suit le multiplicateur de vitesse.
+
+- Une identification révèle l'identifiant hostile (`H001`) : la projection `observeFriend` le porte (`unitId`) pour un contact identifié seulement ; une zone suspecte n'en a jamais et n'a plus d'étiquette `C-n` publique (« Zone suspecte ») ; teintes conservées (AB-26, AB-63).
 
 **Références :**  
 - [SF-04](../../functional-specs/SF-04.md)

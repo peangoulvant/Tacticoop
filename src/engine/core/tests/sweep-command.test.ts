@@ -236,13 +236,13 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
 describe('non-divulgation de la cible (AB-26, AB-28)', () => {
   /**
    * Le texte de tout ce que le joueur peut recevoir ne contient jamais l'identité réelle de la
-   * cible, hormis l'identifiant que l'identification révèle elle-même (AB-63) : on le retire des
-   * seuls champs `identified[].unitId` avant de vérifier qu'il ne fuit nulle part ailleurs.
+   * cible, hormis l'identifiant que l'identification révèle elle-même (AB-63) : on retire les
+   * champs `unitId` qui le portent (contact identifié, événement de balayage) avant de vérifier
+   * qu'il ne fuit nulle part ailleurs.
    */
   function exposed(state: MissionState, events: readonly GameEvent[]): string {
-    return JSON.stringify([observeFriend(state), events]).replaceAll(
-      '"unitId":"H001","targetType"',
-      '"targetType"',
+    return JSON.stringify([observeFriend(state), events], (key, value) =>
+      key === 'unitId' && value === 'H001' ? undefined : value,
     );
   }
 
@@ -254,6 +254,9 @@ describe('non-divulgation de la cible (AB-26, AB-28)', () => {
     expect(text).not.toContain('H001');
     expect(observeFriend(state).units.every((u) => u.side === 'friend')).toBe(true);
     expect(text).toContain('"targetType":"submarine"');
+    // L'identification révèle l'identifiant, à ces deux endroits seulement.
+    expect(observeFriend(state).contacts).toMatchObject([{ kind: 'identified', unitId: 'H001' }]);
+    expect(events).toMatchObject([{ identified: [{ unitId: 'H001' }] }]);
   });
 
   it('aucune des deux issues (réussite, échec) ne laisse échapper la cible', () => {

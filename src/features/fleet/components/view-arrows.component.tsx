@@ -6,8 +6,8 @@ import { useSelectionStore } from '../../../store/selection.store';
 import { neighbourView, type PanelView } from '../services/panel-views.service';
 
 /**
- * Flèches « précédent » et « suivant » du haut de la fiche : alternent entre le navire et les
- * leurres de la case (AB-60). Désactivées quand la case n'a qu'une vue.
+ * Flèches « précédent » et « suivant » du haut de la fiche : alternent entre le navire, les
+ * projectiles et les leurres de la case (AB-60, AB-63). Désactivées quand la case n'a qu'une vue.
  */
 export function ViewArrows({
   views,
@@ -17,10 +17,12 @@ export function ViewArrows({
   current: PanelView;
 }) {
   const selectUnit = useSelectionStore((s) => s.selectUnit);
+  const selectProjectile = useSelectionStore((s) => s.selectProjectile);
   const selectDecoy = useSelectionStore((s) => s.selectDecoy);
   const show = (step: 1 | -1) => {
     const view = neighbourView(views, current, step);
     if (view?.kind === 'unit') selectUnit(view.id);
+    else if (view?.kind === 'projectile') selectProjectile(view.id);
     else if (view) selectDecoy(view.id);
   };
   const alone = neighbourView(views, current, 1) === null;

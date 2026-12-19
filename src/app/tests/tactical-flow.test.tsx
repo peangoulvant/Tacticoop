@@ -229,7 +229,7 @@ describe('balayage', () => {
       hostileAt: HOSTILE_IN_RANGE,
       identifies: true,
       toast: 'Contact identifié',
-      journal: /balayage, contact identifié C-1, (frégate|sous-marin) en \(9, 6\)/,
+      journal: /balayage, contact identifié H001, (frégate|sous-marin) en \(9, 6\)/,
     },
     {
       name: 'sans navire à portée : « Aucun nouveau contact », et l’action est tout de même consommée',

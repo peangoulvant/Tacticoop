@@ -39,15 +39,15 @@ function missionWithHostiles(): MissionState {
     units: [
       make('carrier', 'friend', 'carrier', { col: 0, row: 4 }),
       make('a', 'friend', 'fremm', { col: 2, row: 2 }),
-      make('hostile-1', 'hostile', 'frigate_da', { col: 5, row: 4 }),
-      make('hostile-2', 'hostile', 'submarine', { col: 6, row: 6 }),
+      make('H001', 'hostile', 'frigate_da', { col: 5, row: 4 }),
+      make('H002', 'hostile', 'submarine', { col: 6, row: 6 }),
     ],
   };
 }
 
 describe('projection du camp ami : contacts', () => {
   const zone = [{ col: 5, row: 4 }];
-  const contact: Contact = { kind: 'suspect', id: 'C-1', cycle: 1, zone, source: 'hostile-1' };
+  const contact: Contact = { kind: 'suspect', id: 'C-1', cycle: 1, zone, source: 'H001' };
 
   it('transmet les contacts du camp ami, sans unité hostile', () => {
     const observation = observeFriend({ ...missionWithHostiles(), friendContacts: [contact] });
@@ -62,7 +62,7 @@ describe('projection du camp ami : contacts', () => {
       cycle,
       targetType: 'submarine',
       position: { col: 6, row: 6 },
-      source: 'hostile-2',
+      source: 'H002',
     });
     const observation = observeFriend({
       ...missionWithHostiles(),
@@ -70,12 +70,15 @@ describe('projection du camp ami : contacts', () => {
       friendContacts: [contact, identified('C-2', 2), identified('C-3', 3)],
     });
     expect(JSON.stringify(observation)).not.toContain('source');
-    expect(JSON.stringify(observation)).not.toContain('hostile-');
+    // Le navire identifié révèle son identifiant (AB-63) ; la zone suspecte n'en porte aucun, et
+    // le navire H001, jamais identifié, reste absent de toute la projection.
+    expect(JSON.stringify(observation)).not.toContain('H001');
     expect(observation.contacts).toMatchObject([
       { id: 'C-1' },
-      { id: 'C-2', stale: true },
-      { id: 'C-3', stale: false },
+      { id: 'C-2', stale: true, unitId: 'H002' },
+      { id: 'C-3', stale: false, unitId: 'H002' },
     ]);
+    expect(observation.contacts[0]).not.toHaveProperty('unitId');
     // Une zone passive n'est jamais « ancienne » (AB-27).
     expect(observation.contacts[0]).not.toHaveProperty('stale');
   });
@@ -93,8 +96,8 @@ describe('projection du camp ami', () => {
 
   it("ne révèle ni l'identifiant ni la position d'une unité hostile, où que ce soit", () => {
     const text = JSON.stringify(observeFriend(missionWithHostiles()));
-    expect(text).not.toContain('hostile-1');
-    expect(text).not.toContain('hostile-2');
+    expect(text).not.toContain('H001');
+    expect(text).not.toContain('H002');
     expect(text).not.toContain('"side":"hostile"');
   });
 
@@ -148,7 +151,7 @@ describe('projection du camp ami', () => {
 describe('projection du camp hostile', () => {
   it('ne contient que les unités hostiles : jamais les positions réelles des alliés', () => {
     const observation = observeHostile(missionWithHostiles());
-    expect(observation.units.map((u) => u.id)).toEqual(['hostile-1', 'hostile-2']);
+    expect(observation.units.map((u) => u.id)).toEqual(['H001', 'H002']);
     const text = JSON.stringify(observation);
     expect(text).not.toContain('"id":"a"');
     expect(text).not.toContain('"id":"carrier"');
@@ -173,6 +176,7 @@ describe('projection du camp hostile', () => {
         targetType: 'frigate',
         position: { col: 2, row: 2 },
         stale: true,
+        unitId: 'a',
       },
     ]);
     // L'unité alliée identifiée n'est jamais une unité connue de l'IA : seulement un contact.
@@ -184,7 +188,7 @@ describe('projection du camp hostile', () => {
     const state = {
       ...missionWithHostiles(),
       friendContacts: [
-        { kind: 'suspect', id: 'C-1', cycle: 2, zone: [{ col: 5, row: 4 }], source: 'hostile-1' },
+        { kind: 'suspect', id: 'C-1', cycle: 2, zone: [{ col: 5, row: 4 }], source: 'H001' },
       ] satisfies Contact[],
       hostileContacts: [aiContact],
     };

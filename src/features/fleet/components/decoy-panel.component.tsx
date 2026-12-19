@@ -1,67 +1,14 @@
-import { Box, IconButton, Stack, Typography } from '@mui/material';
+import { Box, Stack, Typography } from '@mui/material';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import LastPageIcon from '@mui/icons-material/LastPage';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import RssFeedIcon from '@mui/icons-material/RssFeed';
-import type { SvgIconComponent } from '@mui/icons-material';
-import { alpha } from '@mui/material/styles';
-import type { ReactNode } from 'react';
 import * as engine from '../../../engine';
 import { palette } from '../../../app/theme.config';
 import * as assets from '../../../shared/assets.config';
 import * as labels from '../../../shared/ui.label';
 import type { PanelView } from '../services/panel-views.service';
-import { ViewArrows } from './view-arrows.component';
-
-/**
- * Carte d'information de la fiche d'un leurre : icône, intitulé et valeur. Même style que les
- * cartes de composants de la fiche d'un navire ; verte par défaut, rouge pour ce qui vient d'une
- * unité hostile.
- */
-function InfoCard({
-  icon: Icon,
-  title,
-  children,
-  color,
-  tone = 'friend',
-}: {
-  icon: SvgIconComponent;
-  title: string;
-  children: ReactNode;
-  color: string;
-  /** Camp de l'information : `hostile` pour ce qui vient de l'adversaire (carte rouge). */
-  tone?: engine.Side;
-}) {
-  return (
-    <Box
-      aria-label={title}
-      data-tone={tone}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 0.5,
-        minWidth: 112,
-        px: 1,
-        py: 1,
-        textAlign: 'center',
-        border: 1,
-        borderColor: alpha(color, 0.5),
-        borderRadius: 2,
-        bgcolor: alpha(color, 0.12),
-      }}
-    >
-      <Icon sx={{ fontSize: 24, color: palette.text }} />
-      <Typography variant="caption" sx={{ lineHeight: 1.2, color: palette.text }}>
-        {title}
-      </Typography>
-      <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center', color }}>
-        {children}
-      </Stack>
-    </Box>
-  );
-}
+import { EntityHeader, InfoCard } from './entity-panel.component';
 
 /**
  * Fiche d'un leurre sélectionné (AB-60) : son illustration, son statut, sa source (en rouge pour
@@ -80,22 +27,11 @@ export function DecoyPanel({
   const hostile = decoy.side === 'hostile';
   return (
     <Stack spacing={1.5}>
-      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h6" component="h2">
-          {labels.decoyTitle(decoy.weapon)}
-        </Typography>
-        <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-          <ViewArrows views={views} current={{ kind: 'decoy', id: decoy.id }} />
-          <IconButton
-            aria-label="Terminer l’activation"
-            title="Terminer l’activation"
-            disabled
-            sx={{ border: 1, borderColor: 'divider', borderRadius: 1 }}
-          >
-            <LastPageIcon />
-          </IconButton>
-        </Stack>
-      </Stack>
+      <EntityHeader
+        title={labels.decoyTitle(decoy.weapon, decoy.id)}
+        views={views}
+        current={{ kind: 'decoy', id: decoy.id }}
+      />
       <Box
         component="img"
         src={assets.decoyIcon[decoy.weapon]}

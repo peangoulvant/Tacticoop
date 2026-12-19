@@ -1,5 +1,4 @@
 import { Button, Typography } from '@mui/material';
-import * as engine from '../../../engine';
 import { MapBar } from '../../../shared/map-bar.component';
 import * as labels from '../../../shared/ui.label';
 import { useSweepDraftStore } from '../../../store/sweep-draft.store';
@@ -11,7 +10,7 @@ export function SweepBar({ sweep }: { sweep: SweepDraft | null }) {
   const cancelDraft = useSweepDraftStore((s) => s.cancelDraft);
   if (!sweep) return null;
   const { unit, range, area } = sweep;
-  const label = engine.defaultConfig.ships[unit.shipClass].label;
+  const label = labels.unitHeading(unit);
   return (
     <MapBar>
       <Typography variant="body2">{labels.sweepDraftLabel(label, range, area.length)}</Typography>

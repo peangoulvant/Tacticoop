@@ -1,22 +1,11 @@
 import * as engine from '../../../engine';
 import { palette } from '../../../app/theme.config';
 import * as assets from '../../../shared/assets.config';
-import * as labels from '../../../shared/ui.label';
 import { contactTint } from '../services/contact-tint.service';
 import { HEX_POINTS, hexCenter, zoneContour } from '../services/hex-geometry.service';
 
-/** Centre de la zone, moyenne des centres de ses hexagones : il n'indique pas la cible (AB-20). */
-function zoneCenter(zone: readonly engine.Hex[]): { x: number; y: number } {
-  const centers = zone.map(hexCenter);
-  return {
-    x: centers.reduce((sum, c) => sum + c.x, 0) / centers.length,
-    y: centers.reduce((sum, c) => sum + c.y, 0) / centers.length,
-  };
-}
-
-/** Une zone de contact suspect : hexagones remplis à la teinte du contact, contour et étiquette (AB-23, AB-26). */
+/** Une zone de contact suspect : hexagones remplis à la teinte du contact et contour, sans étiquette ni identifiant public (AB-23, AB-26, AB-63). */
 function ContactZone({ contact }: { contact: engine.SuspectContact }) {
-  const center = zoneCenter(contact.zone);
   const tint = contactTint(contact.id, palette.contactTints);
   return (
     <g pointerEvents="none" data-testid={`contact-${contact.id}`}>
@@ -33,17 +22,6 @@ function ContactZone({ contact }: { contact: engine.SuspectContact }) {
         );
       })}
       <path d={zoneContour(contact.zone)} fill="none" stroke={tint} strokeWidth="1.6" />
-      <text
-        x={center.x}
-        y={center.y}
-        fontSize="4.5"
-        fontWeight="bold"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fill={palette.text}
-      >
-        {contact.id}
-      </text>
     </g>
   );
 }
@@ -87,7 +65,7 @@ function IdentifiedContactToken({
         dominantBaseline="middle"
         fill={palette.text}
       >
-        {`${labels.contactBadgeLabel[contact.targetType]} ${contact.id}`}
+        {contact.unitId}
       </text>
       <image
         href={assets.contactTargetIcon[contact.targetType]}

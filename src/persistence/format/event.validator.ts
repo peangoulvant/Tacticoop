@@ -179,6 +179,13 @@ function isHullDamage(e: Json): boolean {
   );
 }
 
+/** Navire hostile visé, présent seulement si le contact était identifié (AB-63). */
+function hasValidTarget(e: Json): boolean {
+  return (
+    e.targetUnitId === undefined || engine.entityNumber('unit', 'hostile', e.targetUnitId) !== null
+  );
+}
+
 /** Tir du camp ami : tireur, arme, contact désigné et, pour une zone, l'hexagone choisi (AB-46). */
 function isShot(e: Json): boolean {
   return (
@@ -190,7 +197,8 @@ function isShot(e: Json): boolean {
     engine.entityNumber(e.weapon, 'friend', e.projectileId) !== null &&
     typeof e.contactId === 'string' &&
     engine.CONTACT_ID_PATTERN.test(e.contactId) &&
-    (e.hex === undefined || isHex(e.hex))
+    (e.hex === undefined || isHex(e.hex)) &&
+    hasValidTarget(e)
   );
 }
 
