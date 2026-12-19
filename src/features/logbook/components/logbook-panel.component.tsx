@@ -39,6 +39,7 @@ export function LogbookPanel({ events }: { events: engine.GameEvent[] }) {
       sx={{
         p: 1.5,
         height: '100%',
+        minWidth: 0,
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',

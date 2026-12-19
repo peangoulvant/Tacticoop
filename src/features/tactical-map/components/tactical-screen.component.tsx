@@ -91,8 +91,11 @@ function SideColumn({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
       sx={{
         gridColumn: 2,
         gridRow: '2 / 4',
+        minWidth: 0,
         minHeight: 0,
         display: 'grid',
+        // Colonne bornée : un contenu large (onglets du journal) défile au lieu d'élargir l'écran.
+        gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateRows: `${unitHeight}px 8px minmax(0, 1fr)`,
       }}
     >
