@@ -183,7 +183,7 @@ describe('ordres et quota', () => {
 
   it("refuse un ordre pendant l'activation d'une unité", () => {
     const moving = accepted(escort(), {
-      type: 'MOVE_UNIT',
+      type: 'CHANGE_DESTINATION',
       unitId: 'a',
       destination: { col: 3, row: 2 },
     });
@@ -353,7 +353,7 @@ describe('arrivée en B', () => {
       { type: 'CLOSE_CYCLE' },
       { type: 'END_CYCLE_EARLY' },
       endActivation('a'),
-      { type: 'MOVE_UNIT', unitId: 'a', destination: { col: 3, row: 2 } },
+      { type: 'CHANGE_DESTINATION', unitId: 'a', destination: { col: 3, row: 2 } },
     ] satisfies GameCommand[]) {
       expect(errorCode(won, command)).toBe('MISSION_ENDED');
     }

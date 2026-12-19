@@ -6,6 +6,8 @@ import * as labels from '../../../shared/ui.label';
 import {
   startDecoyDraft,
   startFireDraft,
+  immobilise,
+  pursue,
   startMoveDraft,
   startRepairDraft,
   startSweepDraft,
@@ -35,6 +37,13 @@ function blockerText(
   return blocker === 'SPECIAL_ACTION_USED'
     ? labels.slotUsedText[engine.ACTION_SLOT[kind]]
     : engine.SPECIAL_ACTION_BLOCKER_MESSAGES[blocker];
+}
+
+/** Sans destination, Poursuivre et Immobiliser sont désactivés et le motif est affiché (AB-65). */
+function mobilityOwnReason(mission: engine.MissionState, unit: engine.Unit): string | null {
+  return engine.pursueBlocker(mission.units, unit) === 'NO_DESTINATION'
+    ? `Poursuivre et Immobiliser indisponibles : ${engine.BLOCKER_MESSAGES.NO_DESTINATION}`
+    : null;
 }
 
 /** Motif d'indisponibilité à afficher sous les boutons (SF-03.9), ou `null`. */
@@ -299,6 +308,57 @@ function useTacticalMode(
   return repairing || decoying || used('repair') || used('deploy_decoy') ? 'defense' : null;
 }
 
+/** Les trois commandes de Mobilité (AB-65) ; Poursuivre et Immobiliser exigent une destination. */
+function MobilityButtons({
+  mission,
+  unit,
+  ended,
+}: {
+  mission: engine.MissionState;
+  unit: engine.Unit;
+  ended: boolean;
+}) {
+  const text = labels.mobilityCommandText;
+  const noDestination = mobilityOwnReason(mission, unit) ?? undefined;
+  const change = ended || engine.moveBlocker(mission.units, unit) !== null;
+  const pursueOff = ended || engine.pursueBlocker(mission.units, unit) !== null;
+  const immobiliseOff = ended || engine.immobiliseBlocker(mission.units, unit) !== null;
+  return (
+    <Stack spacing={0.5}>
+      <Button
+        variant="outlined"
+        size="small"
+        fullWidth
+        disabled={pursueOff}
+        title={pursueOff ? noDestination : undefined}
+        onClick={() => pursue(unit.id)}
+      >
+        {text.pursue}
+      </Button>
+      <Button
+        variant="outlined"
+        size="small"
+        fullWidth
+        disabled={change}
+        title={labels.mobilitySubtitle(unit.movement)}
+        onClick={() => startMoveDraft(unit.id)}
+      >
+        {text.changeDestination}
+      </Button>
+      <Button
+        variant="outlined"
+        size="small"
+        fullWidth
+        disabled={immobiliseOff}
+        title={immobiliseOff ? noDestination : undefined}
+        onClick={() => immobilise(unit.id)}
+      >
+        {text.immobilise}
+      </Button>
+    </Stack>
+  );
+}
+
 /**
  * Boutons de commande d'une unité alliée, rangés par catégorie (AB-58) : Mobilité (Déplacement),
  * Détection (Balayage) et Tactique, où l'attaque (tirs, hélicoptère) et la défense (réparation,
@@ -316,6 +376,7 @@ export function UnitCommands({
 }) {
   const reason = unavailabilityReason(mission, unit);
   const ownReasons = [
+    mobilityOwnReason(mission, unit),
     sweepOwnReason(mission, unit),
     ...engine.WEAPON_KINDS.map((weapon) => fireOwnReason(mission, unit, weapon)),
   ];
@@ -327,17 +388,10 @@ export function UnitCommands({
       <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: '1fr 1fr' }}>
         <CommandGroup
           title={group.mobility}
-          subtitle={labels.mobilitySubtitle(unit.movement)}
+          subtitle={labels.mobilityStatusText[engine.mobilityStatus(unit, mission.cycle)]}
           done={unit.hasMoved}
         >
-          <Button
-            variant="outlined"
-            fullWidth
-            disabled={ended || engine.moveBlocker(mission.units, unit) !== null}
-            onClick={() => startMoveDraft(unit.id)}
-          >
-            Déplacement
-          </Button>
+          <MobilityButtons mission={mission} unit={unit} ended={ended} />
         </CommandGroup>
         <CommandGroup
           title={group.detection}

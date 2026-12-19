@@ -106,11 +106,17 @@ describe('planMove', () => {
     if (plan.ok) expect(plan.path.some((h) => h.col === 1 && h.row === 4)).toBe(false);
   });
 
+  it('rend le chemin complet jusqu’à une destination au-delà de la portée de mouvement (AB-65)', () => {
+    const fremm = unit('a', 'fremm', centre);
+    const plan = planMove(field([fremm]), fremm, { col: 8, row: 4 }, defaultConfig);
+    expect(plan.ok && plan.path.length - 1).toBeGreaterThan(fremm.movement);
+    expect(plan.ok && plan.path.at(-1)).toEqual({ col: 8, row: 4 });
+  });
+
   it.each([
     ['SAME_HEX', centre, []],
     ['NOT_NAVIGABLE', { col: 6, row: 4 }, [[{ col: 6, row: 4 }, 'beach']]],
     ['OCCUPIED', { col: 5, row: 4 }, []],
-    ['OUT_OF_RANGE', { col: 8, row: 4 }, []],
   ] as const)('refuse avec le motif %s', (reason, destination, overrides) => {
     const fremm = unit('a', 'fremm', centre);
     const other = unit('b', 'frigate_da', { col: 5, row: 4 });

@@ -93,7 +93,9 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     for (const name of ['Mobilité', 'Détection', 'Tactique', 'Attaque', 'Défense']) {
       expect(group(name)).toBeInTheDocument();
     }
-    expect(within(group('Mobilité')).getByRole('button', { name: 'Déplacement' })).toBeEnabled();
+    expect(
+      within(group('Mobilité')).getByRole('button', { name: 'Modifier la destination' }),
+    ).toBeEnabled();
     expect(within(group('Détection')).getByRole('button', { name: 'Balayage' })).toBeEnabled();
     const attack = within(group('Attaque'));
     expect(attack.getByRole('button', { name: 'Tirer un missile' })).toBeInTheDocument();
@@ -160,7 +162,7 @@ describe('catégories d’actions de la fiche (AB-58)', () => {
     act(() => {
       useGameStore
         .getState()
-        .dispatch({ type: 'MOVE_UNIT', unitId: unit.id, destination: destination! });
+        .dispatch({ type: 'CHANGE_DESTINATION', unitId: unit.id, destination: destination! });
     });
     expect(within(group('Mobilité')).getByRole('img', { name: 'Fait' })).toBeInTheDocument();
     expect(within(group('Tactique')).queryByRole('img', { name: 'Fait' })).not.toBeInTheDocument();

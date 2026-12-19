@@ -121,7 +121,7 @@ describe('déploiement accepté', () => {
   it('laisse le déplacement et le balayage possibles : seul le créneau tactique est pris', () => {
     const { state } = accepted(mission(), deploy);
     const moved = accepted(state, {
-      type: 'MOVE_UNIT',
+      type: 'CHANGE_DESTINATION',
       unitId: 'a',
       destination: { col: 3, row: 3 },
     });

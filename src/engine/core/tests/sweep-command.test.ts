@@ -134,7 +134,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
   it('se combine avec le déplacement, dans les deux ordres', () => {
     const destination = { col: 4, row: 4 };
     const searchFirst = accepted(accepted(mission(), search()).state, {
-      type: 'MOVE_UNIT',
+      type: 'CHANGE_DESTINATION',
       unitId: 'a',
       destination,
     }).state;
@@ -143,7 +143,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
       lastSpecialActionCycle: { sweep: 1 },
     });
     const moveFirst = accepted(
-      accepted(mission(), { type: 'MOVE_UNIT', unitId: 'a', destination }).state,
+      accepted(mission(), { type: 'CHANGE_DESTINATION', unitId: 'a', destination }).state,
       search(),
     ).state;
     expect(unitOf(moveFirst, 'a')).toMatchObject({
@@ -197,7 +197,7 @@ describe('commande SWEEP (G-07.7, AB-30)', () => {
     const done = accepted(state, { type: 'END_ACTIVATION', unitId: 'a' }).state;
     expect(refusedCode(done, search('a'))).toBe('UNIT_ALREADY_ACTIVATED');
     const engaged = accepted(state, {
-      type: 'MOVE_UNIT',
+      type: 'CHANGE_DESTINATION',
       unitId: 'a',
       destination: { col: 4, row: 4 },
     }).state;

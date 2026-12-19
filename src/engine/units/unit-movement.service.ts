@@ -20,7 +20,7 @@ export interface Battlefield {
 }
 
 /** Motifs de refus d'un déplacement, présentés au joueur (SF-02 §6). */
-export type MoveRefusal = 'SAME_HEX' | 'NOT_NAVIGABLE' | 'OCCUPIED' | 'OUT_OF_RANGE' | 'NO_PATH';
+export type MoveRefusal = 'SAME_HEX' | 'NOT_NAVIGABLE' | 'OCCUPIED' | 'NO_PATH';
 
 /** Messages présentés au joueur, communs aux refus du moteur et à l'interface. */
 export const MOVE_REFUSAL_MESSAGES = labelEngine.moveRefusalMessages satisfies Record<
@@ -112,11 +112,12 @@ export function checkMovedUnitPath(
 }
 
 /**
- * Chemin le plus court vers une destination, ou le motif du refus. `field` doit être la projection
- * connue du joueur (`FriendObservation`) : un occupant non détecté n'y figure pas, et ne peut donc
- * ni modifier le trajet proposé ni apparaître dans un motif de refus (SF-02 §7). Aucun détour vers une autre
- * destination n'est proposé (SF-02 §6). Un chemin existant mais trop long est « hors de portée » ;
- * s'il n'en existe aucun, même sans limite de mouvement, c'est « aucun chemin ».
+ * Chemin le plus court vers une destination, sur toute la carte et sans distance maximale (AB-65),
+ * ou le motif du refus. `field` doit être la projection connue du joueur (`FriendObservation`) :
+ * un occupant non détecté n'y figure pas, et ne peut donc ni modifier le trajet proposé ni
+ * apparaître dans un motif de refus (SF-02 §7). Aucun détour vers une autre destination n'est
+ * proposé (SF-02 §6). Le chemin est le même à chaque appel (même situation, même chemin) ; la
+ * capacité de mouvement ne borne que la progression d'une commande, pas le trajet planifié.
  */
 export function planMove(
   field: Battlefield,
@@ -126,13 +127,10 @@ export function planMove(
 ): MovePlan {
   const refusal = destinationRefusal(field, unit, destination, config);
   if (refusal) return { ok: false, reason: refusal };
-  const canEnter = enterable(field, unit, config);
   const path = pathTo(
     field.map,
-    exploreFrom(field.map, unit.position, canEnter, unit.movement),
+    exploreFrom(field.map, unit.position, enterable(field, unit, config)),
     destination,
   );
-  if (path) return { ok: true, path };
-  const farAway = pathTo(field.map, exploreFrom(field.map, unit.position, canEnter), destination);
-  return { ok: false, reason: farAway ? 'OUT_OF_RANGE' : 'NO_PATH' };
+  return path ? { ok: true, path } : { ok: false, reason: 'NO_PATH' };
 }

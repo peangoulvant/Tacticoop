@@ -39,11 +39,9 @@ function isMove(event: Json): boolean {
   );
 }
 
-/** Commande de Mobilité et destination visée, facultatives et cohérentes entre elles (AB-65). */
+/** Commande de Mobilité et destination visée, obligatoires dans un déplacement (AB-65). */
 function isMobilityInfo(event: Json): boolean {
-  const orderOk = event.order === undefined || isOneOf(engine.MOBILITY_ORDERS, event.order);
-  const destinationOk = event.destination === undefined || isHex(event.destination);
-  return orderOk && destinationOk && (event.order !== undefined || event.destination === undefined);
+  return isOneOf(engine.MOBILITY_ORDERS, event.order) && isHex(event.destination);
 }
 
 /** Zone de contact : de 1 à `zoneSize` hexagones. */

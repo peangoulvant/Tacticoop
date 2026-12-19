@@ -25,7 +25,7 @@ import {
   FleetPanel,
   EntityPanel,
   useCarrierOrderDraft,
-  useCarrierRouteView,
+  useRouteView,
 } from '../../fleet';
 import { LogbookPanel } from '../../logbook';
 import { SaveStatus } from './save-status.component';
@@ -91,8 +91,11 @@ function SideColumn({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
       sx={{
         gridColumn: 2,
         gridRow: '2 / 4',
+        minWidth: 0,
         minHeight: 0,
         display: 'grid',
+        // Colonne bornée : un contenu large (onglets du journal) défile au lieu d'élargir l'écran.
+        gridTemplateColumns: 'minmax(0, 1fr)',
         gridTemplateRows: `${unitHeight}px 8px minmax(0, 1fr)`,
       }}
     >
@@ -169,7 +172,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
   const repair = useRepairDraft(mission);
   const decoy = useDecoyDraft(mission);
   const carrierDraft = useCarrierOrderDraft(mission);
-  const carrierRoute = useCarrierRouteView(mission, carrierDraft);
+  const route = useRouteView(mission, carrierDraft, move);
 
   return (
     <Box
@@ -193,7 +196,7 @@ export function TacticalScreen({ mission }: { mission: engine.MissionState }) {
           sweep={sweep}
           fire={fire}
           decoy={decoy}
-          carrierRoute={carrierRoute}
+          route={route}
         />
         <MoveBar move={move} />
         <SweepBar sweep={sweep} />

@@ -26,8 +26,9 @@ import { checkMissionState } from './save.validator';
  *      et leurre cités par les événements de tir et de leurre ; destination persistante des unités
  *      et événements de mobilité (AB-63, AB-65, AB-66)
  *   16 identifiant de l'unité dans les événements du porte-avions et du signal perdu (AB-63)
+ *   17 commande de Mobilité et destination obligatoires dans les déplacements (AB-65, AB-66)
  */
-export const SAVE_SCHEMA_VERSION = 16;
+export const SAVE_SCHEMA_VERSION = 17;
 
 /** Pourquoi une sauvegarde est refusée (diagnostic ; aucun message n'est affiché au joueur, voir AB-08). */
 export const SaveErrorCode = {

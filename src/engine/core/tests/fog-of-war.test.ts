@@ -49,7 +49,7 @@ function mission(hostileAt: Hex): MissionState {
 }
 
 function move(destination: Hex): GameCommand {
-  return { type: 'MOVE_UNIT', unitId: 'a', destination };
+  return { type: 'CHANGE_DESTINATION', unitId: 'a', destination };
 }
 
 function run(state: MissionState, command: GameCommand): CommandResult {

@@ -24,7 +24,7 @@
 
 ---
 
-Les parcours décrivent le **code actuel** ; une évolution décidée mais non codée (RETEX R-01, AB-61 à AB-66) figure dans un encadré « Évolution décidée » de FL-02, FL-03, FL-04, FL-05, FL-07, FL-10, FL-11 et FL-12.
+Les parcours décrivent le **code actuel** ; une évolution décidée mais non codée (RETEX R-01, AB-61 à AB-66 ; la mobilité AB-65 est implémentée) figure dans un encadré « Évolution décidée » de FL-02, FL-03, FL-04, FL-05, FL-07, FL-10, FL-11 et FL-12.
 
 [Conventions et maintenance des diagrammes](../architecture/DIAGRAMMES.md)  
 [Guide développeur](../architecture/GUIDE-DEVELOPPEUR.md)  

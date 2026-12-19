@@ -1,15 +1,19 @@
 # Déplacement
 
-## Choisir une destination
+## Les commandes de Mobilité
 
-Sélectionnez un bâtiment disponible, puis utilisez **Déplacement**. La carte affiche alors les cases accessibles.  
-> Le nombre de cases accessibles dépend des caractéristiques du bâtiment et des conditions de la mission.
+Chaque bâtiment allié peut recevoir une **destination persistante**, n'importe où sur la carte. Elle est conservée d'un cycle à l'autre, même si un déplacement est interrompu. Le groupe **Mobilité** de la fiche en indique le statut : *Immobilisé*, *Destination mise à jour* ou *Poursuite de sa destination actuelle*.
 
-Le choix d'une destination vous donne l'aperçu du trajet avant de confirmer ou d'annuler.  
-Le trajet est représenté en pointillés. Un trajet invalide est signalé et ne peut pas être confirmé.  
-Une fois confirmé, le déplacement est consommé pour cette activation.
+Une activation permet **une seule commande de Mobilité** :
 
-![Déplacement](./assets/move.png)
+- **Poursuivre** : le bâtiment avance vers sa destination, sans confirmation ;
+- **Modifier la destination** : choisissez une destination sur la carte ; le trajet s'affiche en pointillés ; une destination refusée est cerclée de rouge, sans trajet, puis confirmez ou annulez. Le bâtiment se déplace aussitôt ;
+- **Immobiliser** : la destination est supprimée, sans déplacement ni confirmation.
+
+« Poursuivre » et « Immobiliser » sont désactivés tant que le bâtiment n'a pas de destination. Sélectionner un bâtiment affiche son trajet vers sa destination.  
+> Chaque commande avance au plus de la capacité de mouvement du bâtiment (météo comprise). À l'arrivée, le bâtiment est immobilisé et le journal l'indique (« destination atteinte »).
+
+![Aperçu du trajet vers la nouvelle destination](./assets/move.png)
 
 ## Les restrictions
 

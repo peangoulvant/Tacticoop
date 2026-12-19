@@ -68,11 +68,11 @@ flowchart LR
 - Un retour à la préparation depuis une mission efface l'emplacement ; une sauvegarde invalide est traitée comme absente sans migration.
 - La reprise restaure l'état et le journal, pas les brouillons ni la sélection.
 
-- Schéma v16 (AB-66), sans migration : une sauvegarde antérieure est refusée et traitée comme absente.
+- Schéma v17 (AB-66), sans migration : une sauvegarde antérieure est refusée et traitée comme absente.
 - Les identifiants stables et leurs compteurs sont sauvegardés et contrôlés contre l'état et le journal : un numéro n'est jamais réattribué après rechargement (AB-63).
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Les destinations persistantes seront produites par l'incrément de mobilité (AB-65) ; la vitesse d'animation ne sera pas sauvegardée (AB-62).
+> **Évolution décidée (RETEX R-01).** Les destinations persistantes sont produites par les commandes de Mobilité (AB-65, implémenté) ; la vitesse d'animation ne sera pas sauvegardée (AB-62, non implémentée).
 
 **Références :**  
 - [PERSISTANCE](../../architecture/PERSISTANCE.md)

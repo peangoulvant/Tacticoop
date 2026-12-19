@@ -10,8 +10,9 @@
  *                                          │
  *                                          └─► CommandResult { ok, state, events } ou { ok: false, error }
  *
- * Exemple : { type: 'MOVE_UNIT', unitId: 'F001', destination: { col: 4, row: 2 } }
- * accepté produit un état où la FREMM est en (4, 2) et l'événement UNIT_MOVED.
+ * Exemple : { type: 'CHANGE_DESTINATION', unitId: 'F002', destination: { col: 9, row: 2 } }
+ * accepté produit un état où la FREMM s'est rapprochée de (9, 2), dans sa limite de mouvement,
+ * et l'événement UNIT_MOVED.
  */
 
 import type {
@@ -42,7 +43,7 @@ import type {
 import type { MoveRefusal } from '../units/unit-movement.service';
 import type { Unit } from '../units/unit.model';
 
-/** Commande de Mobilité d'un déplacement du joueur (AB-65) : « Poursuivre » ou « Modifier la destination ». */
+/** Commande de Mobilité qui déplace une unité du joueur (AB-65) : « Poursuivre » ou « Modifier la destination ». */
 export const MOBILITY_ORDERS = ['pursue', 'change_destination'] as const;
 export type MobilityOrder = (typeof MOBILITY_ORDERS)[number];
 
@@ -120,9 +121,11 @@ export type PreparationCommand =
   | { type: 'REMOVE_SHIP'; shipClass: PurchasableShipClass }
   | { type: 'LAUNCH_MISSION'; seed: number };
 
-/** Commandes d'une mission en cours : déplacement, activations et action spéciale (SF-02 §6, SF-03). */
+/** Commandes d'une mission en cours : mobilité, activations et actions (SF-02 §6, SF-03). */
 export type MissionCommand =
-  | { type: 'MOVE_UNIT'; unitId: string; destination: Hex }
+  | { type: 'PURSUE_DESTINATION'; unitId: string }
+  | { type: 'CHANGE_DESTINATION'; unitId: string; destination: Hex }
+  | { type: 'IMMOBILISE_UNIT'; unitId: string }
   | { type: 'END_ACTIVATION'; unitId: string }
   | { type: 'END_CYCLE_EARLY' }
   | { type: 'ORDER_CARRIER'; order: CarrierOrder }
@@ -145,9 +148,12 @@ export type GameEvent =
       cycle: number;
       /** Déplacement interrompu avant la destination par un obstacle inconnu du joueur (SF-02.15). */
       interrupted?: true;
-      /** Commande de Mobilité qui a produit le déplacement et destination visée (AB-65) ; absents pour le déplacement simple. */
-      order?: MobilityOrder;
-      destination?: Hex;
+      /**
+       * Commande de Mobilité qui a produit le déplacement et destination visée (AB-65). Arriver à
+       * la destination se lit dans l'événement : `to` égale `destination`, sans événement à part.
+       */
+      order: MobilityOrder;
+      destination: Hex;
     }
   /** Destination supprimée par « Immobiliser » (AB-65) : pas de déplacement, une seule entrée par commande. */
   | { type: 'UNIT_IMMOBILISED'; unitId: string; shipClass: ShipClass; cycle: number }
@@ -287,6 +293,7 @@ export type GameErrorCode =
   | 'UNIT_ALREADY_ACTIVATED'
   | 'ACTIVATION_IN_PROGRESS'
   | 'ALREADY_MOVED'
+  | 'NO_DESTINATION'
   | 'PROPELLER_SHAFT_DISABLED'
   | 'SPECIAL_ACTION_USED'
   | 'ON_COOLDOWN'

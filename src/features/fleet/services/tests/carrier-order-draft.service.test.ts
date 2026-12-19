@@ -2,6 +2,7 @@ import * as engine from '../../../../engine';
 import {
   buildCarrierOrderDraft,
   buildCarrierRouteView,
+  buildUnitRouteView,
   carrierOrderUnavailability,
 } from '../carrier-order-draft.service';
 
@@ -90,5 +91,49 @@ describe('buildCarrierRouteView', () => {
       picking: true,
       route: null,
     });
+  });
+});
+
+describe('buildUnitRouteView (AB-65)', () => {
+  const mission = launchedEscort();
+  const observation = engine.observeFriend(mission);
+  const frigate = observation.units.find((u) => u.id !== engine.carrierOf(mission.units)?.id)!;
+  const far = { col: frigate.position.col + 6, row: frigate.position.row };
+  const withDestination = { ...frigate, destination: far };
+
+  it('ne montre rien sans destination ni brouillon', () => {
+    expect(buildUnitRouteView(observation, frigate, null)).toBeNull();
+    expect(buildUnitRouteView(observation, undefined, null)).toBeNull();
+  });
+
+  it('montre le trajet persistant vers la destination dès que l’unité est sélectionnée', () => {
+    const view = buildUnitRouteView(observation, withDestination, null);
+    expect(view).toMatchObject({ waypoint: far, refused: false, picking: false });
+    expect(view?.route?.at(-1)).toEqual(far);
+  });
+
+  it('garde le repère rouge, sans trajet, quand la destination est temporairement inaccessible', () => {
+    const blocked = { ...frigate, destination: engine.carrierOf(mission.units)!.position };
+    expect(buildUnitRouteView(observation, blocked, null)).toEqual({
+      route: null,
+      waypoint: blocked.destination,
+      refused: true,
+      picking: false,
+    });
+  });
+
+  it('le brouillon prime, rouge quand le déplacement est refusé', () => {
+    const refusedPlan = { ok: false, reason: 'NOT_NAVIGABLE' } as const;
+    const view = buildUnitRouteView(observation, withDestination, {
+      destination: far,
+      plan: refusedPlan,
+    });
+    expect(view).toMatchObject({ refused: true, route: null });
+    expect(
+      buildUnitRouteView(observation, withDestination, {
+        destination: null,
+        plan: null,
+      }),
+    ).toBeNull();
   });
 });

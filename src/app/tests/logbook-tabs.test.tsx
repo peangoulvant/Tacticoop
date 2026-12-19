@@ -155,7 +155,7 @@ const savedJournal: engine.GameEvent[] = [
 function offerSave(): void {
   act(() =>
     useSaveStore.getState().setFound({
-      schemaVersion: 16,
+      schemaVersion: 17,
       savedAt: '2026-11-06T12:30:00.000Z',
       state: savedMission(),
       events: savedJournal,

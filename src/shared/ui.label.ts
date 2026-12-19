@@ -252,9 +252,23 @@ export const commandGroupText = {
   detectionSubtitle: 'Rechercher des contacts dans la zone',
 };
 
-/** Sous-titre du groupe Mobilité : le déplacement maximal de l'unité (contraintes comprises). */
+/** Statut de mobilité d'une unité alliée (AB-65), affiché dans le groupe Mobilité. */
+export const mobilityStatusText: Record<engine.MobilityStatus, string> = {
+  immobilised: 'Immobilisé',
+  destination_updated: 'Destination mise à jour',
+  pursuing: 'Poursuite de sa destination actuelle',
+};
+
+/** Textes des trois commandes de Mobilité (AB-65). */
+export const mobilityCommandText = {
+  pursue: 'Poursuivre',
+  changeDestination: 'Modifier la destination',
+  immobilise: 'Immobiliser',
+} as const;
+
+/** Sous-titre du groupe Mobilité : le déplacement maximal par activation (contraintes comprises). */
 export function mobilitySubtitle(movement: number): string {
-  return `Déplacer le navire (max. ${movement} hexagone${movement > 1 ? 's' : ''})`;
+  return `Max. ${movement} hexagone${movement > 1 ? 's' : ''} par activation`;
 }
 
 /**
@@ -611,6 +625,22 @@ export const logToneLabel: Record<LogTone, string> = {
 const watchUnit = 'Veille';
 
 /**
+ * Texte d'un déplacement du joueur (AB-65) : commande, destination, trajet effectif, et
+ * « destination atteinte » quand `to` égale `destination`, sans événement à part.
+ * Exemple : poursuite de (3, 4) à (4, 4) avec destination (4, 4) → « poursuite vers D5 : de … ».
+ */
+function describeMove(event: EventOf<'UNIT_MOVED'>): string {
+  const verb = event.order === 'pursue' ? 'poursuite de la destination' : 'nouvelle destination';
+  const path = `de ${hexLabel(event.from)} à ${hexLabel(event.to)}`;
+  const outcome = event.interrupted
+    ? `${interruptedMoveText.toLowerCase()}, ${path}`
+    : engine.sameHex(event.to, event.destination)
+      ? `${path}, destination atteinte`
+      : path;
+  return `${verb} ${hexLabel(event.destination)} : ${outcome}`;
+}
+
+/**
  * Entrée du journal de chaque type d'événement (catalogue provisoire, D-11) : catégorie, effet pour
  * le joueur, unité et action. Le type `Record` oblige à décrire **tous** les événements : ajouter un
  * `GameEvent` sans son entrée ne compile pas. Les entrées ne révèlent jamais d'information cachée
@@ -632,9 +662,7 @@ const eventDescribers: {
     category: 'navigation',
     tone: 'neutral',
     unit: event.unitId,
-    action: event.interrupted
-      ? `${interruptedMoveText} (de ${hexLabel(event.from)} à ${hexLabel(event.to)})`
-      : `déplacement de ${hexLabel(event.from)} vers ${hexLabel(event.to)}`,
+    action: describeMove(event),
   }),
   UNIT_IMMOBILISED: (event) => ({
     category: 'navigation',

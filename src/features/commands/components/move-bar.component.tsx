@@ -2,19 +2,19 @@ import { Button, Typography } from '@mui/material';
 import * as engine from '../../../engine';
 import * as labels from '../../../shared/ui.label';
 import { useMoveDraftStore } from '../../../store/move-draft.store';
-import { confirmMove } from '../services/command-actions.service';
+import { confirmChangeDestination } from '../services/command-actions.service';
 import type { MoveDraft } from '../services/use-move-draft';
 import { MapBar } from '../../../shared/map-bar.component';
 
 /** Texte de la barre selon l'avancement de la préparation, et possibilité de confirmer. */
-function describeDraft({ unit, reachable, plan }: MoveDraft): {
+function describeDraft({ unit, plan }: MoveDraft): {
   text: string;
   warning: boolean;
 } {
   const label = labels.unitHeading(unit);
   if (!plan) {
     return {
-      text: `${label} : choisissez une destination (${reachable.length} cases accessibles).`,
+      text: `${label} : choisissez une destination sur la carte.`,
       warning: false,
     };
   }
@@ -39,7 +39,7 @@ export function MoveBar({ move }: { move: MoveDraft | null }) {
         size="small"
         variant="contained"
         disabled={!plan?.ok || !destination}
-        onClick={() => destination && confirmMove(unit.id, destination)}
+        onClick={() => destination && confirmChangeDestination(unit.id, destination)}
       >
         Confirmer
       </Button>

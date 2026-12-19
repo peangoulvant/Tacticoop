@@ -64,7 +64,7 @@ function unitOf(state: MissionState, id: string) {
 }
 function move(unitId: string, col: number, row: number): GameCommand {
   return {
-    type: 'MOVE_UNIT',
+    type: 'CHANGE_DESTINATION',
     unitId,
     destination: { col, row },
   };
@@ -78,7 +78,7 @@ describe('activation des unités au lancement', () => {
   });
 });
 
-describe('MOVE_UNIT', () => {
+describe('CHANGE_DESTINATION', () => {
   it("déplace l'unité, engage son activation et produit un événement", () => {
     const { state, events } = accepted(mission(), move('a', 4, 2));
     expect(unitOf(state, 'a')).toMatchObject({
@@ -94,8 +94,11 @@ describe('MOVE_UNIT', () => {
         from: { col: 2, row: 2 },
         to: { col: 4, row: 2 },
         cycle: 1,
+        order: 'change_destination',
+        destination: { col: 4, row: 2 },
       },
     ]);
+    expect(unitOf(state, 'a').destination).toBeNull();
   });
 
   it('refuse un second déplacement pendant la même activation', () => {
@@ -116,10 +119,10 @@ describe('MOVE_UNIT', () => {
 
   it('refuse un déplacement invalide avec son motif, sans rien consommer', () => {
     const state = mission();
-    const result = run(state, move('a', 8, 8));
+    const result = run(state, move('a', 2, 2));
     expect(result).toMatchObject({
       ok: false,
-      error: { code: 'MOVE_REFUSED', moveRefusal: 'OUT_OF_RANGE' },
+      error: { code: 'MOVE_REFUSED', moveRefusal: 'SAME_HEX' },
     });
     expect(unitOf(state, 'a')).toMatchObject({ activation: 'available', hasMoved: false });
   });

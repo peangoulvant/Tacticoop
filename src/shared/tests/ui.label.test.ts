@@ -117,10 +117,17 @@ describe('texte du journal de chaque événement (D-11)', () => {
       from,
       to,
       cycle: 1,
+      order: 'pursue',
+      destination: { col: 6, row: 4 },
     } as const;
-    expect(eventLabel(moved)).toBe('F002 : déplacement de (2, 4) vers (3, 4)');
+    expect(eventLabel(moved)).toBe(
+      'F002 : poursuite de la destination (6, 4) : de (2, 4) à (3, 4)',
+    );
     expect(eventLabel({ ...moved, interrupted: true })).toBe(
-      'F002 : Déplacement interrompu (de (2, 4) à (3, 4))',
+      'F002 : poursuite de la destination (6, 4) : déplacement interrompu, de (2, 4) à (3, 4)',
+    );
+    expect(eventLabel({ ...moved, order: 'change_destination', destination: to })).toBe(
+      'F002 : nouvelle destination (3, 4) : de (2, 4) à (3, 4), destination atteinte',
     );
   });
 

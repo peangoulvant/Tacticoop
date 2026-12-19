@@ -11,8 +11,19 @@ import { useSweepDraftStore } from '../../../store/sweep-draft.store';
 import { useActionResultStore } from '../../../store/action-result.store';
 import { useSelectionStore } from '../../../store/selection.store';
 
-export function confirmMove(unitId: string, destination: engine.Hex): void {
-  dispatchAndCloseDrafts({ type: 'MOVE_UNIT', unitId, destination });
+/** « Modifier la destination » : nouvelle destination, déplacement exécuté aussitôt (AB-65). */
+export function confirmChangeDestination(unitId: string, destination: engine.Hex): void {
+  dispatchAndCloseDrafts({ type: 'CHANGE_DESTINATION', unitId, destination });
+}
+
+/** « Poursuivre » : avance vers la destination actuelle, sans confirmation (AB-65). */
+export function pursue(unitId: string): void {
+  dispatchAndCloseDrafts({ type: 'PURSUE_DESTINATION', unitId });
+}
+
+/** « Immobiliser » : supprime la destination, sans confirmation (AB-65). */
+export function immobilise(unitId: string): void {
+  dispatchAndCloseDrafts({ type: 'IMMOBILISE_UNIT', unitId });
 }
 
 export function endActivation(unitId: string): void {
