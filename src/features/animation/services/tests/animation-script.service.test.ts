@@ -189,4 +189,46 @@ describe('travelMs', () => {
     expect(burst.delayMs).toBe(glide.ms);
     expect(impactStep.durationMs).toBeGreaterThanOrEqual(glide.ms + burst.ms);
   });
+
+  it('un missile du joueur est vu en vol jusqu’à la case visée, où l’éclat éclot', () => {
+    const base = missileMission(1);
+    const mine = {
+      ...base.projectiles[0]!,
+      id: 'MSL-F001',
+      side: 'friend',
+      position: { col: 8, row: 6 },
+      route: [
+        { col: 9, row: 6 },
+        { col: 10, row: 6 },
+        { col: 11, row: 6 },
+        { col: 12, row: 6 },
+      ],
+      aimedHex: { col: 12, row: 6 },
+    } as engine.Projectile;
+    const before = { ...base, projectiles: [mine] };
+    const after = { ...base, projectiles: [] };
+    const steps = buildAnimationScript({
+      id: 1,
+      before,
+      events: [
+        {
+          type: 'PROJECTILE_IMPACT',
+          cycle: 1,
+          projectileId: 'MSL-F001',
+          weapon: 'missile',
+          result: 'hit',
+          victim: { side: 'hostile' },
+        },
+      ],
+      frames: [{ upTo: 1, state: after }],
+    });
+    const glide = steps[0]!.actors.find((a) => a.kind === 'glide')!;
+    expect(glide).toMatchObject({ from: { col: 8, row: 6 }, to: { col: 12, row: 6 } });
+    const burst = steps[0]!.actors.find((a) => a.kind === 'burst') as Extract<
+      AnimationActor,
+      { kind: 'burst' }
+    >;
+    expect(burst.hex).toEqual({ col: 12, row: 6 });
+    expect(burst.delayMs).toBe(glide.ms);
+  });
 });

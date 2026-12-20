@@ -55,7 +55,19 @@ interface Context {
 }
 
 /**
- * Vol final d'un projectile qui disparaît en touchant une unité alliée connue : il n'est plus dans la
+ * Case où le projectile du joueur touche un navire hostile, d'après son tracé connu : la première
+ * case d'un contact identifié, sinon la case visée (fin du tracé). `null` si le tracé est inconnu.
+ */
+function hostileImpactHex(previous: Observation, projectileId: string): engine.Hex | null {
+  const route = previous.projectiles.find((p) => p.id === projectileId)?.route ?? [];
+  const onContact = route.find((hex) =>
+    previous.contacts.some((c) => c.kind === 'identified' && engine.sameHex(c.position, hex)),
+  );
+  return onContact ?? route.at(-1) ?? null;
+}
+
+/**
+ * Vol final d'un projectile qui disparaît en touchant une unité connue : il n'est plus dans la
  * projection de la trame, donc `glides()` ne le voit pas. Départ : sa dernière position connue, ou
  * la case de sa détection dans la même tranche ; sans départ connu, pas de vol.
  */
@@ -111,16 +123,16 @@ const visuals: { [T in engine.GameEvent['type']]: (event: EventOf<T>, ctx: Conte
   PROJECTILE_IMPACT: (event, ctx) => {
     const { previous, current } = ctx;
     const victim = event.victim;
-    const friend = victim.side === 'friend';
     const target =
       victim.side === 'friend'
         ? (unitHex(previous, victim.unitId) ?? unitHex(current, victim.unitId))
-        : projectileHex(previous, current, event.projectileId);
+        : (hostileImpactHex(previous, event.projectileId) ??
+          projectileHex(previous, current, event.projectileId));
     const destroyed = event.result === 'destroyed';
     const ms = destroyed ? DESTROYED_IMPACT_MS : EVENT_DURATION_MS.PROJECTILE_IMPACT;
     const tone = destroyed ? 'destroyed' : event.result === 'hit' ? 'impact' : 'neutral';
-    // Le projectile qui touche une unité alliée est vu en vol, puis l'éclat éclot à son arrivée.
-    const flight = friend ? approach(event, target, ctx) : null;
+    // Le projectile est vu en vol jusqu'à sa cible, puis l'éclat éclot à son arrivée.
+    const flight = approach(event, target, ctx);
     const hit = burst(target, tone, ms);
     if (!flight) return hit;
     const [impact] = hit.actors;
