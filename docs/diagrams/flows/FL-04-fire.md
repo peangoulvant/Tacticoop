@@ -71,7 +71,7 @@ La sauvegarde automatique est déclenchée par le changement d'état, uniquement
 - Le projectile reçoit à sa création un identifiant stable (`MSL-F001`, `TPL-H001`…) tiré du compteur de l'état et cité par `SHOT_FIRED` (AB-63) ; le journal retrouve le navire visé par `contactId`, grâce à l'identification du balayage. Le projectile connu a sa fiche et participe aux flèches de la case (AB-63).
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> **Restitution animée (AB-62).** Le résultat de la commande porte aussi la trace `frames` (voir [FL-14](FL-14-animated-playback.md)) : l'interface rejoue les événements étape par étape, après que l'état complet est résolu et publié par le store.
 > - Le moteur résout le tir, puis une **restitution animée indépendante du moteur** rejoue le lancement et les événements visibles, interactions bloquées (AB-62).
 > - Résolution probabiliste et projectile mobile conservés (AB-61).
 

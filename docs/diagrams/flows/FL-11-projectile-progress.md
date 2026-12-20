@@ -59,7 +59,7 @@ flowchart LR
 - Un projectile de type torpille ne peut naviguer que sur les cases hors terrain (montagne, plaine, plage). En revanche, les missiles peuvent naviguer sur tout type de terrain.
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> **Restitution animée (AB-62).** Le résultat de la commande porte aussi la trace `frames` (voir [FL-14](FL-14-animated-playback.md)) : l'interface rejoue les événements étape par étape, après que l'état complet est résolu et publié par le store.
 > - Parcours **inchangé** : les projectiles restent des entités mobiles, progressant selon AB-58 et AB-57 (AB-61).
 > - La restitution animée rejoue les étapes après leur résolution par le moteur, sans modifier cet ordre (AB-62).
 

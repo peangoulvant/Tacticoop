@@ -49,4 +49,8 @@ Le journal de bord permet de suivre les événements de la mission. Vous pourrez
 
 ![Journal de bord](./assets/journal.png)
 
+## La restitution animée
+
+Après chaque action, la carte, les fiches et le journal rejouent automatiquement, dans l'ordre, ce que vous avez le droit de voir : déplacements, tirs, trajets des projectiles, interceptions et impacts. Pendant cette restitution, toutes les interactions sont bloquées. Le menu supérieur propose la vitesse **×1** (par défaut) ou **×2**, qui s'applique à toutes les animations, retour du balayage compris. Elle ne peut pas être changée en cours de restitution et revient à ×1 à chaque ouverture de l'application. L'écran de fin de mission apparaît après la dernière animation.
+
 [Chapitre précédent](01-introduction.md) | [Chapitre suivant](03-preparation.md)

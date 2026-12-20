@@ -57,7 +57,7 @@ flowchart LR
 - Les événements des actions cachées ne sont pas publiés comme des actions du joueur.
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> **Restitution animée (AB-62).** Le résultat de la commande porte aussi la trace `frames` (voir [FL-14](FL-14-animated-playback.md)) : l'interface rejoue les événements étape par étape, après que l'état complet est résolu et publié par le store.
 > - Une réaction hostile est restituée comme une action du joueur, pour les seuls événements visibles, interactions bloquées (AB-62).
 > - L'IA n'utilise pas les destinations persistantes : son déplacement reste inchangé (AB-65), via `moveHostileUnit` (sans événement ni destination), implémenté avec I-4.
 

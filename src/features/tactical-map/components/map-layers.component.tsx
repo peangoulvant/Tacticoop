@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import * as engine from '../../../engine';
 import { palette } from '../../../app/theme.config';
 import * as assets from '../../../shared/assets.config';
@@ -41,30 +41,44 @@ export const TerrainLayer = memo(function TerrainLayer({ map }: { map: engine.Ga
   return <g opacity={0.7}>{cells}</g>;
 });
 
-export function UnitToken({ unit, selected }: { unit: engine.Unit; selected: boolean }) {
+export function UnitToken({
+  unit,
+  selected,
+  slide,
+  slideKey,
+}: {
+  unit: engine.Unit;
+  selected: boolean;
+  /** Glissement CSS depuis la case de départ pendant la restitution animée (AB-62). */
+  slide?: CSSProperties;
+  /** Identité de l'étape : un glissement identique à celui de l'étape précédente redémarre. */
+  slideKey?: string;
+}) {
   const { x, y } = hexCenter(unit.position);
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none" data-testid={`unit-${unit.id}`}>
-      <polygon
-        points={HEX_POINTS}
-        transform="scale(0.92)"
-        fill={palette.ally}
-        stroke={selected ? '#5fd3ff' : '#9cc7ff'}
-        strokeWidth={selected ? 1.8 : 0.8}
-        style={selected ? { filter: 'drop-shadow(0 0 3px #5fd3ff)' } : undefined}
-      />
-      <text
-        y="-2.6"
-        fontSize="3.6"
-        fontWeight="bold"
-        textAnchor="middle"
-        dominantBaseline="middle"
-        fill={palette.text}
-      >
-        {unit.id}
-      </text>
-      <g transform="translate(0 2.6)">
-        <ShipGlyph shipClass={unit.shipClass} />
+      <g key={slideKey} style={slide}>
+        <polygon
+          points={HEX_POINTS}
+          transform="scale(0.92)"
+          fill={palette.ally}
+          stroke={selected ? '#5fd3ff' : '#9cc7ff'}
+          strokeWidth={selected ? 1.8 : 0.8}
+          style={selected ? { filter: 'drop-shadow(0 0 3px #5fd3ff)' } : undefined}
+        />
+        <text
+          y="-2.6"
+          fontSize="3.6"
+          fontWeight="bold"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill={palette.text}
+        >
+          {unit.id}
+        </text>
+        <g transform="translate(0 2.6)">
+          <ShipGlyph shipClass={unit.shipClass} />
+        </g>
       </g>
     </g>
   );

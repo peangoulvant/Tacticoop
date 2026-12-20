@@ -16,6 +16,7 @@
 
 import type { GameConfig } from '../config/game.config';
 import type { GameEvent, MissionState, Progress } from '../core/game.types';
+import { chain } from '../core/frames.service';
 import { playRemainingHostileActivations } from '../ai/turn.ai.service';
 import { chooseRepair } from '../ai/repair.ai.service';
 import { expireDecoys } from '../combat/decoy.service';
@@ -139,14 +140,11 @@ export function isAwaitingFinalOrder(mission: MissionState): boolean {
  */
 export function resolveCycleEnd(mission: MissionState, config: GameConfig): Progress {
   const played = playRemainingHostileActivations(mission, config);
-  const moved = moveCarrier(played.state, config);
-  const sensed = resolveWatch(moved.state, config);
-  const worn = applyHullWear(sensed.state, config);
-  const flown = progressProjectiles(worn.state, config);
-  return {
-    state: expireDecoys(flown.state),
-    events: [...played.events, ...moved.events, ...sensed.events, ...worn.events, ...flown.events],
-  };
+  const moved = chain(played, moveCarrier(played.state, config));
+  const sensed = chain(moved, resolveWatch(moved.state, config));
+  const worn = chain(sensed, applyHullWear(sensed.state, config));
+  const flown = chain(worn, progressProjectiles(worn.state, config));
+  return chain(flown, { state: expireDecoys(flown.state), events: [] });
 }
 
 /**
@@ -190,7 +188,7 @@ export function closeCycle(mission: MissionState, config: GameConfig): Progress 
   const next = result
     ? declareOutcome(resolved.state, result)
     : startNextCycle(resolved.state, config);
-  return { state: next.state, events: [...resolved.events, ...next.events] };
+  return chain(resolved, next);
 }
 
 /**

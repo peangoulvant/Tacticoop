@@ -11,6 +11,7 @@ export { executeCommand } from './core/execute-command.service';
 export { DEFEAT_CAUSES, MOBILITY_ORDERS, VICTORY_CAUSES } from './core/game.types';
 export type {
   CommandResult,
+  Frame,
   DefeatCause,
   GameCommand,
   MissionCommand,

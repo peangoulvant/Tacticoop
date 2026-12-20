@@ -70,7 +70,7 @@ La sauvegarde automatique est déclenchée par le changement d'état, uniquement
 - Le leurre reçoit un identifiant stable (`L-F001`…) tiré du compteur de l'état, cité par `DECOY_DEPLOYED` et repris dans le titre de la fiche et le journal (AB-63).
 
 > [!NOTE]
-> **Évolution décidée (RETEX R-01), non implémentée.** Ce parcours décrit le code actuel ; le diagramme sera mis à jour avec l'implémentation.
+> **Restitution animée (AB-62).** Le résultat de la commande porte aussi la trace `frames` (voir [FL-14](FL-14-animated-playback.md)) : l'interface rejoue les événements étape par étape, après que l'état complet est résolu et publié par le store.
 > - Le déploiement d'un leurre visible est restitué par l'animation (AB-62), après sa résolution par le moteur.
 
 **Références :**  
